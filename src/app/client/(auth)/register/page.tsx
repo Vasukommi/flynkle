@@ -31,14 +31,12 @@ export default function ClientRegisterPage() {
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [email, setEmail] = useState('');
 
     const handleEmailRegister = async (event: React.FormEvent) => {
         event.preventDefault();
         setIsLoading(true);
         setError(null);
-
-        const form = event.target as HTMLFormElement;
-        const email = (form.elements.namedItem('email') as HTMLInputElement).value;
 
         try {
             // Call the backend API (same as login)
