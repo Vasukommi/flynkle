@@ -11,30 +11,48 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Building, UserPlus, ArrowRight } from 'lucide-react';
+import { Building, UserPlus, ArrowRight, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { apiClient } from '@/lib/api';
 
 export default function OrganizationPage() {
     const router = useRouter();
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
     // In a real application, you would fetch this based on the user's email domain.
     // We'll use a state variable to simulate the two scenarios.
-    const [orgExists] = useState(false); // Change to `false` to see the "Create Org" view
+    const [orgExists] = useState(false); // Change to `true` to see the "Join Org" view
     const [companyName] = useState('Acme Inc.'); // Example company name
 
-    const handleJoinRequest = () => {
-        console.log(`Requesting to join ${companyName}`);
-        // Add logic to handle the join request
-        router.push('/client/dashboard'); // Navigate to dashboard after request
+    const handleJoinRequest = async () => {
+        setIsLoading(true);
+        setError(null);
+        try {
+            await apiClient.post('/orgs/join', {});
+            // On success, navigate to the next step
+            router.push('/client/mfa-setup');
+        } catch (err: any) {
+            setError(err.message || 'Failed to send join request.');
+            setIsLoading(false);
+        }
     };
 
-    const handleCreateOrg = (event: React.FormEvent) => {
+    const handleCreateOrg = async (event: React.FormEvent) => {
         event.preventDefault();
+        setIsLoading(true);
+        setError(null);
         const newOrgName = (event.target as HTMLFormElement).orgName.value;
-        console.log(`Creating new organization: ${newOrgName}`);
-        // Add logic to create the organization
-        router.push('/client/dashboard'); // Navigate to dashboard after creation
+
+        try {
+            await apiClient.post('/orgs', { name: newOrgName });
+            // On success, navigate to the next step
+            router.push('/client/mfa-setup');
+        } catch (err: any) {
+            setError(err.message || 'Failed to create organization.');
+            setIsLoading(false);
+        }
     };
 
     return (
@@ -52,8 +70,10 @@ export default function OrganizationPage() {
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <Button onClick={handleJoinRequest} className="w-full">
-                            Request to Join <UserPlus className="ml-2 h-4 w-4" />
+                        {error && <p className="text-sm text-destructive text-center mb-4">{error}</p>}
+                        <Button onClick={handleJoinRequest} className="w-full" disabled={isLoading}>
+                            {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <UserPlus className="mr-2 h-4 w-4" />}
+                            Request to Join
                         </Button>
                     </CardContent>
                     <CardFooter>
@@ -79,12 +99,15 @@ export default function OrganizationPage() {
                                     id="orgName"
                                     name="orgName"
                                     placeholder="e.g., Acme Inc."
-                                    defaultValue={companyName} // Pre-fill based on email domain
+                                    defaultValue={companyName}
                                     required
+                                    disabled={isLoading}
                                 />
                             </div>
-                            <Button type="submit" className="w-full">
-                                Create and Continue <ArrowRight className="ml-2 h-4 w-4" />
+                            {error && <p className="text-sm text-destructive">{error}</p>}
+                            <Button type="submit" className="w-full" disabled={isLoading}>
+                                {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ArrowRight className="mr-2 h-4 w-4" />}
+                                Create and Continue
                             </Button>
                         </form>
                     </CardContent>

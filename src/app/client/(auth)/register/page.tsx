@@ -1,8 +1,8 @@
-'use client'; // Add this directive to enable client-side interactivity
+'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation'; // Import the router
-import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react'; // Import useState for loading state
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -13,9 +13,10 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ChromeIcon, KeyRound, Mail } from 'lucide-react';
+import { ChromeIcon, KeyRound, Mail, Beaker, Loader2 } from 'lucide-react';
+import { apiClient } from '@/lib/api'; // Import our API client
 
-// A simple component for the Microsoft icon (as lucide-react doesn't have it)
+// A simple component for the Microsoft icon
 const MicrosoftIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21" {...props}>
         <path fill="#f25022" d="M1 1h9v9H1z" />
@@ -27,35 +28,36 @@ const MicrosoftIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 
 export default function ClientRegisterPage() {
-    const router = useRouter(); // Initialize the router
-    const [email, setEmail] = useState('');
-    const [loading, setLoading] = useState(false);
+    const router = useRouter();
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
-    // Function to handle the form submission
     const handleEmailRegister = async (event: React.FormEvent) => {
-        event.preventDefault(); // Prevent the default form submission
-        setLoading(true);
+        event.preventDefault();
+        setIsLoading(true);
+        setError(null);
+
+        const form = event.target as HTMLFormElement;
+        const email = (form.elements.namedItem('email') as HTMLInputElement).value;
+
         try {
-            const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL ?? '';
-            const res = await fetch(
-                `${apiBase}/auth/magic-link`,
-                {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email }),
-                },
-            );
-            if (res.ok) {
-                router.push('/client/check-inbox');
-            }
-        } finally {
-            setLoading(false);
+            // Call the backend API (same as login)
+            await apiClient.post('/auth/magic-link', { email });
+            // On success, navigate to the confirmation page
+            router.push('/client/check-inbox');
+        } catch (err: any) {
+            setError(err.message || 'Failed to send magic link. Please try again.');
+            setIsLoading(false);
         }
     };
 
     return (
-        <Card className="mx-auto max-w-sm w-full">
-            <CardHeader>
+        <Card className="mx-auto max-w-md w-full">
+            <CardHeader className="text-center">
+                <div className="lg:hidden flex justify-center items-center gap-2 mb-4">
+                    <Beaker className="h-6 w-6" />
+                    <span className="text-xl font-bold">Flynkle AI</span>
+                </div>
                 <CardTitle className="text-2xl">Create a Client Account</CardTitle>
                 <CardDescription>
                     Sign up with a provider or use your work email to get started.
@@ -79,19 +81,11 @@ export default function ClientRegisterPage() {
                         </Button>
                     </div>
 
-                    {/* Separator */}
                     <div className="relative my-2">
-                        <div className="absolute inset-0 flex items-center">
-                            <span className="w-full border-t" />
-                        </div>
-                        <div className="relative flex justify-center text-xs uppercase">
-                            <span className="bg-background px-2 text-muted-foreground">
-                                Or continue with
-                            </span>
-                        </div>
+                        <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
+                        <div className="relative flex justify-center text-xs uppercase"><span className="bg-background px-2 text-muted-foreground">Or continue with</span></div>
                     </div>
 
-                    {/* Email Magic Link Form */}
                     <form onSubmit={handleEmailRegister}>
                         <div className="grid gap-2">
                             <Label htmlFor="email">Work Email</Label>
@@ -102,22 +96,21 @@ export default function ClientRegisterPage() {
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 required
-                                disabled={loading}
+                                disabled={isLoading}
                             />
                         </div>
-                        <Button type="submit" className="w-full mt-4" disabled={loading}>
-                            {loading ? (
-                                'Sending...'
+                        {error && <p className="text-sm text-destructive mt-2">{error}</p>}
+                        <Button type="submit" className="w-full mt-4 bg-primary hover:bg-primary/90" disabled={isLoading}>
+                            {isLoading ? (
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             ) : (
-                                <>
-                                    <Mail className="mr-2 h-4 w-4" /> Sign Up with Email
-                                </>
+                                <Mail className="mr-2 h-4 w-4" />
                             )}
+                            Sign Up with Email
                         </Button>
                     </form>
                 </div>
 
-                {/* Link to Login Page */}
                 <div className="mt-4 text-center text-sm">
                     Already have an account?{' '}
                     <Link href="/client/login" className="underline">

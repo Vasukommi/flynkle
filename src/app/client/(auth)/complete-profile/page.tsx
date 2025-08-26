@@ -57,12 +57,8 @@ export default function CompleteProfilePage() {
 
     // 3. Define a submit handler
     function onSubmit(values: z.infer<typeof profileFormSchema>) {
-        // This function will only be called if the form is valid.
-        // Here, you would send the data to your backend API.
         console.log('Form submitted with valid data:', values);
-
-        // For now, let's navigate to a placeholder for the next step
-        router.push('/client/dashboard');
+        router.push('/client/organization');
     }
 
     return (
@@ -109,7 +105,6 @@ export default function CompleteProfilePage() {
                                 <FormItem>
                                     <FormLabel>Work Email</FormLabel>
                                     <FormControl>
-                                        {/* Email is disabled as it's verified via magic link */}
                                         <Input {...field} disabled />
                                     </FormControl>
                                     <FormMessage />
@@ -145,12 +140,10 @@ export default function CompleteProfilePage() {
                         />
                         <Button
                             type="submit"
-                            className="w-full"
-                            // The button is automatically handled by the form state.
-                            // It won't submit if validation fails. We can add a disabled state for when it's submitting.
+                            className="w-full bg-save hover:bg-save/90" // Use the custom 'save' color
                             disabled={form.formState.isSubmitting}
                         >
-                            Complete Profile
+                            Save and Continue
                         </Button>
                     </form>
                 </Form>

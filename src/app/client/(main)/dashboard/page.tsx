@@ -52,11 +52,27 @@ const dashboardStats = [
 // Mock data for recent tasks table
 const recentTasks = [
     { id: 'TASK-8782', status: 'Approved', score: '9/10', flags: '-' },
-    { id: 'TASK-8781', status: 'Completed', score: '7/10', flags: 'Factuality' },
+    { id: 'TASK-8781', status: 'Failed', score: '3/10', flags: 'Factuality' },
     { id: 'TASK-8780', status: 'In Progress', score: '-', flags: '-' },
     { id: 'TASK-8779', status: 'Queued', score: '-', flags: '-' },
     { id: 'TASK-8778', status: 'Approved', score: '10/10', flags: '-' },
 ];
+
+// Helper to map status to our custom colors
+const getStatusBadgeClass = (status: string) => {
+    switch (status) {
+        case 'Approved':
+            return 'bg-success text-success-foreground hover:bg-success/80';
+        case 'In Progress':
+            return 'bg-warning text-warning-foreground hover:bg-warning/80';
+        case 'Queued':
+            return 'bg-info text-info-foreground hover:bg-info/80';
+        case 'Failed':
+            return 'bg-destructive text-destructive-foreground hover:bg-destructive/80';
+        default:
+            return 'bg-secondary text-secondary-foreground hover:bg-secondary/80';
+    }
+};
 
 
 export default function ClientDashboardPage() {
@@ -93,7 +109,7 @@ export default function ClientDashboardPage() {
                             <UserPlus className="mr-2 h-4 w-4" />
                             Invite Experts
                         </Button>
-                        <Button onClick={() => router.push('/client/projects/create')}>
+                        <Button onClick={() => router.push('/client/projects/create')} className="bg-primary hover:bg-primary/90">
                             <PlusCircle className="mr-2 h-4 w-4" />
                             Create Project
                         </Button>
@@ -143,7 +159,7 @@ export default function ClientDashboardPage() {
                                         <TableRow key={task.id}>
                                             <TableCell className="font-medium">{task.id}</TableCell>
                                             <TableCell>
-                                                <Badge variant={task.status === 'Approved' ? 'default' : 'secondary'}>{task.status}</Badge>
+                                                <Badge className={getStatusBadgeClass(task.status)}>{task.status}</Badge>
                                             </TableCell>
                                             <TableCell>{task.score}</TableCell>
                                             <TableCell>{task.flags}</TableCell>
