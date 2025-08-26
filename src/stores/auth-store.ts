@@ -14,14 +14,10 @@ interface AuthState {
 // Custom storage object that uses js-cookie
 const cookieStorage = {
     getItem: (name: string) => {
-        const str = Cookies.get(name);
-        if (!str) {
-            return null;
-        }
-        return JSON.parse(str);
+        return Cookies.get(name) ?? null;
     },
-    setItem: (name: string, value: any) => {
-        Cookies.set(name, JSON.stringify(value), { expires: 7 }); // Cookie expires in 7 days
+    setItem: (name: string, value: string) => {
+        Cookies.set(name, value, { expires: 7 }); // Cookie expires in 7 days
     },
     removeItem: (name: string) => {
         Cookies.remove(name);
