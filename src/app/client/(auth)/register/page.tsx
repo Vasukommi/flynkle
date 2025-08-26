@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation'; // Import the router
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -27,13 +28,29 @@ const MicrosoftIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 export default function ClientRegisterPage() {
     const router = useRouter(); // Initialize the router
+    const [email, setEmail] = useState('');
+    const [loading, setLoading] = useState(false);
 
     // Function to handle the form submission
-    const handleEmailRegister = (event: React.FormEvent) => {
+    const handleEmailRegister = async (event: React.FormEvent) => {
         event.preventDefault(); // Prevent the default form submission
-        // In a real app, you would send the email to your backend here.
-        // For now, we'll just navigate to the confirmation page.
-        router.push('/client/check-inbox');
+        setLoading(true);
+        try {
+            const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL ?? '';
+            const res = await fetch(
+                `${apiBase}/auth/magic-link`,
+                {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email }),
+                },
+            );
+            if (res.ok) {
+                router.push('/client/check-inbox');
+            }
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -82,11 +99,20 @@ export default function ClientRegisterPage() {
                                 id="email"
                                 type="email"
                                 placeholder="name@company.com"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
                                 required
+                                disabled={loading}
                             />
                         </div>
-                        <Button type="submit" className="w-full mt-4">
-                            <Mail className="mr-2 h-4 w-4" /> Sign Up with Email
+                        <Button type="submit" className="w-full mt-4" disabled={loading}>
+                            {loading ? (
+                                'Sending...'
+                            ) : (
+                                <>
+                                    <Mail className="mr-2 h-4 w-4" /> Sign Up with Email
+                                </>
+                            )}
                         </Button>
                     </form>
                 </div>
