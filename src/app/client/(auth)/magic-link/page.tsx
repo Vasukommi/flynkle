@@ -10,16 +10,15 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 function MagicLinkConsumer() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const { setTokens, isAuthenticated } = useAuthStore();
+    const { setTokens, setUser, isAuthenticated } = useAuthStore();
     const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
     const [errorMessage, setErrorMessage] = useState('An unknown error occurred.');
     const [isNewUser, setIsNewUser] = useState<boolean | null>(null);
 
-    // This effect runs only once to consume the token
+    // This effect runs only once to consume the token and fetch user data
     useEffect(() => {
-        const consumeToken = async () => {
+        const consumeTokenAndFetchUser = async () => {
             const token = searchParams.get('token');
-
             if (!token) {
                 setErrorMessage('No token provided. Please try logging in again.');
                 setStatus('error');
@@ -27,17 +26,26 @@ function MagicLinkConsumer() {
             }
 
             try {
-                const response = await apiClient.get(`/auth/magic-link/consume?token=${token}`);
-                const { access_token, refresh_token, is_new_user } = response;
-
+                // Step 1: Consume the token to get auth credentials
+                const authResponse = await apiClient.get(`/auth/magic-link/consume?token=${token}`);
+                const { access_token, refresh_token, is_new_user } = authResponse;
                 if (!access_token || !refresh_token) {
                     throw new Error('Invalid response from server.');
                 }
 
-                // Set the new user status and then set the tokens.
-                // This will trigger the second useEffect.
-                setIsNewUser(is_new_user);
+                // Step 2: Set the tokens in the store. This makes the next API call authenticated.
                 setTokens(access_token, refresh_token);
+                
+                // Step 3: Now that we are authenticated, fetch the user's profile
+                const meResponse = await apiClient.get('/me');
+                setUser({
+                    id: meResponse.id,
+                    email: meResponse.email,
+                    fullName: meResponse.full_name,
+                });
+
+                // Step 4: Set the new user flag to trigger the redirect
+                setIsNewUser(is_new_user);
 
             } catch (err: any) {
                 setErrorMessage(err.message || 'Invalid or expired token. Please request a new link.');
@@ -45,11 +53,10 @@ function MagicLinkConsumer() {
             }
         };
 
-        consumeToken();
-    }, [searchParams, setTokens]);
+        consumeTokenAndFetchUser();
+    }, [searchParams, setTokens, setUser]);
 
-    // This new effect runs ONLY when isAuthenticated becomes true.
-    // This guarantees the redirect happens AFTER the auth state is saved.
+    // This effect redirects the user once they are authenticated and we know if they are new
     useEffect(() => {
         if (isAuthenticated && isNewUser !== null) {
             setStatus('success');
@@ -69,7 +76,8 @@ function MagicLinkConsumer() {
                 {status === 'success' && <h2 className="text-xl font-semibold">Success! Redirecting...</h2>}
             </CardHeader>
             <CardContent>
-                {status === 'loading' && (
+                {/* UI for different states... */}
+                 {status === 'loading' && (
                     <div className="flex flex-col items-center gap-4">
                         <Loader2 className="h-12 w-12 animate-spin text-primary" />
                         <p className="text-muted-foreground">Please wait while we securely log you in.</p>
@@ -82,7 +90,7 @@ function MagicLinkConsumer() {
                     </div>
                 )}
                 {status === 'success' && (
-                    <div className="flex flex-col items-center gap-4">
+                     <div className="flex flex-col items-center gap-4">
                         <Loader2 className="h-12 w-12 animate-spin text-primary" />
                         <p className="text-muted-foreground">Taking you to your destination...</p>
                     </div>
@@ -92,8 +100,6 @@ function MagicLinkConsumer() {
     );
 }
 
-
-// We wrap the component in Suspense because useSearchParams requires it.
 export default function MagicLinkPage() {
     return (
         <Suspense fallback={<div>Loading...</div>}>

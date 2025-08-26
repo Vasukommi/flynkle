@@ -2,22 +2,31 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import Cookies from 'js-cookie';
 
-// Define the shape of the auth state
-interface AuthState {
-    accessToken: string | null;
-    refreshToken: string | null;
-    isAuthenticated: boolean;
-    setTokens: (access: string, refresh: string) => void;
-    logout: () => void;
+// Define the shape of the user profile
+interface UserProfile {
+  id: string | null;
+  email: string | null;
+  fullName: string | null;
 }
 
-// Custom storage object that uses js-cookie
+// Define the shape of the auth state
+interface AuthState {
+  accessToken: string | null;
+  refreshToken: string | null;
+  isAuthenticated: boolean;
+  user: UserProfile; // Add user profile to the store
+  setTokens: (access: string, refresh: string) => void;
+  setUser: (user: UserProfile) => void; // Add a function to set the user
+  logout: () => void;
+}
+
+// Custom storage object that uses js-cookie (Your working version)
 const cookieStorage = {
     getItem: (name: string) => {
         return Cookies.get(name) ?? null;
     },
     setItem: (name: string, value: string) => {
-        Cookies.set(name, value, { expires: 7 }); // Cookie expires in 7 days
+        Cookies.set(name, value, { expires: 7 });
     },
     removeItem: (name: string) => {
         Cookies.remove(name);
@@ -26,12 +35,12 @@ const cookieStorage = {
 
 // Create the Zustand store
 export const useAuthStore = create<AuthState>()(
-    // Use persist middleware to save the auth state to cookies
     persist(
         (set) => ({
             accessToken: null,
             refreshToken: null,
             isAuthenticated: false,
+            user: { id: null, email: null, fullName: null }, // Initialize user
             setTokens: (access, refresh) => {
                 set({
                     accessToken: access,
@@ -39,17 +48,21 @@ export const useAuthStore = create<AuthState>()(
                     isAuthenticated: true,
                 });
             },
+            setUser: (user) => {
+                set((state) => ({ ...state, user }));
+            },
             logout: () => {
                 set({
                     accessToken: null,
                     refreshToken: null,
                     isAuthenticated: false,
+                    user: { id: null, email: null, fullName: null },
                 });
             },
         }),
         {
-            name: 'flynkle-auth-storage', // Name for the cookie
-            storage: createJSONStorage(() => cookieStorage), // Use our custom cookie storage
+            name: 'flynkle-auth-storage',
+            storage: createJSONStorage(() => cookieStorage),
         }
     )
 );
