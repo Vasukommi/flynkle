@@ -66,8 +66,9 @@ export default function CompleteProfilePage() {
             await apiClient.post('/legal/acceptances', { document: 'dpa-nda-v1' });
             // The company name will be used in the next step
             router.push(`/client/organization?companyName=${encodeURIComponent(values.companyName)}`);
-        } catch (err: any) {
-            setError(err.message || 'An unexpected error occurred.');
+        } catch (err: unknown) {
+            const message = err instanceof Error ? err.message : 'An unexpected error occurred.';
+            setError(message);
         }
     }
 

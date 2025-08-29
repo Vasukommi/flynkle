@@ -26,7 +26,7 @@ export default function ClientAuthLayout({
                         The Global Standard for AI Evaluation.
                     </p>
                     <p className="mt-8 text-sm text-gray-400 border-t border-gray-700 pt-8">
-                        "This platform transformed how we validate our models, giving us the confidence to deploy faster."
+                        &quot;This platform transformed how we validate our models, giving us the confidence to deploy faster.&quot;
                         <br />
                         <span className="font-semibold mt-2 block">- CEO, Acme Innovations</span>
                     </p>

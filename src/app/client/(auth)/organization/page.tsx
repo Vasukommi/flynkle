@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Building, UserPlus, ArrowRight, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { apiClient } from '@/lib/api';
 
 export default function OrganizationPage() {
@@ -33,8 +33,9 @@ export default function OrganizationPage() {
             await apiClient.post('/orgs/join', {});
             // On success, navigate to the next step
             router.push('/client/mfa-setup');
-        } catch (err: any) {
-            setError(err.message || 'Failed to send join request.');
+        } catch (err: unknown) {
+            const message = err instanceof Error ? err.message : 'Failed to send join request.';
+            setError(message);
             setIsLoading(false);
         }
     };
@@ -49,8 +50,9 @@ export default function OrganizationPage() {
             await apiClient.post('/orgs', { name: newOrgName });
             // On success, navigate to the next step
             router.push('/client/mfa-setup');
-        } catch (err: any) {
-            setError(err.message || 'Failed to create organization.');
+        } catch (err: unknown) {
+            const message = err instanceof Error ? err.message : 'Failed to create organization.';
+            setError(message);
             setIsLoading(false);
         }
     };
@@ -65,9 +67,9 @@ export default function OrganizationPage() {
                             <Building className="h-8 w-8" />
                         </div>
                         <CardTitle className="text-2xl mt-4">Join {companyName}</CardTitle>
-                        <CardDescription>
-                            An organization with your company's email domain already exists. Request to join your team.
-                        </CardDescription>
+                            <CardDescription>
+                            An organization with your company&apos;s email domain already exists. Request to join your team.
+                            </CardDescription>
                     </CardHeader>
                     <CardContent>
                         {error && <p className="text-sm text-destructive text-center mb-4">{error}</p>}
@@ -88,7 +90,7 @@ export default function OrganizationPage() {
                     <CardHeader>
                         <CardTitle className="text-2xl">Create Your Organization</CardTitle>
                         <CardDescription>
-                            You're the first one here! Set up your company's organization to get started.
+                            You&apos;re the first one here! Set up your company&apos;s organization to get started.
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
