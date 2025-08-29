@@ -7,6 +7,18 @@ import { apiClient } from '@/lib/api';
 import { useAuthStore } from '@/stores/auth-store';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
+interface AuthResponse {
+    access_token: string;
+    refresh_token: string;
+    is_new_user: boolean;
+}
+
+interface MeResponse {
+    id: string;
+    email: string;
+    full_name: string;
+}
+
 function MagicLinkConsumer() {
     const router = useRouter();
     const searchParams = useSearchParams();
@@ -27,7 +39,7 @@ function MagicLinkConsumer() {
 
             try {
                 // Step 1: Consume the token to get auth credentials
-                const authResponse = await apiClient.get(`/auth/magic-link/consume?token=${token}`);
+                const authResponse = await apiClient.get<AuthResponse>(`/auth/magic-link/consume?token=${token}`);
                 const { access_token, refresh_token, is_new_user } = authResponse;
                 if (!access_token || !refresh_token) {
                     throw new Error('Invalid response from server.');
@@ -35,9 +47,9 @@ function MagicLinkConsumer() {
 
                 // Step 2: Set the tokens in the store. This makes the next API call authenticated.
                 setTokens(access_token, refresh_token);
-                
+
                 // Step 3: Now that we are authenticated, fetch the user's profile
-                const meResponse = await apiClient.get('/me');
+                const meResponse = await apiClient.get<MeResponse>('/me');
                 setUser({
                     id: meResponse.id,
                     email: meResponse.email,
@@ -47,8 +59,9 @@ function MagicLinkConsumer() {
                 // Step 4: Set the new user flag to trigger the redirect
                 setIsNewUser(is_new_user);
 
-            } catch (err: any) {
-                setErrorMessage(err.message || 'Invalid or expired token. Please request a new link.');
+            } catch (err: unknown) {
+                const message = err instanceof Error ? err.message : 'Invalid or expired token. Please request a new link.';
+                setErrorMessage(message);
                 setStatus('error');
             }
         };

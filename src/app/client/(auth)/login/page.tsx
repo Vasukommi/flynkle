@@ -44,8 +44,9 @@ export default function ClientLoginPage() {
             await apiClient.post('/auth/magic-link', { email });
             // On success, navigate to the confirmation page
             router.push('/client/check-inbox');
-        } catch (err: any) {
-            setError(err.message || 'Failed to send magic link. Please try again.');
+        } catch (err: unknown) {
+            const message = err instanceof Error ? err.message : 'Failed to send magic link. Please try again.';
+            setError(message);
             setIsLoading(false);
         }
     };
