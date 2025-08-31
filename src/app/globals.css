@@ -1,0 +1,97 @@
+/* src/app/globals.css */
+
+@import "tailwindcss";
+/* Add any other imports you need, like for animations */
+
+@theme {
+  /* Step 1: Completely override Tailwind's default color palette */
+  --color-*: initial;
+
+  /* Step 2: Define YOUR color system using the correct v4 syntax */
+  --color-white: #FFFFFF;
+  --color-black: #000000;
+
+  /* Your Purple Palette (let's name it 'primary' for utility classes) */
+  --color-primary-0: #FFFFFF;
+  --color-primary-0.5: #F4FFFE;
+  --color-primary-1: #E9FFFC;
+  --color-primary-1.5: #DEFFFB;
+  --color-primary-2: #D3BFF9;
+  --color-primary-3: #BE9FF6;
+  --color-primary-4: #A87FF3;
+  --color-primary-5: #925FF0; /* This will be our main primary */
+  --color-primary-6: #7B4DC7;
+  --color-primary-7: #5E3A9E;
+  --color-primary-8: #432B76;
+  --color-primary-8.5: #361F61;
+  --color-primary-9: #29154D;
+  --color-primary-9.5: #1C0C38;
+  --color-primary-10: #0F0324;
+  
+  /* Your Red Palette (let's name it 'destructive') */
+  --color-destructive-4: #FF7A83; /* Example */
+  --color-destructive-5: #FF5964; /* This will be our main destructive */
+  --color-destructive-6: #D64751; /* Example */
+
+  /* Your Gray Palette (let's name it 'neutral') */
+  --color-neutral--1: #F9F9F9;
+  --color-neutral-0: #9F9F9F;
+  --color-neutral-0.5: #909090;
+  --color-neutral-1: #818181;
+  --color-neutral-1.5: #737373;
+  --color-neutral-2: #646464;
+  --color-neutral-3: #464646;
+  --color-neutral-4: #292929;
+  --color-neutral-5: #0B0B0B;
+  /* ...and so on for the rest of your grays */
+}
+
+/* Step 3: Define standard CSS variables for Shadcn/UI compatibility */
+:root {
+  --background: var(--color-white);
+  --foreground: var(--color-neutral-9.5, #1C0C38); /* Fallback to a dark purple if neutral isn't defined */
+
+  --card: var(--color-white);
+  --card-foreground: var(--color-neutral-9.5, #1C0C38);
+  
+  --popover: var(--color-white);
+  --popover-foreground: var(--color-neutral-9.5, #1C0C38);
+  
+  --primary: var(--color-primary-5);
+  --primary-foreground: var(--color-white);
+  
+  --secondary: var(--color-neutral-0.5);
+  --secondary-foreground: var(--color-neutral-9);
+  
+  --muted: var(--color-neutral--1);
+  --muted-foreground: var(--color-neutral-3);
+  
+  --accent: var(--color-neutral-0.5);
+  --accent-foreground: var(--color-neutral-9);
+  
+  --destructive: var(--color-destructive-5);
+  --destructive-foreground: var(--color-white);
+
+  --border: var(--color-neutral-1.5);
+  --input: var(--color-neutral-1.5);
+  --ring: var(--color-primary-5); /* Focus ring color */
+
+  --radius: 0.5rem;
+}
+
+.dark {
+  /* Define your dark mode variables here by re-mapping the above */
+  /* For example:
+     --background: var(--color-neutral-9.5);
+     --foreground: var(--color-neutral--1);
+  */
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
