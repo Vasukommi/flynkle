@@ -1,5 +1,3 @@
-// components/layout/siteHeader.tsx
-
 import { UserNav } from "./navUser"
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
@@ -17,7 +15,6 @@ export function SiteHeader({ user }: { user: UserData }) {
         >
             <div className="flex w-full items-center justify-between px-4 lg:px-6">
                 <div className="flex items-center gap-1 lg:gap-2">
-                    {/* Add relative and z-20 to the trigger */}
                     <SidebarTrigger className="-ml-1 relative z-20" />
                     <Separator
                         orientation="vertical"

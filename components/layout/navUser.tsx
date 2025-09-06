@@ -22,7 +22,6 @@ type UserData = {
 }
 
 export function UserNav({ user, hasNotification = true }: { user: UserData, hasNotification?: boolean }) {
-    // Function to get initials from name for the avatar fallback
     const getInitials = (name: string) => {
         const names = name.split(' ')
         if (names.length > 1) {
@@ -33,10 +32,9 @@ export function UserNav({ user, hasNotification = true }: { user: UserData, hasN
 
     return (
         <div className="flex items-center gap-4">
-            {/* Notification Bell */}
             <div className="relative">
-                <Button variant="ghost" size="icon" className="rounded-full text-foreground">
-                    <Bell className="h-5 w-5 text-foreground" />
+                <Button variant="ghost" size="icon" className="rounded-full">
+                    <Bell className="h-5 w-5" />
                 </Button>
                 {hasNotification && (
                     <span className="absolute top-1 right-1 flex h-2.5 w-2.5">
@@ -46,10 +44,9 @@ export function UserNav({ user, hasNotification = true }: { user: UserData, hasN
                 )}
             </div>
 
-            {/* User Profile Dropdown */}
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="relative h-10 w-10 rounded-full text-foreground">
+                    <Button variant="ghost" className="relative h-10 w-10 rounded-full">
                         <Avatar className="h-10 w-10">
                             <AvatarImage src={user.avatar} alt={user.name} />
                             <AvatarFallback>{getInitials(user.name)}</AvatarFallback>

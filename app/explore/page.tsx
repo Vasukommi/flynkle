@@ -1,40 +1,64 @@
-// app/explore/page.tsx
+"use client";
 
 import { FeedItem } from "@/components/feed/FeedItem";
+import { PostComposer } from "@/components/feed/PostComposer";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
-import { feedPosts } from "@/lib/dummy-data";
+import { useFeedStore, FilterType } from "@/store/feed-store";
+import { useMemo } from "react";
 
 export default function ExplorePage() {
+  const { posts, activeFilter, setFilter } = useFeedStore();
+
+  const filteredPosts = useMemo(() => {
+    if (activeFilter === "Publications") {
+      return posts.filter((post) => post.type === "Publication");
+    }
+    if (activeFilter === "Discussions") {
+      return posts.filter((post) => post.type === "Discussion");
+    }
+    return posts;
+  }, [posts, activeFilter]);
+
   return (
     <div className="w-full max-w-3xl mx-auto">
-      <h1 className="text-3xl font-bold mb-6">My Feed</h1>
-
-      <Tabs defaultValue="all" className="w-full">
+      <PostComposer />
+      
+      <Tabs 
+        value={activeFilter} 
+        onValueChange={(value) => setFilter(value as FilterType)} 
+        className="w-full"
+      >
         <TabsList className="mb-4">
-          <TabsTrigger value="all">All</TabsTrigger>
-          <TabsTrigger value="publications">Publications</TabsTrigger>
-          <TabsTrigger value="discussions">Discussions</TabsTrigger>
+          <TabsTrigger value="All">All</TabsTrigger>
+          <TabsTrigger value="Publications">Publications</TabsTrigger>
+          <TabsTrigger value="Discussions">Discussions</TabsTrigger>
         </TabsList>
-
-        <TabsContent value="all">
+        
+        <TabsContent value="All">
           <div className="flex flex-col gap-6">
-            {feedPosts.map((post) => (
+            {filteredPosts.map((post) => (
               <FeedItem key={post.id} post={post} />
             ))}
           </div>
         </TabsContent>
-        <TabsContent value="publications">
-          {/* We will add filtering logic later */}
-          <p>Publication posts will show here.</p>
+        <TabsContent value="Publications">
+          <div className="flex flex-col gap-6">
+            {filteredPosts.map((post) => (
+              <FeedItem key={post.id} post={post} />
+            ))}
+          </div>
         </TabsContent>
-        <TabsContent value="discussions">
-          {/* We will add filtering logic later */}
-          <p>Discussion posts will show here.</p>
+        <TabsContent value="Discussions">
+          <div className="flex flex-col gap-6">
+            {filteredPosts.map((post) => (
+              <FeedItem key={post.id} post={post} />
+            ))}
+          </div>
         </TabsContent>
       </Tabs>
     </div>

@@ -1,6 +1,10 @@
-// lib/dummy-data.ts
+export type PostType = "Publication" | "Discussion" | "Collaboration";
 
-export type PostType = "Publication" | "Discussion";
+export type Attachment = {
+    name: string;
+    url: string;
+};
+
 
 export type Post = {
     id: string;
@@ -16,9 +20,29 @@ export type Post = {
         comments: number;
         shares: number;
     };
+    requiredSkills?: string[];
+    imageUrls?: string[];
+    attachments?: Attachment[];
 };
 
 export const feedPosts: Post[] = [
+    {
+        id: "post4",
+        author: {
+            name: "Dr. Kenji Tanaka",
+            avatarUrl: "https://i.pravatar.cc/150?u=kenji",
+        },
+        postedAt: "1h ago",
+        type: "Collaboration",
+        content:
+            "We are starting a new project on quantum machine learning and are looking for a researcher with a strong background in statistical physics to join our team. The project aims to develop novel algorithms for data classification.",
+        requiredSkills: ["Quantum Computing", "Statistical Physics", "Python", "PyTorch"],
+        stats: {
+            likes: 5,
+            comments: 1,
+            shares: 0,
+        },
+    },
     {
         id: "post1",
         author: {
@@ -28,7 +52,12 @@ export const feedPosts: Post[] = [
         postedAt: "2d ago",
         type: "Publication",
         content:
-            "I'm excited to share my latest research on the impact of climate change on marine ecosystems. This study explores the long-term effects and proposes some potential mitigation strategies. Looking forward to your feedback!",
+            "I'm excited to share my latest research on the impact of climate change on marine ecosystems. Here are some key figures from the study. This study explores the long-term effects and proposes some potential mitigation strategies.",
+        imageUrls: [
+            "https://picsum.photos/seed/picsum1/800/600",
+            "https://picsum.photos/seed/picsum2/800/600",
+            "https://picsum.photos/seed/picsum3/800/600",
+        ],
         stats: {
             likes: 23,
             comments: 5,
@@ -65,6 +94,25 @@ export const feedPosts: Post[] = [
             likes: 35,
             comments: 12,
             shares: 5,
+        },
+    },
+    {
+        id: "post5",
+        author: {
+            name: "Dr. Sarah Chen",
+            avatarUrl: "https://i.pravatar.cc/150?u=sarah",
+        },
+        postedAt: "1d ago",
+        type: "Publication",
+        content: "Just uploaded the supplementary materials and the final draft for our paper on renewable energy. Please find them attached below for review.",
+        attachments: [
+            { name: "Final_Draft_Renewable_Energy.pdf", url: "#" },
+            { name: "Supplementary_Data.zip", url: "#" },
+        ],
+        stats: {
+            likes: 42,
+            comments: 15,
+            shares: 9,
         },
     },
 ];

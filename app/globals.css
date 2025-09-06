@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -146,4 +147,20 @@
   ::-webkit-scrollbar-thumb:hover {
     background-color: hsl(var(--muted-foreground));
   }
+}
+
+.ProseMirror {
+  @apply min-h-[120px] 
+         max-h-96 /* ADD THIS: Sets the maximum height (384px) */
+         overflow-y-auto /* ADD THIS: Shows a scrollbar when content overflows */
+         rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.ProseMirror:focus {
+  @apply outline-none ring-2 ring-ring ring-offset-2;
+}
+
+/* Style the content inside the editor */
+.ProseMirror > * + * {
+  @apply mt-4;
 }

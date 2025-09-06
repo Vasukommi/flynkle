@@ -1,5 +1,3 @@
-// components/layout/sidebar.tsx
-
 "use client"
 
 import * as React from "react"
@@ -43,7 +41,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     return (
         <Sidebar collapsible="offcanvas" className="z-20" {...props}>
             <SidebarHeader>
-                Flynkle
+               Flynkle
             </SidebarHeader>
             <SidebarContent>
                 <NavMain items={navMain} />
