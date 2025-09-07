@@ -3,9 +3,11 @@
 import * as React from "react"
 import { usePathname } from "next/navigation"
 import {
-    IconChartBar,
+    IconBriefcase,
     IconDashboard,
-    IconListDetails,
+    IconFolder,
+    IconMail,
+    IconUsers,
 } from "@tabler/icons-react"
 import { NavMain } from "./navMain"
 import {
@@ -17,6 +19,7 @@ import {
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     const pathname = usePathname();
 
+    // The new, updated navigation structure
     const navMain = [
         {
             title: "Explore",
@@ -24,14 +27,24 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             icon: IconDashboard,
         },
         {
+            title: "Network",
+            url: "/network",
+            icon: IconUsers,
+        },
+        {
             title: "My Space",
             url: "/my-space",
-            icon: IconListDetails,
+            icon: IconFolder,
         },
         {
             title: "Inbox",
             url: "/inbox",
-            icon: IconChartBar,
+            icon: IconMail,
+        },
+        {
+            title: "Jobs",
+            url: "/jobs",
+            icon: IconBriefcase,
         },
     ].map((item) => ({
         ...item,

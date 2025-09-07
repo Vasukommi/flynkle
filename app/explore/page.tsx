@@ -2,6 +2,7 @@
 
 import { FeedItem } from "@/components/feed/FeedItem";
 import { PostComposer } from "@/components/feed/PostComposer";
+import { PublicationViewer } from "@/components/feed/PublicationViewer";
 import {
   Tabs,
   TabsContent,
@@ -27,10 +28,10 @@ export default function ExplorePage() {
   return (
     <div className="w-full max-w-3xl mx-auto">
       <PostComposer />
-      
-      <Tabs 
-        value={activeFilter} 
-        onValueChange={(value) => setFilter(value as FilterType)} 
+      <PublicationViewer />
+      <Tabs
+        value={activeFilter}
+        onValueChange={(value) => setFilter(value as FilterType)}
         className="w-full"
       >
         <TabsList className="mb-4">
@@ -38,7 +39,7 @@ export default function ExplorePage() {
           <TabsTrigger value="Publications">Publications</TabsTrigger>
           <TabsTrigger value="Discussions">Discussions</TabsTrigger>
         </TabsList>
-        
+
         <TabsContent value="All">
           <div className="flex flex-col gap-6">
             {filteredPosts.map((post) => (

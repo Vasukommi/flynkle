@@ -1,12 +1,10 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
 import dynamic from "next/dynamic";
-import TurndownService from "turndown";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { FileText } from "lucide-react";
+import { ImageIcon, Paperclip } from "lucide-react";
 
 import {
   Dialog,
@@ -29,12 +27,16 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ImageIcon, Paperclip, X } from "lucide-react";
-import { useFeedStore } from "@/store/feed-store";
-import { Attachment, Post, PostType } from "@/lib/dummy-data";
+import { PostType } from "@/lib/dummy-data";
+import { ImagePreviewGrid } from "./ImagePreviewGrid";
+import { AttachmentList } from "./AttachmentList";
+import { usePostComposer } from "@/hooks/use-post-composer";
 
 const RichTextEditor = dynamic(
-  () => import("@/components/editor/RichTextEditor").then((mod) => mod.RichTextEditor),
+  () =>
+    import("@/components/editor/RichTextEditor").then(
+      (mod) => mod.RichTextEditor
+    ),
   { ssr: false }
 );
 
@@ -44,83 +46,26 @@ const currentUser = {
 };
 
 export function PostComposer() {
-  const { addPost } = useFeedStore();
-  const [open, setOpen] = useState(false);
-  const [htmlContent, setHtmlContent] = useState("");
-  const [postType, setPostType] = useState<PostType>("Discussion");
-  const [skills, setSkills] = useState("");
-  const [imageFiles, setImageFiles] = useState<File[]>([]);
-  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const turndownService = new TurndownService();
-  const [otherFiles, setOtherFiles] = useState<File[]>([]);
-
-  useEffect(() => {
-    return () => {
-      imagePreviews.forEach(url => URL.revokeObjectURL(url));
-    };
-  }, [imagePreviews]);
-
-  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files || []);
-    if (files.length) {
-      setOtherFiles(prevFiles => [...prevFiles, ...files]);
-    }
-  };
-
-  const handleRemoveFile = (indexToRemove: number) => {
-    setOtherFiles(prevFiles => prevFiles.filter((_, index) => index !== indexToRemove));
-  };
-
-  const handleImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files || []);
-    if (files.length) {
-      setImageFiles(prevFiles => [...prevFiles, ...files]);
-      const newPreviewUrls = files.map(file => URL.createObjectURL(file));
-      setImagePreviews(prevPreviews => [...prevPreviews, ...newPreviewUrls]);
-    }
-  };
-
-  const handleRemoveImage = (indexToRemove: number) => {
-    setImageFiles(prevFiles => prevFiles.filter((_, index) => index !== indexToRemove));
-    setImagePreviews(prevPreviews => {
-      const urlToRemove = prevPreviews[indexToRemove];
-      URL.revokeObjectURL(urlToRemove);
-      return prevPreviews.filter((_, index) => index !== indexToRemove);
-    });
-  };
-
-  const handleSubmit = () => {
-    const markdownContent = turndownService.turndown(htmlContent);
-
-    const attachments: Attachment[] = otherFiles.map(file => ({
-      name: file.name,
-      url: "#", // In a real app, this would be the URL from your file storage
-    }));
-
-    const newPost: Post = {
-      id: `post-${Date.now()}`,
-      author: currentUser,
-      postedAt: "Just now",
-      type: postType,
-      content: markdownContent,
-      imageUrls: imagePreviews,
-      stats: { likes: 0, comments: 0, shares: 0 },
-      requiredSkills:
-        postType === "Collaboration"
-          ? skills.split(",").map((s) => s.trim()).filter(Boolean)
-          : undefined,
-    };
-
-    addPost(newPost);
-
-    setHtmlContent("");
-    setSkills("");
-    setPostType("Discussion");
-    setImageFiles([]);
-    setImagePreviews([]);
-    setOpen(false);
-  };
+  const {
+    open,
+    setOpen,
+    htmlContent,
+    setHtmlContent,
+    postType,
+    setPostType,
+    skills,
+    setSkills,
+    imageFiles,
+    imagePreviews,
+    otherFiles,
+    fileInputRef,
+    handleImageSelect,
+    handleRemoveImage,
+    handleFileSelect,
+    handleRemoveFile,
+    handleSubmit,
+    canSubmit,
+  } = usePostComposer(currentUser);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -164,43 +109,12 @@ export function PostComposer() {
           onChange={(html) => setHtmlContent(html)}
         />
 
-        {imagePreviews.length > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {imagePreviews.map((preview, index) => (
-              <div key={index} className="relative">
-                <img
-                  src={preview}
-                  alt={`Preview ${index + 1}`}
-                  className="rounded-lg object-cover aspect-square"
-                />
-                <Button
-                  variant="destructive"
-                  size="icon"
-                  className="absolute top-1 right-1 h-6 w-6 rounded-full"
-                  onClick={() => handleRemoveImage(index)}
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              </div>
-            ))}
-          </div>
-        )}
+        <ImagePreviewGrid
+          previews={imagePreviews}
+          onRemove={handleRemoveImage}
+        />
 
-        {otherFiles.length > 0 && (
-          <div className="flex flex-col gap-2 mt-4">
-            {otherFiles.map((file, index) => (
-              <div key={index} className="flex items-center justify-between p-2 bg-muted rounded-lg text-sm">
-                <div className="flex items-center gap-2 truncate">
-                  <FileText className="h-4 w-4 shrink-0" />
-                  <span className="truncate">{file.name}</span>
-                </div>
-                <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRemoveFile(index)}>
-                  <X className="h-4 w-4" />
-                </Button>
-              </div>
-            ))}
-          </div>
-        )}
+        <AttachmentList files={otherFiles} onRemove={handleRemoveFile} />
 
         {postType === "Collaboration" && (
           <Input
@@ -238,7 +152,7 @@ export function PostComposer() {
             </DropdownMenu>
           </div>
 
-          <Button onClick={handleSubmit} disabled={!htmlContent.replace(/<[^>]*>?/gm, '') && imageFiles.length === 0}>
+          <Button onClick={handleSubmit} disabled={!canSubmit}>
             Post
           </Button>
         </DialogFooter>

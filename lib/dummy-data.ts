@@ -5,13 +5,23 @@ export type Attachment = {
     url: string;
 };
 
+export type User = {
+    name: string;
+    avatarUrl: string;
+};
+
+export type Comment = {
+    id: string;
+    postId: string;
+    author: User;
+    content: string;
+    parentId: string | null;
+    createdAt: string;
+};
 
 export type Post = {
     id: string;
-    author: {
-        name: string;
-        avatarUrl: string;
-    };
+    author: User;
     postedAt: string;
     type: PostType;
     content: string;
@@ -20,99 +30,53 @@ export type Post = {
         comments: number;
         shares: number;
     };
+    publicationTitle?: string;
     requiredSkills?: string[];
     imageUrls?: string[];
     attachments?: Attachment[];
 };
 
+export const currentUser: User = {
+    name: "Vasu Kommi",
+    avatarUrl: "/avatars/shadcn.jpg",
+};
+
 export const feedPosts: Post[] = [
     {
-        id: "post4",
-        author: {
-            name: "Dr. Kenji Tanaka",
-            avatarUrl: "https://i.pravatar.cc/150?u=kenji",
-        },
-        postedAt: "1h ago",
-        type: "Collaboration",
-        content:
-            "We are starting a new project on quantum machine learning and are looking for a researcher with a strong background in statistical physics to join our team. The project aims to develop novel algorithms for data classification.",
-        requiredSkills: ["Quantum Computing", "Statistical Physics", "Python", "PyTorch"],
-        stats: {
-            likes: 5,
-            comments: 1,
-            shares: 0,
-        },
-    },
-    {
         id: "post1",
-        author: {
-            name: "Dr. Emily Carter",
-            avatarUrl: "https://i.pravatar.cc/150?u=emily",
-        },
+        author: { name: "Dr. Emily Carter", avatarUrl: "https://i.pravatar.cc/150?u=emily" },
         postedAt: "2d ago",
-        type: "Publication",
-        content:
-            "I'm excited to share my latest research on the impact of climate change on marine ecosystems. Here are some key figures from the study. This study explores the long-term effects and proposes some potential mitigation strategies.",
-        imageUrls: [
-            "https://picsum.photos/seed/picsum1/800/600",
-            "https://picsum.photos/seed/picsum2/800/600",
-            "https://picsum.photos/seed/picsum3/800/600",
-        ],
-        stats: {
-            likes: 23,
-            comments: 5,
-            shares: 2,
-        },
-    },
-    {
-        id: "post2",
-        author: {
-            name: "Dr. David Lee",
-            avatarUrl: "https://i.pravatar.cc/150?u=david",
-        },
-        postedAt: "3d ago",
         type: "Discussion",
-        content:
-            "I'm seeking insights on the ethical considerations of AI in healthcare. What are your thoughts on balancing innovation with patient privacy and data security?",
-        stats: {
-            likes: 18,
-            comments: 8,
-            shares: 3,
-        },
+        content: "I'm seeking insights on the ethical considerations of AI in healthcare. What are your thoughts on balancing innovation with patient privacy and data security?",
+        stats: { likes: 23, comments: 3, shares: 2 },
+    },
+    // ... other posts from your previous version
+];
+
+
+export const dummyComments: Comment[] = [
+    {
+        id: "comment1",
+        postId: "post1",
+        author: { name: "Dr. David Lee", avatarUrl: "https://i.pravatar.cc/150?u=david" },
+        content: "This is a critical question. I believe robust anonymization techniques are the key, but they often come at the cost of data utility.",
+        parentId: null,
+        createdAt: "2d ago",
     },
     {
-        id: "post3",
-        author: {
-            name: "Dr. Sarah Chen",
-            avatarUrl: "https://i.pravatar.cc/150?u=sarah",
-        },
-        postedAt: "4d ago",
-        type: "Publication",
-        content:
-            "Our team has published a new paper on advancements in renewable energy technologies. We've achieved significant breakthroughs in solar cell efficiency. Check it out!",
-        stats: {
-            likes: 35,
-            comments: 12,
-            shares: 5,
-        },
+        id: "comment2",
+        postId: "post1",
+        author: { name: "Dr. Sarah Chen", avatarUrl: "https://i.pravatar.cc/150?u=sarah" },
+        content: "I agree with David. Have you looked into federated learning? It allows model training without centralizing the data, which could be a viable path forward.",
+        parentId: "comment1", // Reply to Dr. Lee
+        createdAt: "1d ago",
     },
     {
-        id: "post5",
-        author: {
-            name: "Dr. Sarah Chen",
-            avatarUrl: "https://i.pravatar.cc/150?u=sarah",
-        },
-        postedAt: "1d ago",
-        type: "Publication",
-        content: "Just uploaded the supplementary materials and the final draft for our paper on renewable energy. Please find them attached below for review.",
-        attachments: [
-            { name: "Final_Draft_Renewable_Energy.pdf", url: "#" },
-            { name: "Supplementary_Data.zip", url: "#" },
-        ],
-        stats: {
-            likes: 42,
-            comments: 15,
-            shares: 9,
-        },
+        id: "comment3",
+        postId: "post1",
+        author: { name: "Dr. Kenji Tanaka", avatarUrl: "https://i.pravatar.cc/150?u=kenji" },
+        content: "Another important aspect is patient consent. The models of consent we use for clinical trials might need to be adapted for large-scale data studies.",
+        parentId: null,
+        createdAt: "1d ago",
     },
 ];
