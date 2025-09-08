@@ -15,4 +15,4 @@ function toBool(v: string | undefined, fallback = false): boolean {
 
 export const OAUTH_APPLE_ENABLED = toBool(process.env.NEXT_PUBLIC_OAUTH_APPLE_ENABLED);
 export const OAUTH_GOOGLE_ENABLED = toBool(process.env.NEXT_PUBLIC_OAUTH_GOOGLE_ENABLED);
-export const OAUTH_META_ENABLED = toBool(process.env.NEXT_PUBLIC_OAUTH_META_ENABLED);
+export const OAUTH_MICROSOFT_ENABLED = toBool(process.env.NEXT_PUBLIC_OAUTH_MICROSOFT_ENABLED);
