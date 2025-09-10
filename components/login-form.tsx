@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -76,10 +77,9 @@ export function LoginForm({
 
       router.push("/feed");
 
-    } catch (error: any) {
-      toast.error("Login Failed", {
-        description: error.message || "Please check your credentials and try again.",
-      });
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Please check your credentials and try again."
+      toast.error("Login Failed", { description: message });
     }
   }
 
@@ -198,10 +198,13 @@ export function LoginForm({
             </form>
           </Form>
           <div className="bg-muted relative hidden md:block">
-            <img
+            <Image
               src="https://images.unsplash.com/photo-1596524430615-b46475ddff6e?q=80&w=2070&auto=format&fit=crop"
-              alt="Image"
-              className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.3]"
+              alt="Login background"
+              fill
+              sizes="(min-width: 768px) 50vw, 100vw"
+              className="absolute inset-0 object-cover dark:brightness-[0.3]"
+              priority
             />
           </div>
         </CardContent>

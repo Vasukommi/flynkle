@@ -19,9 +19,9 @@ export const useRolesStore = create<RolesState>((set, get) => ({
     try {
       const res = await getRoles();
       set({ roles: res.data, isLoading: false });
-    } catch (e: any) {
-      set({ isLoading: false, error: e?.message || "Failed to load roles" });
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : "Failed to load roles"
+      set({ isLoading: false, error: message });
     }
   },
 }));
-

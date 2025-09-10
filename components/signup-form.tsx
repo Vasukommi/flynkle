@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -119,10 +120,9 @@ export function SignupForm({
 
             router.replace("/feed");
 
-        } catch (error: any) {
-            toast.error("Registration Failed", {
-                description: error.message || "Could not create your account. Please try again.",
-            });
+        } catch (err: unknown) {
+            const message = err instanceof Error ? err.message : "Could not create your account. Please try again."
+            toast.error("Registration Failed", { description: message });
         }
     }
 
@@ -302,10 +302,13 @@ export function SignupForm({
                         </form>
                     </Form>
                     <div className="bg-muted relative hidden md:block">
-                        <img
+                        <Image
                             src="https://images.unsplash.com/photo-1596524430615-b46475ddff6e?q=80&w=2070&auto=format&fit=crop"
-                            alt="Image"
-                            className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.3]"
+                            alt="Signup background"
+                            fill
+                            sizes="(min-width: 768px) 50vw, 100vw"
+                            className="absolute inset-0 object-cover dark:brightness-[0.3]"
+                            priority
                         />
                     </div>
                 </CardContent>

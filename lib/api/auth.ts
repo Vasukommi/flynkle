@@ -31,7 +31,7 @@ export type RegisterRequest = z.infer<typeof registerRequestSchema>;
 export type AuthUser = z.infer<typeof authUserSchema>;
 export type AuthSuccessResponse = z.infer<typeof authSuccessResponseSchema>;
 
-async function parseJsonSafe<T = any>(response: Response): Promise<T | undefined> {
+async function parseJsonSafe<T = unknown>(response: Response): Promise<T | undefined> {
     try {
         return await response.json();
     } catch {
@@ -39,12 +39,23 @@ async function parseJsonSafe<T = any>(response: Response): Promise<T | undefined
     }
 }
 
-function buildError(response: Response, payload?: any): Error {
-    const msg = payload?.error?.message || payload?.message || `Request failed (${response.status})`;
+function extractMessage(payload: unknown): string | undefined {
+    if (typeof payload === "string") return payload;
+    if (payload && typeof payload === "object") {
+        const obj = payload as { error?: { message?: string }; message?: string };
+        return obj.error?.message ?? obj.message;
+    }
+    return undefined;
+}
+
+function buildError(response: Response, payload?: unknown): Error {
+    const msg = extractMessage(payload) || `Request failed (${response.status})`;
     return new Error(msg);
 }
 
 export async function login(credentials: LoginRequest): Promise<AuthSuccessResponse> {
+    // Validate outgoing payload
+    loginRequestSchema.parse(credentials);
     const response = await fetch(`${API_BASE_URL}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -59,6 +70,8 @@ export async function login(credentials: LoginRequest): Promise<AuthSuccessRespo
 }
 
 export async function register(userData: RegisterRequest): Promise<AuthSuccessResponse> {
+    // Validate outgoing payload
+    registerRequestSchema.parse(userData);
     const response = await fetch(`${API_BASE_URL}/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

@@ -15,7 +15,7 @@ export function LogoutButton() {
       setLoading(true)
       await logout()
       router.replace("/login")
-    } catch (e) {
+    } catch {
     } finally {
       setLoading(false)
     }
