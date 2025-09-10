@@ -8,6 +8,7 @@ const loginRequestSchema = z.object({
 });
 
 const registerRequestSchema = z.object({
+    role: z.string(),
     first_name: z.string(),
     last_name: z.string(),
     email: z.string().email(),

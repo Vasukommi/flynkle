@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -19,13 +19,24 @@ import {
     FormLabel,
     FormMessage,
 } from "@/components/ui/form"
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select"
 import { Input } from "@/components/ui/input"
 import { useAuthStore } from "@/store/auth-store"
 import { OAUTH_APPLE_ENABLED, OAUTH_GOOGLE_ENABLED, OAUTH_MICROSOFT_ENABLED } from "@/lib/env"
 import { API_BASE_URL } from "@/lib/config"
+import { useRolesStore } from "@/store/roles-store"
+
+// Roles now come from API via roles store
 
 const formSchema = z
     .object({
+        role: z.string().min(1, { message: "Please select a role." }),
         firstName: z.string().min(1, { message: "First name is required." }),
         lastName: z.string().min(1, { message: "Last name is required." }),
         email: z.string().email({ message: "Please enter a valid email." }),
@@ -51,11 +62,20 @@ export function SignupForm({
     const [showPassword, setShowPassword] = useState(false)
     const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
-    // OAuth provider toggles via env (client-safe constants)
     const enableApple = OAUTH_APPLE_ENABLED
     const enableGoogle = OAUTH_GOOGLE_ENABLED
     const enableMicrosoft = OAUTH_MICROSOFT_ENABLED
     const anyOauthEnabled = enableApple || enableGoogle || enableMicrosoft
+
+    // Roles: fetched via store (keeps API calls out of component)
+    const { roles, isLoading: rolesLoading, fetchRoles } = useRolesStore()
+
+    useEffect(() => {
+        if (!roles || roles.length === 0) {
+            fetchRoles()
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
 
     const startGoogleOAuth = () => {
         const returnTo = `${window.location.origin}/feed`
@@ -72,6 +92,7 @@ export function SignupForm({
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
         defaultValues: {
+            role: "",
             firstName: "",
             lastName: "",
             email: "",
@@ -84,6 +105,7 @@ export function SignupForm({
     async function onSubmit(values: z.infer<typeof formSchema>) {
         try {
             await registerAction({
+                role: values.role,
                 first_name: values.firstName,
                 last_name: values.lastName,
                 email: values.email,
@@ -121,6 +143,30 @@ export function SignupForm({
                                     </p>
                                 </div>
                                 <div className="grid gap-4">
+                                    <FormField
+                                        control={form.control}
+                                        name="role"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>I am a</FormLabel>
+                                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                                    <FormControl>
+                                                        <SelectTrigger className="w-full">
+                                                            <SelectValue placeholder={rolesLoading ? "Loading roles..." : "Select your role"} />
+                                                        </SelectTrigger>
+                                                    </FormControl>
+                                                    <SelectContent>
+                                                        {roles && roles.map(role => (
+                                                            <SelectItem key={role.id} value={role.key}>
+                                                                {role.name}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectContent>
+                                                </Select>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
                                     <div className="grid grid-cols-2 gap-x-4 gap-y-2">
                                         <FormField
                                             control={form.control}
