@@ -6,7 +6,8 @@ export type PostType = "Discussion" | "Publication" | "Collaboration" | "Hypothe
 export interface Post {
   id: string
   authorId: string | null
-  authorEmail: string | null
+  authorFirstName: string | null
+  authorLastName: string | null
   content: string
   type: PostType
   audience: Audience
@@ -22,7 +23,8 @@ export interface Comment {
   id: string
   postId: string
   authorId: string | null
-  authorEmail: string | null
+  authorFirstName: string | null
+  authorLastName: string | null
   content: string
   createdAt: number
   parentId?: string

@@ -18,6 +18,8 @@ const registerRequestSchema = z.object({
 const authUserSchema = z.object({
     id: z.string(),
     email: z.string(),
+    first_name: z.string().optional(),
+    last_name: z.string().optional(),
 });
 
 const authSuccessResponseSchema = z.object({
@@ -94,4 +96,16 @@ export async function logout(): Promise<void> {
         const result = await parseJsonSafe(response);
         throw buildError(response, result);
     }
+}
+
+export async function me(): Promise<AuthSuccessResponse> {
+    const response = await fetch(`${API_BASE_URL}/auth/me`, {
+        method: 'GET',
+        credentials: 'include',
+    });
+    const result = await parseJsonSafe(response);
+    if (!response.ok || !result) {
+        throw buildError(response, result);
+    }
+    return authSuccessResponseSchema.parse(result);
 }

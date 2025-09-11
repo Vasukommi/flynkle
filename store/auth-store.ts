@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { login, register, logout, LoginRequest, RegisterRequest, AuthUser } from "@/lib/api/auth";
+import { login, register, logout, me, LoginRequest, RegisterRequest, AuthUser } from "@/lib/api/auth";
 
 // Auth store: tracks user state and provides actions
 interface AuthState {
@@ -10,6 +10,7 @@ interface AuthState {
     register: (userData: RegisterRequest) => Promise<void>;
     logout: () => Promise<void>;
     setUser: (user: AuthUser | null) => void;
+    fetchMe: () => Promise<void>;
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
@@ -18,6 +19,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     isAuthenticated: () => get().user !== null,
     setUser: (user) => set({ user }),
+    fetchMe: async () => {
+        set({ isLoading: true });
+        try {
+            const response = await me();
+            set({ user: response.data, isLoading: false });
+        } catch (error) {
+            // On 401 or other errors, consider user unauthenticated
+            set({ user: null, isLoading: false });
+        }
+    },
 
     login: async (credentials) => {
         set({ isLoading: true });

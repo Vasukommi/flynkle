@@ -84,7 +84,8 @@ export function CreatePostComposer() {
 
     createPost({
       authorId: user?.id ?? null,
-      authorEmail: user?.email ?? null,
+      authorFirstName: user?.first_name ?? null,
+      authorLastName: user?.last_name ?? null,
       content: content.trim(),
       type: postType,
       audience,
@@ -108,7 +109,14 @@ export function CreatePostComposer() {
           <div className="flex items-center gap-2.5">
             <Avatar className="h-8 w-8">
               <AvatarImage src="/avatars/shadcn.jpg" alt="You" />
-              <AvatarFallback>YO</AvatarFallback>
+              <AvatarFallback className="uppercase">
+                {(() => {
+                  const a = (user?.first_name || "").trim()
+                  const b = (user?.last_name || "").trim()
+                  if (a || b) return `${a?.[0] ?? ""}${b?.[0] ?? ""}`.toUpperCase() || "U"
+                  return (user?.email?.[0] || "U").toUpperCase()
+                })()}
+              </AvatarFallback>
             </Avatar>
             <DialogTrigger asChild>
               <button className="text-muted-foreground bg-muted/40 hover:bg-muted/60 w-full rounded-full px-3 py-1.5 text-left text-sm">
@@ -142,7 +150,14 @@ export function CreatePostComposer() {
           <div className="flex items-start gap-3">
             <Avatar className="h-10 w-10">
               <AvatarImage src="/avatars/shadcn.jpg" alt="You" />
-              <AvatarFallback>YO</AvatarFallback>
+              <AvatarFallback className="uppercase">
+                {(() => {
+                  const a = (user?.first_name || "").trim()
+                  const b = (user?.last_name || "").trim()
+                  if (a || b) return `${a?.[0] ?? ""}${b?.[0] ?? ""}`.toUpperCase() || "U"
+                  return (user?.email?.[0] || "U").toUpperCase()
+                })()}
+              </AvatarFallback>
             </Avatar>
             <div className="flex-1">
               <div className="mb-2 flex flex-wrap gap-2">

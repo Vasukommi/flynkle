@@ -21,12 +21,24 @@ export function PostCard({ post }: { post: Post }) {
       <div className="flex items-start gap-3">
         <Avatar className="h-9 w-9">
           <AvatarFallback className="uppercase">
-            {(post.authorEmail?.[0] || "U").toString()}
+            {(() => {
+              const a = (post.authorFirstName || "").trim()
+              const b = (post.authorLastName || "").trim()
+              if (a || b) return `${a?.[0] ?? ""}${b?.[0] ?? ""}`.toUpperCase() || "U"
+              return "U"
+            })()}
           </AvatarFallback>
         </Avatar>
         <div className="flex-1">
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="font-medium">{post.authorEmail || "Unknown"}</span>
+            <span className="font-medium">
+              {(() => {
+                const a = (post.authorFirstName || "").trim()
+                const b = (post.authorLastName || "").trim()
+                const name = [a, b].filter(Boolean).join(" ")
+                return name || "Unknown"
+              })()}
+            </span>
             <span className="text-muted-foreground">• {formatWhen(post.createdAt)}</span>
             <span className="text-muted-foreground">• {post.audience}</span>
             <span className="border text-muted-foreground rounded px-1.5 py-0.5 text-xs">
@@ -118,7 +130,8 @@ function PostActions({ post }: { post: Post }) {
     if (!canSubmit) return
     addComment(post.id, {
       authorId: user?.id ?? null,
-      authorEmail: user?.email ?? null,
+      authorFirstName: user?.first_name ?? null,
+      authorLastName: user?.last_name ?? null,
       content: text.trim(),
     })
     setText("")
@@ -219,7 +232,8 @@ function CommentNode({
     if (!canSubmit) return
     addComment(comment.postId, {
       authorId: user?.id ?? null,
-      authorEmail: user?.email ?? null,
+      authorFirstName: user?.first_name ?? null,
+      authorLastName: user?.last_name ?? null,
       content: text.trim(),
       parentId: comment.id,
     })
@@ -241,11 +255,23 @@ function CommentNode({
         <div className="flex items-start gap-2">
           <Avatar className="h-7 w-7">
             <AvatarFallback className="uppercase">
-              {(comment.authorEmail?.[0] || "U").toString()}
+              {(() => {
+                const a = (comment.authorFirstName || "").trim()
+                const b = (comment.authorLastName || "").trim()
+                if (a || b) return `${a?.[0] ?? ""}${b?.[0] ?? ""}`.toUpperCase() || "U"
+                return "U"
+              })()}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 rounded-md bg-muted/40 p-2">
-            <div className="text-xs font-medium">{comment.authorEmail || "Unknown"}</div>
+            <div className="text-xs font-medium">
+              {(() => {
+                const a = (comment.authorFirstName || "").trim()
+                const b = (comment.authorLastName || "").trim()
+                const name = [a, b].filter(Boolean).join(" _ ")
+                return name || "Unknown"
+              })()}
+            </div>
           <div className="text-sm whitespace-pre-wrap">{comment.content}</div>
           <div className="mt-1 flex items-center gap-1">
             <Button
