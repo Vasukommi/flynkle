@@ -48,48 +48,52 @@ export function PostCard({ post }: { post: Post }) {
           <div className="mt-2 whitespace-pre-wrap text-sm sm:text-base">
             {post.content}
           </div>
-          {post.attachmentUrl && post.attachmentKind !== "file" && (
-            <div className="mt-3 -mx-3 overflow-hidden sm:-mx-4">
-              {post.attachmentKind === "image" ? (
-                <div className="relative aspect-[4/3] w-full">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={post.attachmentUrl}
-                    alt="attachment"
-                    className="absolute inset-0 h-full w-full object-cover"
-                  />
+          {post.attachments && post.attachments.length > 0 && (
+            <div className="mt-3 space-y-3">
+              {post.attachments.filter(a => a.kind !== "file").map((a, idx) => (
+                <div key={`${a.url}-${idx}`} className="-mx-3 overflow-hidden sm:-mx-4">
+                  {a.kind === "image" ? (
+                    <div className="relative aspect-[4/3] w-full">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={a.url}
+                        alt={a.name || "attachment"}
+                        className="absolute inset-0 h-full w-full object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <div className="relative aspect-video w-full">
+                      <video
+                        src={a.url}
+                        controls
+                        className="absolute inset-0 h-full w-full object-cover"
+                      />
+                    </div>
+                  )}
                 </div>
-              ) : (
-                <div className="relative aspect-video w-full">
-                  <video
-                    src={post.attachmentUrl}
-                    controls
-                    className="absolute inset-0 h-full w-full object-cover"
-                  />
-                </div>
-              )}
-            </div>
-          )}
+              ))}
 
-          {post.attachmentUrl && post.attachmentKind === "file" && (
-            <div className="mt-3">
-              <a
-                href={post.attachmentUrl}
-                download={post.attachmentName || true}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-accent/40 text-foreground border-accent/60 flex items-center gap-3 rounded-md border px-3 py-2 text-sm"
-              >
-                <Paperclip className="opacity-70" />
-                <div className="min-w-0 flex-1 truncate">
-                  {post.attachmentName || "Attachment"}
+              {post.attachments.filter(a => a.kind === "file").map((a, idx) => (
+                <div key={`${a.url}-file-${idx}`} className="">
+                  <a
+                    href={a.url}
+                    download={a.name || true}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bg-accent/40 text-foreground border-accent/60 flex items-center gap-3 rounded-md border px-3 py-2 text-sm"
+                  >
+                    <Paperclip className="opacity-70" />
+                    <div className="min-w-0 flex-1 truncate">
+                      {a.name || "Attachment"}
+                    </div>
+                    {a.mime && (
+                      <span className="text-muted-foreground text-xs truncate max-w-28">
+                        {a.mime}
+                      </span>
+                    )}
+                  </a>
                 </div>
-                {post.attachmentMime && (
-                  <span className="text-muted-foreground text-xs truncate max-w-28">
-                    {post.attachmentMime}
-                  </span>
-                )}
-              </a>
+              ))}
             </div>
           )}
 

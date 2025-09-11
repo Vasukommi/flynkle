@@ -33,6 +33,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Card } from "@/components/ui/card"
 import { useAuthStore } from "@/store/auth-store"
 import { usePostsStore } from "@/store/posts-store"
+import type { AttachmentKind } from "@/store/posts-store"
 import {
   Select,
   SelectContent,
@@ -48,11 +49,11 @@ export function CreatePostComposer() {
   const [open, setOpen] = useState(false)
   const [content, setContent] = useState("")
   const [audience, setAudience] = useState<Audience>("Anyone")
-  const [file, setFile] = useState<File | null>(null)
+  const [files, setFiles] = useState<File[]>([])
   const [postType, setPostType] = useState<PostType>("Discussion")
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const canPost = useMemo(() => content.trim().length > 0 || !!file, [content, file])
+  const canPost = useMemo(() => content.trim().length > 0 || files.length > 0, [content, files])
   const { user } = useAuthStore()
   const createPost = usePostsStore((s) => s.createPost)
 
@@ -62,25 +63,31 @@ export function CreatePostComposer() {
   }
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files?.[0]
-    if (f) setFile(f)
+    const list = e.target.files
+    if (!list || list.length === 0) return
+    setFiles((prev) => [...prev, ...Array.from(list)])
   }
 
   function clearAttachment() {
-    setFile(null)
+    setFiles([])
     if (fileInputRef.current) fileInputRef.current.value = ""
   }
 
   function onPost() {
     // Add to local feed store (replace later with API call)
-    const attachmentUrl = file ? URL.createObjectURL(file) : undefined
-    const attachmentKind = file
-      ? file.type.startsWith("image/")
+    const attachments = files.map((f) => {
+      const kind: AttachmentKind = f.type.startsWith("image/")
         ? "image"
-        : file.type.startsWith("video/")
+        : f.type.startsWith("video/")
         ? "video"
         : "file"
-      : undefined
+      return {
+        url: URL.createObjectURL(f),
+        kind,
+        name: f.name,
+        mime: f.type,
+      }
+    })
 
     createPost({
       authorId: user?.id ?? null,
@@ -89,10 +96,7 @@ export function CreatePostComposer() {
       content: content.trim(),
       type: postType,
       audience,
-      attachmentUrl,
-      attachmentKind,
-      attachmentName: file?.name,
-      attachmentMime: file?.type,
+      attachments,
     })
 
     toast.success(`Posted ${postType} to ${audience}`)
@@ -208,23 +212,25 @@ export function CreatePostComposer() {
                 rows={5}
               />
 
-              {file && (
-                <div className="mt-3">
-                  {file.type.startsWith("image/") || file.type.startsWith("video/") ? (
+          {files.length > 0 && (
+            <div className="mt-3 space-y-3">
+              {files.map((f, idx) => (
+                <div key={`${f.name}-${idx}`} className="">
+                  {f.type.startsWith("image/") || f.type.startsWith("video/") ? (
                     <div className="relative overflow-hidden rounded-md border">
-                      {file.type.startsWith("image/") ? (
+                      {f.type.startsWith("image/") ? (
                         <div className="relative aspect-[4/3] w-full">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
-                            alt={file.name}
-                            src={URL.createObjectURL(file)}
+                            alt={f.name}
+                            src={URL.createObjectURL(f)}
                             className="absolute inset-0 h-full w-full object-cover"
                           />
                         </div>
                       ) : (
                         <div className="relative aspect-video w-full">
                           <video
-                            src={URL.createObjectURL(file)}
+                            src={URL.createObjectURL(f)}
                             controls
                             className="absolute inset-0 h-full w-full object-cover"
                           />
@@ -234,23 +240,26 @@ export function CreatePostComposer() {
                   ) : (
                     <div className="bg-accent/40 text-foreground border-accent/60 flex items-center gap-3 rounded-md border px-3 py-2 text-sm">
                       <Paperclip className="opacity-70" />
-                      <div className="min-w-0 flex-1 truncate">{file.name}</div>
+                      <div className="min-w-0 flex-1 truncate">{f.name}</div>
                       <span className="text-muted-foreground text-xs">
-                        {(file.size / 1024).toFixed(0)} KB
+                        {(f.size / 1024).toFixed(0)} KB
                       </span>
                     </div>
                   )}
-                  <div className="mt-2">
-                    <Button variant="ghost" size="sm" onClick={clearAttachment}>
-                      Remove attachment
-                    </Button>
-                  </div>
                 </div>
-              )}
+              ))}
+              <div className="mt-2">
+                <Button variant="ghost" size="sm" onClick={clearAttachment}>
+                  Remove all attachments
+                </Button>
+              </div>
+            </div>
+          )}
 
               <input
                 ref={fileInputRef}
                 type="file"
+                multiple
                 accept="image/*,video/*,.pdf,.doc,.docx,.txt,.rtf,.ppt,.pptx,.xls,.xlsx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                 className="hidden"
                 onChange={handleFileChange}

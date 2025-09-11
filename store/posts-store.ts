@@ -3,6 +3,15 @@ import { create } from "zustand"
 export type Audience = "Anyone" | "Connections"
 export type PostType = "Discussion" | "Publication" | "Collaboration" | "Hypothesis"
 
+export type AttachmentKind = "image" | "video" | "file"
+
+export interface Attachment {
+  url: string
+  kind: AttachmentKind
+  name?: string
+  mime?: string
+}
+
 export interface Post {
   id: string
   authorId: string | null
@@ -11,10 +20,7 @@ export interface Post {
   content: string
   type: PostType
   audience: Audience
-  attachmentUrl?: string
-  attachmentKind?: "image" | "video" | "file"
-  attachmentName?: string
-  attachmentMime?: string
+  attachments?: Attachment[]
   createdAt: number
   comments?: Comment[]
 }
