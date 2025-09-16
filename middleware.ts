@@ -4,7 +4,12 @@ import type { NextRequest } from 'next/server'
 export function middleware(request: NextRequest) {
     const accessToken = request.cookies.get('access_token')?.value
     const { pathname } = request.nextUrl
-    const isPublicPath = pathname === '/login' || pathname === '/signup'
+    const isPublicPath = (
+        pathname === '/login' ||
+        pathname === '/signup' ||
+        pathname === '/auth/magic/login/confirm' ||
+        pathname === '/auth/magic/signup/confirm'
+    )
 
     if (isPublicPath && accessToken) {
         return NextResponse.redirect(new URL('/feed', request.url))

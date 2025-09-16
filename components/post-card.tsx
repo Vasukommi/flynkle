@@ -15,6 +15,13 @@ function formatWhen(ts: number) {
   return d.toLocaleString()
 }
 
+const typeLabelMap: Record<Post["type"], string> = {
+  QuickPost: "Quick post",
+  ShortVideo: "Short video",
+  Article: "Article",
+  Poll: "Poll",
+}
+
 export function PostCard({ post }: { post: Post }) {
   return (
     <Card className="bg-background border p-3 sm:p-4">
@@ -42,7 +49,7 @@ export function PostCard({ post }: { post: Post }) {
             <span className="text-muted-foreground">• {formatWhen(post.createdAt)}</span>
             <span className="text-muted-foreground">• {post.audience}</span>
             <span className="border text-muted-foreground rounded px-1.5 py-0.5 text-xs">
-              {post.type}
+              {typeLabelMap[post.type] ?? post.type}
             </span>
           </div>
           <div className="mt-2 whitespace-pre-wrap text-sm sm:text-base">

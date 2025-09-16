@@ -1,7 +1,7 @@
 import { create } from "zustand"
 
 export type Audience = "Anyone" | "Connections"
-export type PostType = "Discussion" | "Publication" | "Collaboration" | "Hypothesis"
+export type PostType = "QuickPost" | "ShortVideo" | "Article" | "Poll"
 
 export type AttachmentKind = "image" | "video" | "file"
 

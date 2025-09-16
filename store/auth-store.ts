@@ -1,13 +1,26 @@
 import { create } from "zustand";
-import { login, register, logout, me, LoginRequest, RegisterRequest, AuthUser } from "@/lib/api/auth";
+import {
+    magicLoginStart,
+    magicLoginConfirm,
+    magicSignupStart,
+    magicSignupConfirm,
+    logout,
+    me,
+    MagicLoginStartRequest,
+    MagicSignupStartRequest,
+    AuthUser,
+    AuthSuccessResponse,
+} from "@/lib/api/auth";
 
 // Auth store: tracks user state and provides actions
 interface AuthState {
     user: AuthUser | null;
     isLoading: boolean;
     isAuthenticated: () => boolean;
-    login: (credentials: LoginRequest) => Promise<void>;
-    register: (userData: RegisterRequest) => Promise<void>;
+    magicLoginStart: (payload: MagicLoginStartRequest) => Promise<void>;
+    magicLoginConfirm: (token: string) => Promise<AuthSuccessResponse>;
+    magicSignupStart: (payload: MagicSignupStartRequest) => Promise<void>;
+    magicSignupConfirm: (token: string) => Promise<AuthSuccessResponse>;
     logout: () => Promise<void>;
     setUser: (user: AuthUser | null) => void;
     fetchMe: () => Promise<void>;
@@ -30,22 +43,46 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         }
     },
 
-    login: async (credentials) => {
+    magicLoginStart: async (payload) => {
         set({ isLoading: true });
         try {
-            const response = await login(credentials);
-            set({ user: response.data, isLoading: false });
+            await magicLoginStart(payload);
+            set({ isLoading: false });
         } catch (error) {
             set({ isLoading: false });
             throw error;
         }
     },
 
-    register: async (userData) => {
+    magicLoginConfirm: async (token: string) => {
         set({ isLoading: true });
         try {
-            const response = await register(userData);
+            const response = await magicLoginConfirm(token);
             set({ user: response.data, isLoading: false });
+            return response;
+        } catch (error) {
+            set({ isLoading: false });
+            throw error;
+        }
+    },
+
+    magicSignupStart: async (payload) => {
+        set({ isLoading: true });
+        try {
+            await magicSignupStart(payload);
+            set({ isLoading: false });
+        } catch (error) {
+            set({ isLoading: false });
+            throw error;
+        }
+    },
+
+    magicSignupConfirm: async (token: string) => {
+        set({ isLoading: true });
+        try {
+            const response = await magicSignupConfirm(token);
+            set({ user: response.data, isLoading: false });
+            return response;
         } catch (error) {
             set({ isLoading: false });
             throw error;

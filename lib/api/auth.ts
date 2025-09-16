@@ -1,18 +1,26 @@
 import { z } from "zod";
 import { API_BASE_URL } from "@/lib/config";
 
-// Schemas for API requests and responses
-const loginRequestSchema = z.object({
+// Schemas for API requests and responses (updated for magic links)
+const magicLoginStartRequestSchema = z.object({
     email: z.string().email(),
-    password: z.string(),
 });
 
-const registerRequestSchema = z.object({
-    role: z.string(),
+const magicSignupStartRequestSchema = z.object({
     first_name: z.string(),
     last_name: z.string(),
     email: z.string().email(),
-    password: z.string(),
+    // Either role_id or role_key may be provided
+    role_id: z.number().optional().nullable(),
+    role_key: z.string().optional().nullable(),
+});
+
+const magicTokenRequestSchema = z.object({
+    token: z.string(),
+});
+
+const emailChangeStartRequestSchema = z.object({
+    new_email: z.string().email(),
 });
 
 const authUserSchema = z.object({
@@ -27,9 +35,13 @@ const authSuccessResponseSchema = z.object({
     data: authUserSchema,
 });
 
+const statusOkSchema = z.object({ status: z.literal("ok") });
+
 // Types
-export type LoginRequest = z.infer<typeof loginRequestSchema>;
-export type RegisterRequest = z.infer<typeof registerRequestSchema>;
+export type MagicLoginStartRequest = z.infer<typeof magicLoginStartRequestSchema>;
+export type MagicSignupStartRequest = z.infer<typeof magicSignupStartRequestSchema>;
+export type MagicTokenRequest = z.infer<typeof magicTokenRequestSchema>;
+export type EmailChangeStartRequest = z.infer<typeof emailChangeStartRequestSchema>;
 export type AuthUser = z.infer<typeof authUserSchema>;
 export type AuthSuccessResponse = z.infer<typeof authSuccessResponseSchema>;
 
@@ -55,14 +67,31 @@ function buildError(response: Response, payload?: unknown): Error {
     return new Error(msg);
 }
 
-export async function login(credentials: LoginRequest): Promise<AuthSuccessResponse> {
-    // Validate outgoing payload
-    loginRequestSchema.parse(credentials);
-    const response = await fetch(`${API_BASE_URL}/auth/login`, {
+// Magic login start (sends email if user exists)
+export async function magicLoginStart(payload: MagicLoginStartRequest): Promise<void> {
+    magicLoginStartRequestSchema.parse(payload);
+    const response = await fetch(`${API_BASE_URL}/auth/magic/login/start`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify(credentials),
+        body: JSON.stringify(payload),
+    });
+    const result = await parseJsonSafe(response);
+    if (!response.ok) {
+        throw buildError(response, result);
+    }
+    // Expect { status: "ok" }
+    if (result) statusOkSchema.parse(result);
+}
+
+// Magic login confirm (exchanges token for session cookie + user)
+export async function magicLoginConfirm(token: string): Promise<AuthSuccessResponse> {
+    magicTokenRequestSchema.parse({ token });
+    const response = await fetch(`${API_BASE_URL}/auth/magic/login/confirm`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ token }),
     });
     const result = await parseJsonSafe(response);
     if (!response.ok || !result) {
@@ -71,14 +100,61 @@ export async function login(credentials: LoginRequest): Promise<AuthSuccessRespo
     return authSuccessResponseSchema.parse(result);
 }
 
-export async function register(userData: RegisterRequest): Promise<AuthSuccessResponse> {
-    // Validate outgoing payload
-    registerRequestSchema.parse(userData);
-    const response = await fetch(`${API_BASE_URL}/auth/register`, {
+// Magic signup start (validates inputs, sends link)
+export async function magicSignupStart(payload: MagicSignupStartRequest): Promise<void> {
+    magicSignupStartRequestSchema.parse(payload);
+    const response = await fetch(`${API_BASE_URL}/auth/magic/signup/start`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify(userData),
+        body: JSON.stringify(payload),
+    });
+    const result = await parseJsonSafe(response);
+    if (!response.ok) {
+        throw buildError(response, result);
+    }
+    if (result) statusOkSchema.parse(result);
+}
+
+// Magic signup confirm (exchanges token for session cookie + user)
+export async function magicSignupConfirm(token: string): Promise<AuthSuccessResponse> {
+    magicTokenRequestSchema.parse({ token });
+    const response = await fetch(`${API_BASE_URL}/auth/magic/signup/confirm`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ token }),
+    });
+    const result = await parseJsonSafe(response);
+    if (!response.ok || !result) {
+        throw buildError(response, result);
+    }
+    return authSuccessResponseSchema.parse(result);
+}
+
+// Email change start and confirm
+export async function emailChangeStart(payload: EmailChangeStartRequest): Promise<void> {
+    emailChangeStartRequestSchema.parse(payload);
+    const response = await fetch(`${API_BASE_URL}/auth/magic/email-change/start`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(payload),
+    });
+    const result = await parseJsonSafe(response);
+    if (!response.ok) {
+        throw buildError(response, result);
+    }
+    if (result) statusOkSchema.parse(result);
+}
+
+export async function emailChangeConfirm(token: string): Promise<AuthSuccessResponse> {
+    magicTokenRequestSchema.parse({ token });
+    const response = await fetch(`${API_BASE_URL}/auth/magic/email-change/confirm`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ token }),
     });
     const result = await parseJsonSafe(response);
     if (!response.ok || !result) {

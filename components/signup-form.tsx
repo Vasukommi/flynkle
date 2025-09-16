@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { Eye, EyeOff, Loader2 } from "lucide-react"
+import { Loader2 } from "lucide-react"
 import { toast } from "sonner"
 
 import { cn } from "@/lib/utils"
@@ -35,33 +35,19 @@ import { useRolesStore } from "@/store/roles-store"
 
 // Roles now come from API via roles store
 
-const formSchema = z
-    .object({
-        role: z.string().min(1, { message: "Please select a role." }),
-        firstName: z.string().min(1, { message: "First name is required." }),
-        lastName: z.string().min(1, { message: "Last name is required." }),
-        email: z.string().email({ message: "Please enter a valid email." }),
-        password: z
-            .string()
-            .min(8, { message: "Password must be at least 8 characters long." })
-            .regex(/[a-z]/, { message: "Password must contain at least one lowercase letter." })
-            .regex(/[A-Z]/, { message: "Password must contain at least one uppercase letter." })
-            .regex(/[0-9]/, { message: "Password must contain at least one number." }),
-        confirmPassword: z.string(),
-    })
-    .refine((data) => data.password === data.confirmPassword, {
-        message: "Passwords do not match.",
-        path: ["confirmPassword"],
-    })
+const formSchema = z.object({
+    role: z.string().min(1, { message: "Please select a role." }),
+    firstName: z.string().min(1, { message: "First name is required." }),
+    lastName: z.string().min(1, { message: "Last name is required." }),
+    email: z.string().email({ message: "Please enter a valid email." }),
+})
 
 export function SignupForm({
     className,
     ...props
 }: React.ComponentProps<"div">) {
     const router = useRouter()
-    const { register: registerAction, isLoading } = useAuthStore()
-    const [showPassword, setShowPassword] = useState(false)
-    const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+    const { magicSignupStart: startSignup, isLoading } = useAuthStore()
 
     const enableApple = OAUTH_APPLE_ENABLED
     const enableGoogle = OAUTH_GOOGLE_ENABLED
@@ -97,32 +83,28 @@ export function SignupForm({
             firstName: "",
             lastName: "",
             email: "",
-            password: "",
-            confirmPassword: "",
         },
         mode: "onChange",
     })
 
     async function onSubmit(values: z.infer<typeof formSchema>) {
         try {
-            await registerAction({
-                role: values.role,
+            await startSignup({
+                role_key: values.role,
                 first_name: values.firstName,
                 last_name: values.lastName,
                 email: values.email,
-                password: values.password,
-            });
+            })
 
-            toast.success("Account created successfully!", {
-                description: "Redirecting you to your feed...",
-            });
-            form.reset();
+            toast.success("Confirm your email", {
+                description: "We sent you a link to finish signup.",
+            })
+            form.reset()
 
-            router.replace("/feed");
-
+            // Stay on page; user completes via email link
         } catch (err: unknown) {
-            const message = err instanceof Error ? err.message : "Could not create your account. Please try again."
-            toast.error("Registration Failed", { description: message });
+            const message = err instanceof Error ? err.message : "Could not start signup. Please try again."
+            toast.error("Signup failed", { description: message })
         }
     }
 
@@ -211,42 +193,7 @@ export function SignupForm({
                                             </FormItem>
                                         )}
                                     />
-                                    <FormField
-                                        control={form.control}
-                                        name="password"
-                                        render={({ field }) => (
-                                            <FormItem>
-                                                <FormLabel>Password</FormLabel>
-                                                <FormControl>
-                                                    <div className="relative">
-                                                        <Input type={showPassword ? "text" : "password"} {...field} />
-                                                        <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute inset-y-0 right-0 flex items-center pr-3">
-                                                            {showPassword ? <EyeOff className="h-4 w-4 text-gray-400" /> : <Eye className="h-4 w-4 text-gray-400" />}
-                                                        </button>
-                                                    </div>
-                                                </FormControl>
-                                                <FormMessage />
-                                            </FormItem>
-                                        )}
-                                    />
-                                    <FormField
-                                        control={form.control}
-                                        name="confirmPassword"
-                                        render={({ field }) => (
-                                            <FormItem>
-                                                <FormLabel>Confirm Password</FormLabel>
-                                                <FormControl>
-                                                    <div className="relative">
-                                                        <Input type={showConfirmPassword ? "text" : "password"} {...field} />
-                                                        <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute inset-y-0 right-0 flex items-center pr-3">
-                                                            {showConfirmPassword ? <EyeOff className="h-4 w-4 text-gray-400" /> : <Eye className="h-4 w-4 text-gray-400" />}
-                                                        </button>
-                                                    </div>
-                                                </FormControl>
-                                                <FormMessage />
-                                            </FormItem>
-                                        )}
-                                    />
+                                    {/* Password fields removed for magic link signup */}
                                 </div>
                                 <Button
                                     type="submit"
@@ -256,7 +203,7 @@ export function SignupForm({
                                     {isLoading && (
                                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                                     )}
-                                    Create account
+                                    Send signup link
                                 </Button>
                                 {anyOauthEnabled && (
                                     <>

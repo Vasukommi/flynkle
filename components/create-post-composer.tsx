@@ -1,14 +1,19 @@
 "use client"
 
-import { useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
+import type { LucideIcon } from "lucide-react"
 import {
+  BarChart2,
+  Film,
+  Globe,
   Image as ImageIcon,
+  PenSquare,
+  Plus,
+  Users,
   Video as VideoIcon,
   FileText,
-  Users,
-  Globe,
-  Paperclip,
+  X,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -31,84 +36,280 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Card } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
 import { useAuthStore } from "@/store/auth-store"
 import { usePostsStore } from "@/store/posts-store"
-import type { AttachmentKind } from "@/store/posts-store"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+import type { Audience, AttachmentKind, PostType } from "@/store/posts-store"
+import { cn } from "@/lib/utils"
 
-type Audience = "Anyone" | "Connections"
-type PostType = "Discussion" | "Publication" | "Collaboration" | "Hypothesis"
+const composerTypes: Array<{
+  type: PostType
+  label: string
+  helper: string
+  icon: LucideIcon
+}> = [
+  {
+    type: "QuickPost",
+    label: "Quick post",
+    helper: "Text & images",
+    icon: PenSquare,
+  },
+  {
+    type: "ShortVideo",
+    label: "Short video",
+    helper: "Share a clip",
+    icon: Film,
+  },
+  {
+    type: "Article",
+    label: "Article",
+    helper: "Long-form",
+    icon: FileText,
+  },
+  {
+    type: "Poll",
+    label: "Poll",
+    helper: "Ask & learn",
+    icon: BarChart2,
+  },
+]
 
 export function CreatePostComposer() {
   const [open, setOpen] = useState(false)
-  const [content, setContent] = useState("")
   const [audience, setAudience] = useState<Audience>("Anyone")
-  const [files, setFiles] = useState<File[]>([])
-  const [postType, setPostType] = useState<PostType>("Discussion")
-  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [activeType, setActiveType] = useState<PostType>("QuickPost")
 
-  const canPost = useMemo(() => content.trim().length > 0 || files.length > 0, [content, files])
+  const [quickPostText, setQuickPostText] = useState("")
+  const [quickPostImages, setQuickPostImages] = useState<File[]>([])
+
+  const [videoFile, setVideoFile] = useState<File | null>(null)
+  const [videoCaption, setVideoCaption] = useState("")
+
+  const [articleTitle, setArticleTitle] = useState("")
+  const [articleSummary, setArticleSummary] = useState("")
+  const [articleBody, setArticleBody] = useState("")
+  const [articleCover, setArticleCover] = useState<File | null>(null)
+
+  const [pollQuestion, setPollQuestion] = useState("")
+  const [pollOptions, setPollOptions] = useState<string[]>(["", ""])
+
+  const quickImageInputRef = useRef<HTMLInputElement>(null)
+  const videoInputRef = useRef<HTMLInputElement>(null)
+  const articleCoverInputRef = useRef<HTMLInputElement>(null)
+
+  const quickImagePreviews = useMemo(() => {
+    return quickPostImages.map((file) => ({
+      file,
+      url: URL.createObjectURL(file),
+    }))
+  }, [quickPostImages])
+
+  const activeTypeMeta = useMemo(
+    () => composerTypes.find((config) => config.type === activeType),
+    [activeType]
+  )
+
+  useEffect(() => {
+    return () => {
+      quickImagePreviews.forEach((preview) => URL.revokeObjectURL(preview.url))
+    }
+  }, [quickImagePreviews])
+
+  const videoPreview = useMemo(() => {
+    if (!videoFile) return null
+    return URL.createObjectURL(videoFile)
+  }, [videoFile])
+
+  useEffect(() => {
+    if (!videoPreview) return
+    return () => URL.revokeObjectURL(videoPreview)
+  }, [videoPreview])
+
+  const articleCoverPreview = useMemo(() => {
+    if (!articleCover) return null
+    return URL.createObjectURL(articleCover)
+  }, [articleCover])
+
+  useEffect(() => {
+    if (!articleCoverPreview) return
+    return () => URL.revokeObjectURL(articleCoverPreview)
+  }, [articleCoverPreview])
+
+  const canPost = useMemo(() => {
+    switch (activeType) {
+      case "QuickPost":
+        return quickPostText.trim().length > 0 || quickPostImages.length > 0
+      case "ShortVideo":
+        return Boolean(videoFile)
+      case "Article":
+        return articleTitle.trim().length > 0 && articleBody.trim().length > 0
+      case "Poll":
+        const filledOptions = pollOptions.filter((opt) => opt.trim().length > 0)
+        return pollQuestion.trim().length > 0 && filledOptions.length >= 2
+      default:
+        return false
+    }
+  }, [activeType, quickPostText, quickPostImages, videoFile, articleTitle, articleBody, pollQuestion, pollOptions])
+
   const { user } = useAuthStore()
   const createPost = usePostsStore((s) => s.createPost)
 
-  function handleAttach(kind: "image" | "video") {
-    // For now, use a single file input and let the user pick; validation could be added later.
-    fileInputRef.current?.click()
+  function resetComposer() {
+    setQuickPostText("")
+    setQuickPostImages([])
+    setVideoFile(null)
+    setVideoCaption("")
+    setArticleTitle("")
+    setArticleSummary("")
+    setArticleBody("")
+    setArticleCover(null)
+    setPollQuestion("")
+    setPollOptions(["", ""])
+    setActiveType("QuickPost")
+    if (quickImageInputRef.current) quickImageInputRef.current.value = ""
+    if (videoInputRef.current) videoInputRef.current.value = ""
+    if (articleCoverInputRef.current) articleCoverInputRef.current.value = ""
   }
 
-  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const list = e.target.files
-    if (!list || list.length === 0) return
-    setFiles((prev) => [...prev, ...Array.from(list)])
+  function handleOpenChange(nextOpen: boolean) {
+    setOpen(nextOpen)
+    if (!nextOpen) {
+      resetComposer()
+    }
   }
 
-  function clearAttachment() {
-    setFiles([])
-    if (fileInputRef.current) fileInputRef.current.value = ""
+  function handleQuickImagesChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const files = event.target.files
+    if (!files || files.length === 0) return
+    setQuickPostImages((prev) => [...prev, ...Array.from(files)])
+    event.target.value = ""
+  }
+
+  function handleVideoChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const files = event.target.files
+    if (!files || files.length === 0) return
+    setVideoFile(files[0])
+    event.target.value = ""
+  }
+
+  function clearVideo() {
+    setVideoFile(null)
+    if (videoInputRef.current) {
+      videoInputRef.current.value = ""
+    }
+  }
+
+  function handleArticleCoverChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const files = event.target.files
+    if (!files || files.length === 0) return
+    setArticleCover(files[0])
+    event.target.value = ""
+  }
+
+  function clearArticleCover() {
+    setArticleCover(null)
+    if (articleCoverInputRef.current) {
+      articleCoverInputRef.current.value = ""
+    }
+  }
+
+  function removeQuickImage(index: number) {
+    setQuickPostImages((prev) => prev.filter((_, i) => i !== index))
+  }
+
+  function addPollOption() {
+    setPollOptions((prev) => [...prev, ""])
+  }
+
+  function updatePollOption(index: number, value: string) {
+    setPollOptions((prev) => prev.map((opt, i) => (i === index ? value : opt)))
+  }
+
+  function removePollOption(index: number) {
+    if (pollOptions.length <= 2) return
+    setPollOptions((prev) => prev.filter((_, i) => i !== index))
+  }
+
+  function openComposerWithType(type: PostType) {
+    setActiveType(type)
+    setOpen(true)
   }
 
   function onPost() {
-    // Add to local feed store (replace later with API call)
-    const attachments = files.map((f) => {
-      const kind: AttachmentKind = f.type.startsWith("image/")
-        ? "image"
-        : f.type.startsWith("video/")
-        ? "video"
-        : "file"
-      return {
-        url: URL.createObjectURL(f),
-        kind,
-        name: f.name,
-        mime: f.type,
-      }
-    })
+    if (!canPost) return
 
-    createPost({
+    let content = ""
+    const attachments: {
+      url: string
+      kind: AttachmentKind
+      name?: string
+      mime?: string
+    }[] = []
+
+    if (activeType === "QuickPost") {
+      content = quickPostText.trim()
+      quickPostImages.forEach((file) => {
+        attachments.push({
+          url: URL.createObjectURL(file),
+          kind: "image",
+          name: file.name,
+          mime: file.type,
+        })
+      })
+    } else if (activeType === "ShortVideo") {
+      content = videoCaption.trim()
+      if (videoFile) {
+        attachments.push({
+          url: URL.createObjectURL(videoFile),
+          kind: "video",
+          name: videoFile.name,
+          mime: videoFile.type,
+        })
+      }
+    } else if (activeType === "Article") {
+      const title = articleTitle.trim()
+      const summary = articleSummary.trim()
+      const body = articleBody.trim()
+      const pieces = [title]
+      if (summary) pieces.push(summary)
+      if (body) pieces.push(body)
+      content = pieces.join("\n\n")
+      if (articleCover) {
+        attachments.push({
+          url: URL.createObjectURL(articleCover),
+          kind: "image",
+          name: articleCover.name,
+          mime: articleCover.type,
+        })
+      }
+    } else if (activeType === "Poll") {
+      const filledOptions = pollOptions.filter((opt) => opt.trim().length > 0)
+      const lines = [pollQuestion.trim(), ""]
+      filledOptions.forEach((option, index) => {
+        lines.push(`${index + 1}. ${option.trim()}`)
+      })
+      content = lines.join("\n")
+    }
+
+    const post = createPost({
       authorId: user?.id ?? null,
       authorFirstName: user?.first_name ?? null,
       authorLastName: user?.last_name ?? null,
-      content: content.trim(),
-      type: postType,
+      content,
+      type: activeType,
       audience,
       attachments,
     })
 
-    toast.success(`Posted ${postType} to ${audience}`)
-    setOpen(false)
-    setContent("")
-    clearAttachment()
+    const label = activeTypeMeta?.label ?? "post"
+    toast.success(`Shared your ${label}`)
+    handleOpenChange(false)
+    return post
   }
 
   return (
     <div className="w-full">
-      {/* Collapsed composer (like LinkedIn) */}
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog open={open} onOpenChange={handleOpenChange}>
         <Card className="bg-background border p-2 sm:p-3">
           <div className="flex items-center gap-2.5">
             <Avatar className="h-8 w-8">
@@ -123,166 +324,288 @@ export function CreatePostComposer() {
               </AvatarFallback>
             </Avatar>
             <DialogTrigger asChild>
-              <button className="text-muted-foreground bg-muted/40 hover:bg-muted/60 w-full rounded-full px-3 py-1.5 text-left text-sm">
-                Start a post
+              <button
+                onClick={() => openComposerWithType("QuickPost")}
+                className="text-muted-foreground bg-muted/40 hover:bg-muted/60 w-full rounded-full px-3 py-1.5 text-left text-sm"
+              >
+                Share something with your network
               </button>
             </DialogTrigger>
           </div>
-          <div className="mt-2 grid grid-cols-3 gap-1.5 sm:flex sm:items-center sm:gap-2">
-            <Button variant="ghost" size="sm" className="justify-start h-8 px-2" onClick={() => setOpen(true)}>
-              <ImageIcon className="text-sky-600" />
-              <span className="text-xs">Photo</span>
-            </Button>
-            <Button variant="ghost" size="sm" className="justify-start h-8 px-2" onClick={() => setOpen(true)}>
-              <VideoIcon className="text-rose-600" />
-              <span className="text-xs">Video</span>
-            </Button>
-            <Button variant="ghost" size="sm" className="justify-start h-8 px-2" onClick={() => setOpen(true)}>
-              <FileText className="text-emerald-600" />
-              <span className="text-xs">Write</span>
-            </Button>
+          <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+            {composerTypes.map(({ type, label, icon: Icon }) => (
+              <button
+                key={type}
+                type="button"
+                onClick={() => openComposerWithType(type)}
+                className="bg-muted/30 hover:bg-muted/50 text-muted-foreground flex items-center justify-center gap-1.5 rounded-md px-2 py-2 text-xs font-medium transition"
+              >
+                <Icon className="h-4 w-4" />
+                {label}
+              </button>
+            ))}
           </div>
         </Card>
 
-        {/* Expanded dialog */}
-        <DialogContent className="sm:max-w-xl">
-          <DialogHeader>
-            <DialogTitle>Create a post</DialogTitle>
-            <DialogDescription>Share your thoughts or an update.</DialogDescription>
-          </DialogHeader>
+        <DialogContent className="sm:max-w-4xl overflow-hidden p-0">
+          <div className="flex max-h-[85vh] flex-col">
+            <div className="space-y-4 overflow-y-auto px-6 py-6">
+              <DialogHeader>
+                <DialogTitle>Create a post</DialogTitle>
+                <DialogDescription>
+                  Choose the format that fits best. Keep it short and focused for quick engagement.
+                </DialogDescription>
+              </DialogHeader>
 
-          <div className="flex items-start gap-3">
-            <Avatar className="h-10 w-10">
-              <AvatarImage src="/avatars/shadcn.jpg" alt="You" />
-              <AvatarFallback className="uppercase">
-                {(() => {
-                  const a = (user?.first_name || "").trim()
-                  const b = (user?.last_name || "").trim()
-                  if (a || b) return `${a?.[0] ?? ""}${b?.[0] ?? ""}`.toUpperCase() || "U"
-                  return (user?.email?.[0] || "U").toUpperCase()
-                })()}
-              </AvatarFallback>
-            </Avatar>
-            <div className="flex-1">
-              <div className="mb-2 flex flex-wrap gap-2">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="sm" className="gap-2">
-                      {audience === "Anyone" ? <Globe className="opacity-80" /> : <Users className="opacity-80" />}
-                      {audience}
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start">
-                    <DropdownMenuLabel>Choose audience</DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onSelect={() => setAudience("Anyone")}>
-                      <Globe /> Anyone
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => setAudience("Connections")}>
-                      <Users /> Connections
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-
-                <Select value={postType} onValueChange={(v) => setPostType(v as PostType)}>
-                  <SelectTrigger size="sm">
-                    <SelectValue placeholder="Post type" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Discussion">Discussion</SelectItem>
-                    <SelectItem value="Publication">Publication</SelectItem>
-                    <SelectItem value="Collaboration">Collaboration</SelectItem>
-                    <SelectItem value="Hypothesis">Hypothesis</SelectItem>
-                  </SelectContent>
-                </Select>
+              <div className="flex items-start gap-3">
+                <Avatar className="h-10 w-10">
+                  <AvatarImage src="/avatars/shadcn.jpg" alt="You" />
+                  <AvatarFallback className="uppercase">
+                    {(() => {
+                      const a = (user?.first_name || "").trim()
+                      const b = (user?.last_name || "").trim()
+                      if (a || b) return `${a?.[0] ?? ""}${b?.[0] ?? ""}`.toUpperCase() || "U"
+                      return (user?.email?.[0] || "U").toUpperCase()
+                    })()}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm" className="gap-2">
+                          {audience === "Anyone" ? <Globe className="h-4 w-4 opacity-80" /> : <Users className="h-4 w-4 opacity-80" />}
+                          {audience}
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="start">
+                        <DropdownMenuLabel>Choose audience</DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onSelect={() => setAudience("Anyone")}>
+                          <Globe className="h-4 w-4" /> Anyone
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => setAudience("Connections")}>
+                          <Users className="h-4 w-4" /> Connections
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </div>
               </div>
-              <textarea
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                placeholder={
-                  postType === "Discussion"
-                    ? "Start a discussion..."
-                    : postType === "Publication"
-                    ? "Summarize your publication or share a link..."
-                    : postType === "Collaboration"
-                    ? "Describe the project and the collaboration you seek..."
-                    : "State your hypothesis and invite feedback..."
-                }
-                className="bg-background text-foreground placeholder:text-muted-foreground w-full min-h-36 resize-y rounded-md p-0 text-base outline-none border-0 focus-visible:ring-0"
-                rows={5}
-              />
 
-          {files.length > 0 && (
-            <div className="mt-3 space-y-3">
-              {files.map((f, idx) => (
-                <div key={`${f.name}-${idx}`} className="">
-                  {f.type.startsWith("image/") || f.type.startsWith("video/") ? (
-                    <div className="relative overflow-hidden rounded-md border">
-                      {f.type.startsWith("image/") ? (
-                        <div className="relative aspect-[4/3] w-full">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            alt={f.name}
-                            src={URL.createObjectURL(f)}
-                            className="absolute inset-0 h-full w-full object-cover"
-                          />
+              <div className="rounded-lg border bg-muted/20 px-3 pb-3 pt-4 text-sm sm:px-4">
+                <div className="flex snap-x snap-mandatory gap-2 overflow-x-auto">
+                  {composerTypes.map(({ type, label, helper, icon: Icon }) => (
+                    <button
+                      key={type}
+                      type="button"
+                      onClick={() => setActiveType(type)}
+                      className={cn(
+                        "bg-background border text-left shadow-sm transition hover:border-primary/60 hover:text-primary",
+                        "flex min-w-[140px] flex-1 snap-center items-start gap-3 rounded-md border px-3 py-2",
+                        activeType === type && "border-primary text-primary"
+                      )}
+                    >
+                      <Icon className="mt-0.5 h-4 w-4" />
+                      <div className="space-y-0.5">
+                        <div className="text-sm font-medium leading-tight">{label}</div>
+                        <div className="text-xs text-muted-foreground leading-tight">{helper}</div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                {activeType === "QuickPost" && (
+                  <div className="space-y-3">
+                    <textarea
+                      value={quickPostText}
+                      onChange={(event) => setQuickPostText(event.target.value)}
+                      placeholder="Write a short update..."
+                      className="bg-transparent text-foreground placeholder:text-muted-foreground min-h-32 w-full resize-y rounded-md border border-input px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                    />
+                    {quickImagePreviews.length > 0 && (
+                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                        {quickImagePreviews.map((preview, index) => (
+                          <div key={`${preview.file.name}-${index}`} className="group relative overflow-hidden rounded-md border">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={preview.url} alt={preview.file.name} className="h-32 w-full object-cover" />
+                            <button
+                              type="button"
+                              onClick={() => removeQuickImage(index)}
+                              className="bg-background/80 text-foreground absolute right-1 top-1 hidden rounded-full p-1 shadow-sm transition group-hover:flex"
+                            >
+                              <X className="h-4 w-4" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <div className="flex flex-wrap gap-2">
+                      <Button variant="outline" size="sm" onClick={() => quickImageInputRef.current?.click()}>
+                        <ImageIcon className="mr-2 h-4 w-4" /> Add images
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
+                {activeType === "ShortVideo" && (
+                  <div className="space-y-3">
+                    <textarea
+                      value={videoCaption}
+                      onChange={(event) => setVideoCaption(event.target.value)}
+                      placeholder="Add a caption (optional)..."
+                      className="bg-transparent text-foreground placeholder:text-muted-foreground min-h-24 w-full resize-y rounded-md border border-input px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                    />
+                    <div className="rounded-md border border-dashed p-4 text-center">
+                      {videoFile && videoPreview ? (
+                        <div className="relative">
+                          <video src={videoPreview} controls className="h-48 w-full rounded-md object-cover" />
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="secondary"
+                            className="absolute right-2 top-2"
+                            onClick={clearVideo}
+                            title="Remove video"
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
                         </div>
                       ) : (
-                        <div className="relative aspect-video w-full">
-                          <video
-                            src={URL.createObjectURL(f)}
-                            controls
-                            className="absolute inset-0 h-full w-full object-cover"
-                          />
-                        </div>
+                        <button
+                          type="button"
+                          onClick={() => videoInputRef.current?.click()}
+                          className="text-muted-foreground hover:text-foreground flex w-full flex-col items-center gap-2"
+                        >
+                          <VideoIcon className="h-10 w-10" />
+                          <span className="text-sm font-medium">Upload a short video</span>
+                          <span className="text-xs">MP4 or MOV, under 90 seconds</span>
+                        </button>
                       )}
                     </div>
-                  ) : (
-                    <div className="bg-accent/40 text-foreground border-accent/60 flex items-center gap-3 rounded-md border px-3 py-2 text-sm">
-                      <Paperclip className="opacity-70" />
-                      <div className="min-w-0 flex-1 truncate">{f.name}</div>
-                      <span className="text-muted-foreground text-xs">
-                        {(f.size / 1024).toFixed(0)} KB
-                      </span>
+                  </div>
+                )}
+
+                {activeType === "Article" && (
+                  <div className="space-y-3">
+                    <Input
+                      value={articleTitle}
+                      onChange={(event) => setArticleTitle(event.target.value)}
+                      placeholder="Headline"
+                    />
+                    <textarea
+                      value={articleSummary}
+                      onChange={(event) => setArticleSummary(event.target.value)}
+                      placeholder="Add a short summary (optional)"
+                      className="bg-transparent text-foreground placeholder:text-muted-foreground min-h-20 w-full resize-y rounded-md border border-input px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                    />
+                    <textarea
+                      value={articleBody}
+                      onChange={(event) => setArticleBody(event.target.value)}
+                      placeholder="Begin writing your article..."
+                      className="bg-transparent text-foreground placeholder:text-muted-foreground min-h-48 w-full resize-y rounded-md border border-input px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                    />
+                    <div className="space-y-2">
+                      <div className="text-sm font-medium">Cover image</div>
+                      {articleCover && articleCoverPreview ? (
+                        <div className="relative overflow-hidden rounded-md border">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={articleCoverPreview} alt={articleCover.name} className="h-40 w-full object-cover" />
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="secondary"
+                            className="absolute right-2 top-2"
+                            onClick={clearArticleCover}
+                            title="Remove cover"
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      ) : (
+                        <Button variant="outline" size="sm" onClick={() => articleCoverInputRef.current?.click()}>
+                          <ImageIcon className="mr-2 h-4 w-4" /> Add cover image
+                        </Button>
+                      )}
                     </div>
-                  )}
-                </div>
-              ))}
-              <div className="mt-2">
-                <Button variant="ghost" size="sm" onClick={clearAttachment}>
-                  Remove all attachments
-                </Button>
+                  </div>
+                )}
+
+                {activeType === "Poll" && (
+                  <div className="space-y-3">
+                    <Input
+                      value={pollQuestion}
+                      onChange={(event) => setPollQuestion(event.target.value)}
+                      placeholder="Ask a question"
+                    />
+                    <div className="space-y-2">
+                      {pollOptions.map((option, index) => (
+                        <div key={`poll-${index}`} className="flex items-center gap-2">
+                          <Input
+                            value={option}
+                            onChange={(event) => updatePollOption(index, event.target.value)}
+                            placeholder={`Option ${index + 1}`}
+                          />
+                          {pollOptions.length > 2 && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => removePollOption(index)}
+                              title="Remove option"
+                            >
+                              <X className="h-4 w-4" />
+                            </Button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                    {pollOptions.length < 4 && (
+                      <Button variant="ghost" size="sm" onClick={addPollOption}>
+                        <Plus className="mr-2 h-4 w-4" /> Add option
+                      </Button>
+                    )}
+                  </div>
+                )}
               </div>
-            </div>
-          )}
 
               <input
-                ref={fileInputRef}
+                ref={quickImageInputRef}
                 type="file"
+                accept="image/*"
                 multiple
-                accept="image/*,video/*,.pdf,.doc,.docx,.txt,.rtf,.ppt,.pptx,.xls,.xlsx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                 className="hidden"
-                onChange={handleFileChange}
+                onChange={handleQuickImagesChange}
+              />
+              <input
+                ref={videoInputRef}
+                type="file"
+                accept="video/*"
+                className="hidden"
+                onChange={handleVideoChange}
+              />
+              <input
+                ref={articleCoverInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleArticleCoverChange}
               />
             </div>
-          </div>
 
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1 sm:gap-2">
-              <Button variant="ghost" size="icon" onClick={() => handleAttach("image")} title="Add photo">
-                <ImageIcon />
-              </Button>
-              <Button variant="ghost" size="icon" onClick={() => handleAttach("video")} title="Add video">
-                <VideoIcon />
-              </Button>
-            </div>
-            <DialogFooter>
-              <Button variant="secondary" onClick={() => setOpen(false)}>
-                Cancel
-              </Button>
-              <Button onClick={onPost} disabled={!canPost}>
-                Post
-              </Button>
+            <DialogFooter className="flex shrink-0 items-center justify-between gap-3 border-t bg-background px-6 py-4">
+              <div className="text-xs text-muted-foreground">
+                {activeTypeMeta?.helper}
+              </div>
+              <div className="flex items-center gap-2">
+                <Button variant="secondary" onClick={() => handleOpenChange(false)}>
+                  Cancel
+                </Button>
+                <Button onClick={onPost} disabled={!canPost}>
+                  Post
+                </Button>
+              </div>
             </DialogFooter>
           </div>
         </DialogContent>

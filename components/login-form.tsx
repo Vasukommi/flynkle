@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { Eye, EyeOff, Loader2 } from "lucide-react"
+import { Loader2 } from "lucide-react"
 import { toast } from "sonner"
 
 import { cn } from "@/lib/utils"
@@ -27,7 +27,6 @@ import { API_BASE_URL } from "@/lib/config"
 
 const formSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email." }),
-  password: z.string().min(1, { message: "Password is required." }),
 })
 
 export function LoginForm({
@@ -35,8 +34,7 @@ export function LoginForm({
   ...props
 }: React.ComponentProps<"div">) {
   const router = useRouter()
-  const { login: loginAction, isLoading } = useAuthStore()
-  const [showPassword, setShowPassword] = useState(false)
+  const { magicLoginStart: startLogin, isLoading } = useAuthStore()
 
   // OAuth provider toggles via env (client-safe constants)
   const enableApple = OAUTH_APPLE_ENABLED
@@ -61,25 +59,21 @@ export function LoginForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
       email: "",
-      password: "",
     },
     mode: "onChange",
   })
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
-      await loginAction(values);
-
-      toast.success("Logged in successfully!", {
-        description: `Welcome back! Redirecting you to the feed...`,
-      });
-      form.reset();
-
-      router.push("/feed");
+      await startLogin({ email: values.email })
+      toast.success("Magic link sent", {
+        description: "Check your email to complete login.",
+      })
+      form.reset()
 
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Please check your credentials and try again."
-      toast.error("Login Failed", { description: message });
+      const message = err instanceof Error ? err.message : "Could not start magic login."
+      toast.error("Login failed", { description: message });
     }
   }
 
@@ -116,29 +110,7 @@ export function LoginForm({
                       </FormItem>
                     )}
                   />
-                  <FormField
-                    control={form.control}
-                    name="password"
-                    render={({ field }) => (
-                      <FormItem>
-                        <div className="flex items-center">
-                          <FormLabel>Password</FormLabel>
-                          <a href="#" className="ml-auto text-sm underline-offset-2 hover:underline">
-                            Forgot your password?
-                          </a>
-                        </div>
-                        <FormControl>
-                          <div className="relative">
-                            <Input type={showPassword ? "text" : "password"} {...field} />
-                            <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute inset-y-0 right-0 flex items-center pr-3">
-                              {showPassword ? <EyeOff className="h-4 w-4 text-gray-400" /> : <Eye className="h-4 w-4 text-gray-400" />}
-                            </button>
-                          </div>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                  {/* Password removed for magic link flow */}
                 </div>
                 <Button
                   type="submit"
@@ -148,7 +120,7 @@ export function LoginForm({
                   {isLoading && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   )}
-                  Login
+                  Send magic link
                 </Button>
                 {anyOauthEnabled && (
                   <>
