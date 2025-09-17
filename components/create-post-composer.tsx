@@ -39,6 +39,14 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
 import { useAuthStore } from "@/store/auth-store"
 import { usePostsStore } from "@/store/posts-store"
 import type { Audience, AttachmentKind, PostType } from "@/store/posts-store"
@@ -147,6 +155,12 @@ export function CreatePostComposer() {
     if (!articleCoverPreview) return
     return () => URL.revokeObjectURL(articleCoverPreview)
   }, [articleCoverPreview])
+
+  const articleBodyPreviewBlocks = useMemo(() => {
+    const trimmed = articleBody.trim()
+    if (!trimmed) return [] as string[][]
+    return trimmed.split(/\n{2,}/).map((block) => block.trim().split(/\n/))
+  }, [articleBody])
 
   const canPost = useMemo(() => {
     switch (activeType) {
@@ -540,9 +554,73 @@ export function CreatePostComposer() {
                           Expand for a focused writing workspace when you need more room.
                         </p>
                       </div>
-                      <Button variant="outline" size="sm" onClick={openFullArticleComposer}>
-                        <Maximize2 className="mr-2 h-4 w-4" /> Open full editor
-                      </Button>
+                      <div className="flex items-center gap-2">
+                        <Sheet>
+                          <SheetTrigger asChild>
+                            <Button variant="outline" size="sm">
+                              Preview
+                            </Button>
+                          </SheetTrigger>
+                          <SheetContent side="right" className="w-full sm:max-w-3xl p-0">
+                            <SheetHeader className="border-b px-4 py-3">
+                              <SheetTitle>Article preview</SheetTitle>
+                              <SheetDescription>
+                                See how your story will appear to readers before publishing.
+                              </SheetDescription>
+                            </SheetHeader>
+                            <div className="flex-1 overflow-y-auto px-4 pb-6">
+                              <div className="space-y-6">
+                                {articleCover && articleCoverPreview ? (
+                                  <div className="overflow-hidden rounded-md border">
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img
+                                      src={articleCoverPreview}
+                                      alt={articleCover.name}
+                                      className="h-48 w-full object-cover"
+                                    />
+                                  </div>
+                                ) : null}
+                                <div className="space-y-3">
+                                  <div className="space-y-1">
+                                    <h1 className="text-2xl font-semibold">
+                                      {articleTitle.trim() || "Untitled article"}
+                                    </h1>
+                                    {articleSummary.trim() ? (
+                                      <p className="text-muted-foreground text-base">
+                                        {articleSummary}
+                                      </p>
+                                    ) : null}
+                                  </div>
+                                  <div className="text-sm text-muted-foreground">
+                                    Audience: {articleAudience || audience}
+                                  </div>
+                                </div>
+                                <div className="rich-article-content space-y-4">
+                                  {articleBodyPreviewBlocks.length > 0 ? (
+                                    articleBodyPreviewBlocks.map((blockLines, blockIndex) => (
+                                      <p key={`preview-block-${blockIndex}`} className="text-base leading-relaxed">
+                                        {blockLines.map((line, lineIndex) => (
+                                          <span key={`preview-line-${blockIndex}-${lineIndex}`}>
+                                            {line}
+                                            {lineIndex < blockLines.length - 1 && <br />}
+                                          </span>
+                                        ))}
+                                      </p>
+                                    ))
+                                  ) : (
+                                    <p className="text-sm text-muted-foreground">
+                                      Start writing to see your article preview here.
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          </SheetContent>
+                        </Sheet>
+                        <Button variant="outline" size="sm" onClick={openFullArticleComposer}>
+                          <Maximize2 className="mr-2 h-4 w-4" /> Open full editor
+                        </Button>
+                      </div>
                     </div>
                     <Input
                       value={articleTitle}

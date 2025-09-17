@@ -22,6 +22,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
 import { BasicLexicalEditor } from "@/components/basic-lexical-editor"
 import { useAuthStore } from "@/store/auth-store"
 import { usePostsStore } from "@/store/posts-store"
@@ -62,6 +70,12 @@ export default function ArticleComposePage() {
     if (!articleCover) return null
     return URL.createObjectURL(articleCover)
   }, [articleCover])
+
+  const articleBodyPreviewBlocks = useMemo(() => {
+    const trimmed = articleBody.trim()
+    if (!trimmed) return [] as string[][]
+    return trimmed.split(/\n{2,}/).map((block) => block.trim().split(/\n/))
+  }, [articleBody])
 
   useEffect(() => {
     if (!articleCoverPreview) return
@@ -168,6 +182,64 @@ export default function ArticleComposePage() {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="outline" size="sm">
+                Preview
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-full sm:w-[40vw] sm:max-w-[40vw] p-0">
+              <SheetHeader className="border-b px-4 py-3">
+                <SheetTitle>Article preview</SheetTitle>
+                <SheetDescription>
+                  Review your headline, summary, audience, and story before publishing.
+                </SheetDescription>
+              </SheetHeader>
+              <div className="flex-1 overflow-y-auto px-4 pb-6">
+                <div className="space-y-6">
+                  {articleCover && articleCoverPreview ? (
+                    <div className="overflow-hidden rounded-md border">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={articleCoverPreview} alt={articleCover.name} className="h-48 w-full object-cover" />
+                    </div>
+                  ) : null}
+                  <div className="space-y-3">
+                    <div className="space-y-2">
+                      <h1 className="text-3xl font-semibold">
+                        {articleTitle.trim() || "Untitled article"}
+                      </h1>
+                      {articleSummary.trim() ? (
+                        <p className="text-muted-foreground text-base leading-relaxed">
+                          {articleSummary}
+                        </p>
+                      ) : null}
+                    </div>
+                    <div className="text-sm text-muted-foreground">
+                      Audience: {audience}
+                    </div>
+                  </div>
+                  <div className="rich-article-content space-y-4">
+                    {articleBodyPreviewBlocks.length > 0 ? (
+                      articleBodyPreviewBlocks.map((blockLines, blockIndex) => (
+                        <p key={`preview-block-${blockIndex}`} className="text-base leading-relaxed">
+                          {blockLines.map((line, lineIndex) => (
+                            <span key={`preview-line-${blockIndex}-${lineIndex}`}>
+                              {line}
+                              {lineIndex < blockLines.length - 1 && <br />}
+                            </span>
+                          ))}
+                        </p>
+                      ))
+                    ) : (
+                      <p className="text-sm text-muted-foreground">
+                        Start writing your article to see a live preview here.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
           <Button variant="ghost" size="sm" onClick={handleDiscard}>
             Discard
           </Button>

@@ -4,6 +4,14 @@ import { useEffect, useMemo, useState } from "react"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
 import type { Post } from "@/store/posts-store"
 import { usePostsStore } from "@/store/posts-store"
 import { useAuthStore } from "@/store/auth-store"
@@ -33,6 +41,48 @@ export function PostCard({ post }: { post: Post }) {
     return trimmedContent.length > 280 || lineCount > 6
   }, [trimmedContent])
 
+  const articlePreview = useMemo(() => {
+    if (post.type !== "Article") return null
+    const content = trimmedContent
+    if (!content) {
+      return {
+        title: "Untitled article",
+        summary: "",
+        bodyBlocks: [] as string[],
+      }
+    }
+    const delimiter = "\n\n"
+    const firstBreak = content.indexOf(delimiter)
+    if (firstBreak === -1) {
+      return {
+        title: content.trim() || "Untitled article",
+        summary: "",
+        bodyBlocks: [],
+      }
+    }
+    const title = content.slice(0, firstBreak).trim() || "Untitled article"
+    const remainder = content.slice(firstBreak + delimiter.length)
+    const secondBreak = remainder.indexOf(delimiter)
+    let summary = ""
+    let body = remainder
+    if (secondBreak !== -1) {
+      summary = remainder.slice(0, secondBreak).trim()
+      body = remainder.slice(secondBreak + delimiter.length)
+    }
+    body = body.trim()
+    const bodyBlocks = body ? body.split(/\n{2,}/).map((block) => block.trim()).filter(Boolean) : []
+    return {
+      title,
+      summary,
+      bodyBlocks,
+    }
+  }, [post.type, trimmedContent])
+
+  const articleCoverAttachment = useMemo(() => {
+    if (post.type !== "Article") return null
+    return post.attachments?.find((attachment) => attachment.kind === "image") ?? null
+  }, [post.attachments, post.type])
+
   useEffect(() => {
     setExpanded(false)
   }, [post.id])
@@ -51,20 +101,78 @@ export function PostCard({ post }: { post: Post }) {
           </AvatarFallback>
         </Avatar>
         <div className="flex-1">
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="font-medium">
-              {(() => {
-                const a = (post.authorFirstName || "").trim()
-                const b = (post.authorLastName || "").trim()
-                const name = [a, b].filter(Boolean).join(" ")
-                return name || "Unknown"
-              })()}
-            </span>
-            <span className="text-muted-foreground">• {formatWhen(post.createdAt)}</span>
-            <span className="text-muted-foreground">• {post.audience}</span>
-            <span className="border text-muted-foreground rounded px-1.5 py-0.5 text-xs">
-              {typeLabelMap[post.type] ?? post.type}
-            </span>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="flex flex-col">
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="font-medium leading-tight">
+                  {(() => {
+                    const a = (post.authorFirstName || "").trim()
+                    const b = (post.authorLastName || "").trim()
+                    const name = [a, b].filter(Boolean).join(" ")
+                    return name || "Unknown"
+                  })()}
+                </span>
+                <span className="text-muted-foreground">• {post.audience}</span>
+                <span className="border text-muted-foreground rounded px-1.5 py-0.5 text-xs">
+                  {typeLabelMap[post.type] ?? post.type}
+                </span>
+              </div>
+              <span className="text-xs text-muted-foreground">{formatWhen(post.createdAt)}</span>
+            </div>
+            {post.type === "Article" && articlePreview && (
+              <Sheet>
+                <SheetTrigger asChild>
+                  <Button variant="outline" size="sm">
+                    Read article
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="right" className="w-full sm:w-[40vw] sm:max-w-[40vw] p-0">
+                  <SheetHeader className="border-b px-4 py-3">
+                    <SheetTitle>{articlePreview.title}</SheetTitle>
+                    <SheetDescription>
+                      Preview the full article without leaving your feed.
+                    </SheetDescription>
+                  </SheetHeader>
+                  <div className="flex-1 overflow-y-auto px-4 pb-6">
+                    <div className="space-y-6">
+                      {articleCoverAttachment ? (
+                        <div className="overflow-hidden rounded-md border">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={articleCoverAttachment.url}
+                            alt={articlePreview.title}
+                            className="h-48 w-full object-cover"
+                          />
+                        </div>
+                      ) : null}
+                      {articlePreview.summary ? (
+                        <p className="text-muted-foreground text-base leading-relaxed">
+                          {articlePreview.summary}
+                        </p>
+                      ) : null}
+                      <div className="rich-article-content space-y-4">
+                        {articlePreview.bodyBlocks.length > 0 ? (
+                          articlePreview.bodyBlocks.map((block, index) => (
+                            <p key={`article-body-${post.id}-${index}`} className="text-base leading-relaxed">
+                              {block.split(/\n/).map((line, lineIndex, lines) => (
+                                <span key={`article-body-${post.id}-${index}-${lineIndex}`}>
+                                  {line}
+                                  {lineIndex < lines.length - 1 && <br />}
+                                </span>
+                              ))}
+                            </p>
+                          ))
+                        ) : (
+                          <p className="text-sm text-muted-foreground">
+                            This article has not added body content yet.
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </SheetContent>
+              </Sheet>
+            )}
           </div>
           <div
             className={cn(
