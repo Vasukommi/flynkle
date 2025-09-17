@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
+import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import type { LucideIcon } from "lucide-react"
 import {
@@ -14,6 +15,7 @@ import {
   Video as VideoIcon,
   FileText,
   X,
+  Maximize2,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -40,7 +42,9 @@ import { Input } from "@/components/ui/input"
 import { useAuthStore } from "@/store/auth-store"
 import { usePostsStore } from "@/store/posts-store"
 import type { Audience, AttachmentKind, PostType } from "@/store/posts-store"
+import { useArticleDraftStore } from "@/store/article-draft-store"
 import { cn } from "@/lib/utils"
+import { BasicLexicalEditor } from "@/components/basic-lexical-editor"
 
 const composerTypes: Array<{
   type: PostType
@@ -75,6 +79,7 @@ const composerTypes: Array<{
 ]
 
 export function CreatePostComposer() {
+  const router = useRouter()
   const [open, setOpen] = useState(false)
   const [audience, setAudience] = useState<Audience>("Anyone")
   const [activeType, setActiveType] = useState<PostType>("QuickPost")
@@ -85,10 +90,17 @@ export function CreatePostComposer() {
   const [videoFile, setVideoFile] = useState<File | null>(null)
   const [videoCaption, setVideoCaption] = useState("")
 
-  const [articleTitle, setArticleTitle] = useState("")
-  const [articleSummary, setArticleSummary] = useState("")
-  const [articleBody, setArticleBody] = useState("")
-  const [articleCover, setArticleCover] = useState<File | null>(null)
+  const articleTitle = useArticleDraftStore((s) => s.draft.title)
+  const articleSummary = useArticleDraftStore((s) => s.draft.summary)
+  const articleBody = useArticleDraftStore((s) => s.draft.body)
+  const articleCover = useArticleDraftStore((s) => s.draft.coverFile)
+  const articleAudience = useArticleDraftStore((s) => s.draft.audience)
+  const setArticleTitle = useArticleDraftStore((s) => s.setTitle)
+  const setArticleSummary = useArticleDraftStore((s) => s.setSummary)
+  const setArticleBody = useArticleDraftStore((s) => s.setBody)
+  const setArticleCover = useArticleDraftStore((s) => s.setCoverFile)
+  const setArticleAudience = useArticleDraftStore((s) => s.setAudience)
+  const resetArticleDraft = useArticleDraftStore((s) => s.reset)
 
   const [pollQuestion, setPollQuestion] = useState("")
   const [pollOptions, setPollOptions] = useState<string[]>(["", ""])
@@ -96,6 +108,7 @@ export function CreatePostComposer() {
   const quickImageInputRef = useRef<HTMLInputElement>(null)
   const videoInputRef = useRef<HTMLInputElement>(null)
   const articleCoverInputRef = useRef<HTMLInputElement>(null)
+  const skipResetRef = useRef(false)
 
   const quickImagePreviews = useMemo(() => {
     return quickPostImages.map((file) => ({
@@ -159,10 +172,7 @@ export function CreatePostComposer() {
     setQuickPostImages([])
     setVideoFile(null)
     setVideoCaption("")
-    setArticleTitle("")
-    setArticleSummary("")
-    setArticleBody("")
-    setArticleCover(null)
+    resetArticleDraft()
     setPollQuestion("")
     setPollOptions(["", ""])
     setActiveType("QuickPost")
@@ -174,6 +184,10 @@ export function CreatePostComposer() {
   function handleOpenChange(nextOpen: boolean) {
     setOpen(nextOpen)
     if (!nextOpen) {
+      if (skipResetRef.current) {
+        skipResetRef.current = false
+        return
+      }
       resetComposer()
     }
   }
@@ -230,9 +244,25 @@ export function CreatePostComposer() {
     setPollOptions((prev) => prev.filter((_, i) => i !== index))
   }
 
-  function openComposerWithType(type: PostType) {
+  function setComposerType(type: PostType) {
+    if (type === "Article") {
+      setAudience(articleAudience)
+    } else if (activeType === "Article") {
+      setArticleAudience(audience)
+    }
     setActiveType(type)
+  }
+
+  function openComposerWithType(type: PostType) {
+    setComposerType(type)
     setOpen(true)
+  }
+
+  function openFullArticleComposer() {
+    setArticleAudience(audience)
+    skipResetRef.current = true
+    handleOpenChange(false)
+    router.push(`/compose/article?audience=${encodeURIComponent(audience)}`)
   }
 
   function onPost() {
@@ -297,12 +327,13 @@ export function CreatePostComposer() {
       authorLastName: user?.last_name ?? null,
       content,
       type: activeType,
-      audience,
+      audience: activeType === "Article" ? articleAudience : audience,
       attachments,
     })
 
     const label = activeTypeMeta?.label ?? "post"
     toast.success(`Shared your ${label}`)
+    resetArticleDraft()
     handleOpenChange(false)
     return post
   }
@@ -381,10 +412,20 @@ export function CreatePostComposer() {
                       <DropdownMenuContent align="start">
                         <DropdownMenuLabel>Choose audience</DropdownMenuLabel>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem onSelect={() => setAudience("Anyone")}>
+                        <DropdownMenuItem
+                          onSelect={() => {
+                            setAudience("Anyone")
+                            setArticleAudience("Anyone")
+                          }}
+                        >
                           <Globe className="h-4 w-4" /> Anyone
                         </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => setAudience("Connections")}>
+                        <DropdownMenuItem
+                          onSelect={() => {
+                            setAudience("Connections")
+                            setArticleAudience("Connections")
+                          }}
+                        >
                           <Users className="h-4 w-4" /> Connections
                         </DropdownMenuItem>
                       </DropdownMenuContent>
@@ -399,7 +440,7 @@ export function CreatePostComposer() {
                     <button
                       key={type}
                       type="button"
-                      onClick={() => setActiveType(type)}
+                      onClick={() => setComposerType(type)}
                       className={cn(
                         "bg-background border text-left shadow-sm transition hover:border-primary/60 hover:text-primary",
                         "flex min-w-[140px] flex-1 snap-center items-start gap-3 rounded-md border px-3 py-2",
@@ -489,7 +530,20 @@ export function CreatePostComposer() {
                 )}
 
                 {activeType === "Article" && (
-                  <div className="space-y-3">
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="space-y-1">
+                        <div className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
+                          Long-form article
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                          Expand for a focused writing workspace when you need more room.
+                        </p>
+                      </div>
+                      <Button variant="outline" size="sm" onClick={openFullArticleComposer}>
+                        <Maximize2 className="mr-2 h-4 w-4" /> Open full editor
+                      </Button>
+                    </div>
                     <Input
                       value={articleTitle}
                       onChange={(event) => setArticleTitle(event.target.value)}
@@ -501,11 +555,10 @@ export function CreatePostComposer() {
                       placeholder="Add a short summary (optional)"
                       className="bg-transparent text-foreground placeholder:text-muted-foreground min-h-20 w-full resize-y rounded-md border border-input px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
                     />
-                    <textarea
-                      value={articleBody}
-                      onChange={(event) => setArticleBody(event.target.value)}
+                    <BasicLexicalEditor
+                      initialValue={articleBody}
+                      onChange={setArticleBody}
                       placeholder="Begin writing your article..."
-                      className="bg-transparent text-foreground placeholder:text-muted-foreground min-h-48 w-full resize-y rounded-md border border-input px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
                     />
                     <div className="space-y-2">
                       <div className="text-sm font-medium">Cover image</div>
