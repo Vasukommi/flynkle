@@ -183,6 +183,8 @@ function GalleryTile({ attachment, index, total, remainder, showOverlay, onOpen 
     aspectRatio: total === 3 && index === 0 ? undefined : aspect,
   }
   const mediaClass = cn("absolute inset-0 h-full w-full object-cover object-center")
+  const isImage = attachment.kind === "image"
+  const canOpenViewer = (isImage && total > 1) || showOverlay
 
   return (
     <div className={cn(tileClass, "group relative") } style={style}>
@@ -204,16 +206,18 @@ function GalleryTile({ attachment, index, total, remainder, showOverlay, onOpen 
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={onOpen}
-        className="absolute inset-0 z-10 flex items-center justify-center bg-black/0 transition-all duration-200 cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 group-hover:bg-black/20 group-hover:backdrop-blur-[1px]"
-        aria-label="Open media viewer"
-      >
-        {!showOverlay && (
-          <Maximize2 className="size-4 text-white/90 opacity-0 -translate-y-1 transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100" />
-        )}
-      </button>
+      {canOpenViewer && (
+        <button
+          type="button"
+          onClick={onOpen}
+          className="absolute inset-0 z-10 flex items-center justify-center bg-black/0 transition-all duration-200 cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 group-hover:bg-black/20 group-hover:backdrop-blur-[1px]"
+          aria-label="Open media viewer"
+        >
+          {isImage && total > 1 && !showOverlay && (
+            <Maximize2 className="size-4 text-white/90 opacity-0 -translate-y-1 transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100" />
+          )}
+        </button>
+      )}
     </div>
   )
 }
