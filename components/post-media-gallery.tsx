@@ -141,7 +141,7 @@ function PostMediaGalleryImpl({ attachments }: PostMediaGalleryProps) {
         <div className={cn(gridClasses)}>
           {tiles.map((attachment, index) => (
             <GalleryTile
-              key={`${attachment.url}-${index}`}
+              key={`${attachment.id}-${index}`}
               attachment={attachment}
               index={index}
               total={total}

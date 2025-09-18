@@ -31,10 +31,18 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import { BasicLexicalEditor } from "@/components/basic-lexical-editor"
-import { useAuthStore } from "@/store/auth-store"
+import { uploadFileToMedia } from "@/lib/media-upload"
+import type { MediaAttachmentState } from "@/types/media"
 import { usePostsStore } from "@/store/posts-store"
-import type { Audience, AttachmentKind } from "@/store/posts-store"
+import type { Audience } from "@/store/posts-store"
 import { useArticleDraftStore } from "@/store/article-draft-store"
+
+function makeLocalId() {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return crypto.randomUUID()
+  }
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+}
 
 export default function ArticleComposePage() {
   const router = useRouter()
@@ -54,10 +62,11 @@ export default function ArticleComposePage() {
   const setArticleAudience = useArticleDraftStore((s) => s.setAudience)
   const resetArticleDraft = useArticleDraftStore((s) => s.reset)
 
-  const { user } = useAuthStore()
   const createPost = usePostsStore((s) => s.createPost)
 
   const articleCoverInputRef = useRef<HTMLInputElement>(null)
+  const [coverUpload, setCoverUpload] = useState<MediaAttachmentState | null>(null)
+  const [coverPreview, setCoverPreview] = useState<string | null>(null)
 
   useEffect(() => {
     const audienceParam = searchParams.get("audience")
@@ -66,11 +75,6 @@ export default function ArticleComposePage() {
     }
   }, [searchParams, setArticleAudience])
 
-  const articleCoverPreview = useMemo(() => {
-    if (!articleCover) return null
-    return URL.createObjectURL(articleCover)
-  }, [articleCover])
-
   const articleBodyPreviewBlocks = useMemo(() => {
     const trimmed = articleBody.trim()
     if (!trimmed) return [] as string[][]
@@ -78,18 +82,84 @@ export default function ArticleComposePage() {
   }, [articleBody])
 
   useEffect(() => {
-    if (!articleCoverPreview) return
-    return () => {
-      URL.revokeObjectURL(articleCoverPreview)
+    if (!articleCover) {
+      setCoverPreview(null)
+      setCoverUpload((current) => {
+        if (current?.localPreviewUrl) URL.revokeObjectURL(current.localPreviewUrl)
+        return null
+      })
+      return
     }
-  }, [articleCoverPreview])
+
+    const previewUrl = URL.createObjectURL(articleCover)
+    setCoverPreview(previewUrl)
+
+    const uploadId = makeLocalId()
+    setCoverUpload({
+      id: uploadId,
+      kind: "image",
+      name: articleCover.name,
+      mime: articleCover.type || "image/*",
+      size: articleCover.size,
+      status: "uploading",
+      previewUrl,
+      localPreviewUrl: previewUrl,
+    })
+
+    uploadFileToMedia(articleCover, "image")
+      .then((result) => {
+        if (result.status === "failed") {
+          setCoverUpload((current) =>
+            current && current.id === uploadId
+              ? { ...current, status: "error", error: "Upload failed" }
+              : current,
+          )
+          toast.error(`Failed to upload ${articleCover.name}`)
+          return
+        }
+        setCoverUpload((current) =>
+          current && current.id === uploadId
+            ? {
+                ...current,
+                status: "uploaded",
+                uploadId: result.uploadId,
+                attachmentUrl: result.attachmentUrl ?? null,
+                previewUrl: result.attachmentUrl ?? current.previewUrl,
+              }
+            : current,
+        )
+      })
+      .catch((error) => {
+        const message = error instanceof Error ? error.message : "Failed to upload cover image"
+        setCoverUpload((current) =>
+          current && current.id === uploadId ? { ...current, status: "error", error: message } : current,
+        )
+        toast.error(message)
+      })
+
+    return () => {
+      URL.revokeObjectURL(previewUrl)
+    }
+  }, [articleCover])
 
   const canPublish = useMemo(() => {
-    return articleTitle.trim().length > 0 && articleBody.trim().length > 0
-  }, [articleTitle, articleBody])
+    const hasContent = articleTitle.trim().length > 0 && articleBody.trim().length > 0
+    if (!hasContent) return false
+    if (!articleCover) return true
+    return coverUpload?.status === "uploaded"
+  }, [articleTitle, articleBody, articleCover, coverUpload])
+
+  const coverDisplayUrl = coverUpload?.previewUrl ?? coverPreview
+  const coverIsUploading = coverUpload?.status === "uploading"
+  const coverHasError = coverUpload?.status === "error"
 
   function clearArticleCover() {
     setArticleCover(null)
+    setCoverUpload((current) => {
+      if (current?.localPreviewUrl) URL.revokeObjectURL(current.localPreviewUrl)
+      return null
+    })
+    setCoverPreview(null)
     if (articleCoverInputRef.current) {
       articleCoverInputRef.current.value = ""
     }
@@ -97,6 +167,11 @@ export default function ArticleComposePage() {
 
   async function handlePublish() {
     if (!canPublish || isPublishing) return
+
+    if (articleCover && (!coverUpload || coverUpload.status !== "uploaded" || !coverUpload.uploadId)) {
+      toast.info("Please wait for the cover upload to finish")
+      return
+    }
 
     setIsPublishing(true)
     try {
@@ -109,35 +184,36 @@ export default function ArticleComposePage() {
       if (body) pieces.push(body)
       const content = pieces.join("\n\n")
 
-      const attachments: {
-        url: string
-        kind: AttachmentKind
-        name?: string
-        mime?: string
-      }[] = []
-
-      if (articleCover) {
-        attachments.push({
-          url: URL.createObjectURL(articleCover),
-          kind: "image",
-          name: articleCover.name,
-          mime: articleCover.type,
-        })
-      }
-
-      createPost({
-        authorId: user?.id ?? null,
-        authorFirstName: user?.first_name ?? null,
-        authorLastName: user?.last_name ?? null,
-        content,
+      await createPost({
         type: "Article",
         audience,
-        attachments,
+        content,
+        attachments:
+          coverUpload?.uploadId
+            ? [
+                {
+                  upload_id: coverUpload.uploadId,
+                  kind: "image" as const,
+                  name: coverUpload.name,
+                  mime: coverUpload.mime,
+                },
+              ]
+            : [],
+        metadata: {
+          article: {
+            title,
+            summary: summary || null,
+            body,
+          },
+        },
       })
 
       toast.success("Shared your article")
       resetArticleDraft()
       router.push("/feed")
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unable to publish article"
+      toast.error(message)
     } finally {
       setIsPublishing(false)
     }
@@ -197,10 +273,27 @@ export default function ArticleComposePage() {
               </SheetHeader>
               <div className="flex-1 overflow-y-auto px-4 pb-6">
                 <div className="space-y-6">
-                  {articleCover && articleCoverPreview ? (
-                    <div className="overflow-hidden rounded-md border">
+                  {coverDisplayUrl ? (
+                    <div className="relative overflow-hidden rounded-md border">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={articleCoverPreview} alt={articleCover.name} className="h-48 w-full object-cover" />
+                      <img
+                        src={coverDisplayUrl}
+                        alt={articleCover?.name ?? "Article cover"}
+                        className="h-48 w-full object-cover"
+                      />
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        {coverIsUploading && (
+                          <div className="bg-background/70 text-foreground flex h-full w-full items-center justify-center gap-2">
+                            <Loader2 className="h-5 w-5 animate-spin" />
+                            <span className="text-xs font-medium">Uploading…</span>
+                          </div>
+                        )}
+                        {coverHasError && (
+                          <div className="bg-destructive/80 text-destructive-foreground flex h-full w-full items-center justify-center px-4 text-center text-xs font-medium">
+                            {coverUpload?.error || "Upload failed"}
+                          </div>
+                        )}
+                      </div>
                     </div>
                   ) : null}
                   <div className="space-y-3">
@@ -280,10 +373,23 @@ export default function ArticleComposePage() {
                 <ImageIcon className="mr-2 h-4 w-4" /> {articleCover ? "Change" : "Upload"} cover
               </Button>
             </div>
-            {articleCover && articleCoverPreview ? (
+            {coverDisplayUrl ? (
               <div className="relative overflow-hidden rounded-lg border">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={articleCoverPreview} alt={articleCover.name} className="h-60 w-full object-cover" />
+                <img src={coverDisplayUrl} alt={articleCover?.name ?? "Article cover"} className="h-60 w-full object-cover" />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  {coverIsUploading && (
+                    <div className="bg-background/70 text-foreground flex h-full w-full items-center justify-center gap-2">
+                      <Loader2 className="h-5 w-5 animate-spin" />
+                      <span className="text-xs font-medium">Uploading…</span>
+                    </div>
+                  )}
+                  {coverHasError && (
+                    <div className="bg-destructive/80 text-destructive-foreground flex h-full w-full items-center justify-center px-4 text-center text-xs font-medium">
+                      {coverUpload?.error || "Upload failed"}
+                    </div>
+                  )}
+                </div>
                 <Button
                   type="button"
                   size="icon"
@@ -317,7 +423,17 @@ export default function ArticleComposePage() {
             onChange={(event) => {
               const files = event.target.files
               if (!files || files.length === 0) return
-              setArticleCover(files[0])
+              const file = files[0]
+              if (!file.type.startsWith("image/")) {
+                toast.error("Please choose an image file")
+                event.target.value = ""
+                return
+              }
+              setCoverUpload((current) => {
+                if (current?.localPreviewUrl) URL.revokeObjectURL(current.localPreviewUrl)
+                return null
+              })
+              setArticleCover(file)
               event.target.value = ""
             }}
           />

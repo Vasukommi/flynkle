@@ -41,7 +41,11 @@ export function NavMain({
           if (!hasChildren) {
             return (
               <SidebarMenuItem key={item.title}>
-                <SidebarMenuButton asChild tooltip={item.title}>
+                <SidebarMenuButton
+                  asChild
+                  tooltip={item.title}
+                  isActive={item.isActive}
+                >
                   <a href={item.url}>
                     {item.icon && <item.icon />}
                     <span>{item.title}</span>

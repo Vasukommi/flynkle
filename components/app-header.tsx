@@ -1,7 +1,8 @@
 "use client"
 
-import { useEffect, useMemo } from "react"
+import { Fragment, useEffect, useMemo } from "react"
 import { Bell } from "lucide-react"
+import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import {
   Breadcrumb,
@@ -19,11 +20,33 @@ import { NavUser } from "@/components/nav-user"
 export function AppHeader() {
   const user = useAuthStore((s) => s.user)
   const fetchMe = useAuthStore((s) => s.fetchMe)
+  const pathname = usePathname()
 
   useEffect(() => {
-    // Hydrate user once header mounts
+    // Hydrate user once header mounts if we do not have a session yet
+    if (user) return
     fetchMe().catch(() => {})
-  }, [fetchMe])
+  }, [user, fetchMe])
+
+  const breadcrumbItems = useMemo(() => {
+    const segments = pathname.split("/").filter(Boolean)
+    if (segments.length === 0) {
+      return [{ label: "Feed", href: "/feed" }]
+    }
+    const titleMap: Record<string, string> = {
+      feed: "Feed",
+      profile: "Profile",
+      compose: "Compose",
+    }
+    const items: { label: string; href: string }[] = []
+    let acc = ""
+    for (const segment of segments) {
+      acc = `${acc}/${segment}`
+      const label = titleMap[segment] ?? segment.replace(/[-_]/g, " ").replace(/\b\w/g, (ch) => ch.toUpperCase())
+      items.push({ label, href: acc })
+    }
+    return items
+  }, [pathname])
 
   const navUser = useMemo(() => {
     const parts = [user?.first_name, user?.last_name].filter(Boolean) as string[]
@@ -31,7 +54,7 @@ export function AppHeader() {
     return {
       name: name || (user?.email ?? ""),
       email: user?.email ?? "",
-      avatar: "",
+      avatar: user?.profile_image_url ?? "",
     }
   }, [user])
 
@@ -43,12 +66,20 @@ export function AppHeader() {
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem className="hidden md:block">
-              <BreadcrumbLink href="#">Home</BreadcrumbLink>
+              <BreadcrumbLink href={breadcrumbItems[0]?.href ?? "/feed"}>Dashboard</BreadcrumbLink>
             </BreadcrumbItem>
-            <BreadcrumbSeparator className="hidden md:block" />
-            <BreadcrumbItem>
-              <BreadcrumbPage>Feed</BreadcrumbPage>
-            </BreadcrumbItem>
+            {breadcrumbItems.map((item, index) => (
+              <Fragment key={item.href}>
+                <BreadcrumbSeparator className="hidden md:block" />
+                <BreadcrumbItem>
+                  {index === breadcrumbItems.length - 1 ? (
+                    <BreadcrumbPage>{item.label}</BreadcrumbPage>
+                  ) : (
+                    <BreadcrumbLink href={item.href}>{item.label}</BreadcrumbLink>
+                  )}
+                </BreadcrumbItem>
+              </Fragment>
+            ))}
           </BreadcrumbList>
         </Breadcrumb>
 

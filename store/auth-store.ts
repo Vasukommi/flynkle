@@ -6,10 +6,12 @@ import {
     magicSignupConfirm,
     logout,
     me,
+    updateMe,
     MagicLoginStartRequest,
     MagicSignupStartRequest,
     AuthUser,
     AuthSuccessResponse,
+    UpdateProfilePayload,
 } from "@/lib/api/auth";
 
 // Auth store: tracks user state and provides actions
@@ -24,6 +26,7 @@ interface AuthState {
     logout: () => Promise<void>;
     setUser: (user: AuthUser | null) => void;
     fetchMe: () => Promise<void>;
+    updateProfile: (payload: UpdateProfilePayload) => Promise<AuthSuccessResponse>;
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
@@ -96,6 +99,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             set({ user: null, isLoading: false });
         } catch (error) {
             set({ user: null, isLoading: false });
+            throw error;
+        }
+    },
+
+    updateProfile: async (payload) => {
+        set({ isLoading: true });
+        try {
+            const response = await updateMe(payload);
+            set({ user: response.data, isLoading: false });
+            return response;
+        } catch (error) {
+            set({ isLoading: false });
             throw error;
         }
     },

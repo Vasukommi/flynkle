@@ -26,8 +26,11 @@ const emailChangeStartRequestSchema = z.object({
 const authUserSchema = z.object({
     id: z.string(),
     email: z.string(),
-    first_name: z.string().optional(),
-    last_name: z.string().optional(),
+    first_name: z.string().optional().nullable(),
+    last_name: z.string().optional().nullable(),
+    profile_image_url: z.string().url().optional().nullable(),
+    role_id: z.number().optional().nullable(),
+    role_key: z.string().optional().nullable(),
 });
 
 const authSuccessResponseSchema = z.object({
@@ -44,6 +47,13 @@ export type MagicTokenRequest = z.infer<typeof magicTokenRequestSchema>;
 export type EmailChangeStartRequest = z.infer<typeof emailChangeStartRequestSchema>;
 export type AuthUser = z.infer<typeof authUserSchema>;
 export type AuthSuccessResponse = z.infer<typeof authSuccessResponseSchema>;
+
+export type UpdateProfilePayload = {
+    first_name?: string | null;
+    last_name?: string | null;
+    role_id?: number | null;
+    profile_image?: File | Blob | null;
+};
 
 async function parseJsonSafe<T = unknown>(response: Response): Promise<T | undefined> {
     try {
@@ -155,6 +165,37 @@ export async function emailChangeConfirm(token: string): Promise<AuthSuccessResp
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({ token }),
+    });
+    const result = await parseJsonSafe(response);
+    if (!response.ok || !result) {
+        throw buildError(response, result);
+    }
+    return authSuccessResponseSchema.parse(result);
+}
+
+export async function updateMe(payload: UpdateProfilePayload): Promise<AuthSuccessResponse> {
+    const formData = new FormData();
+
+    if (payload.first_name !== undefined) {
+        formData.append('first_name', payload.first_name ?? '');
+    }
+    if (payload.last_name !== undefined) {
+        formData.append('last_name', payload.last_name ?? '');
+    }
+    if (payload.role_id !== undefined) {
+        formData.append('role_id', payload.role_id === null ? '' : String(payload.role_id));
+    }
+    if (payload.profile_image !== undefined) {
+        const value = payload.profile_image;
+        if (value instanceof Blob) {
+            formData.append('profile_image', value);
+        }
+    }
+
+    const response = await fetch(`${API_BASE_URL}/auth/me`, {
+        method: 'PUT',
+        credentials: 'include',
+        body: formData,
     });
     const result = await parseJsonSafe(response);
     if (!response.ok || !result) {

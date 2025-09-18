@@ -10,6 +10,7 @@ import {
   Globe,
   Image as ImageIcon,
   PenSquare,
+  Loader2,
   Plus,
   Users,
   Video as VideoIcon,
@@ -49,10 +50,19 @@ import {
 } from "@/components/ui/sheet"
 import { useAuthStore } from "@/store/auth-store"
 import { usePostsStore } from "@/store/posts-store"
-import type { Audience, AttachmentKind, PostType } from "@/store/posts-store"
+import type { Audience, PostType } from "@/store/posts-store"
 import { useArticleDraftStore } from "@/store/article-draft-store"
 import { cn } from "@/lib/utils"
 import { BasicLexicalEditor } from "@/components/basic-lexical-editor"
+import { uploadFileToMedia } from "@/lib/media-upload"
+import type { MediaAttachmentState } from "@/types/media"
+
+function makeLocalId() {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return crypto.randomUUID()
+  }
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+}
 
 const composerTypes: Array<{
   type: PostType
@@ -93,9 +103,9 @@ export function CreatePostComposer() {
   const [activeType, setActiveType] = useState<PostType>("QuickPost")
 
   const [quickPostText, setQuickPostText] = useState("")
-  const [quickPostImages, setQuickPostImages] = useState<File[]>([])
+  const [quickPostAttachments, setQuickPostAttachments] = useState<MediaAttachmentState[]>([])
 
-  const [videoFile, setVideoFile] = useState<File | null>(null)
+  const [videoAttachment, setVideoAttachment] = useState<MediaAttachmentState | null>(null)
   const [videoCaption, setVideoCaption] = useState("")
 
   const articleTitle = useArticleDraftStore((s) => s.draft.title)
@@ -112,49 +122,19 @@ export function CreatePostComposer() {
 
   const [pollQuestion, setPollQuestion] = useState("")
   const [pollOptions, setPollOptions] = useState<string[]>(["", ""])
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [articleCoverUpload, setArticleCoverUpload] = useState<MediaAttachmentState | null>(null)
+  const [articleCoverPreview, setArticleCoverPreview] = useState<string | null>(null)
 
   const quickImageInputRef = useRef<HTMLInputElement>(null)
   const videoInputRef = useRef<HTMLInputElement>(null)
   const articleCoverInputRef = useRef<HTMLInputElement>(null)
   const skipResetRef = useRef(false)
 
-  const quickImagePreviews = useMemo(() => {
-    return quickPostImages.map((file) => ({
-      file,
-      url: URL.createObjectURL(file),
-    }))
-  }, [quickPostImages])
-
   const activeTypeMeta = useMemo(
     () => composerTypes.find((config) => config.type === activeType),
     [activeType]
   )
-
-  useEffect(() => {
-    return () => {
-      quickImagePreviews.forEach((preview) => URL.revokeObjectURL(preview.url))
-    }
-  }, [quickImagePreviews])
-
-  const videoPreview = useMemo(() => {
-    if (!videoFile) return null
-    return URL.createObjectURL(videoFile)
-  }, [videoFile])
-
-  useEffect(() => {
-    if (!videoPreview) return
-    return () => URL.revokeObjectURL(videoPreview)
-  }, [videoPreview])
-
-  const articleCoverPreview = useMemo(() => {
-    if (!articleCover) return null
-    return URL.createObjectURL(articleCover)
-  }, [articleCover])
-
-  useEffect(() => {
-    if (!articleCoverPreview) return
-    return () => URL.revokeObjectURL(articleCoverPreview)
-  }, [articleCoverPreview])
 
   const articleBodyPreviewBlocks = useMemo(() => {
     const trimmed = articleBody.trim()
@@ -162,29 +142,80 @@ export function CreatePostComposer() {
     return trimmed.split(/\n{2,}/).map((block) => block.trim().split(/\n/))
   }, [articleBody])
 
+  const quickPostUploadState = useMemo(() => {
+    const uploading = quickPostAttachments.some((attachment) => attachment.status === "uploading")
+    const errored = quickPostAttachments.some((attachment) => attachment.status === "error")
+    const uploadedCount = quickPostAttachments.filter((attachment) => attachment.status === "uploaded").length
+    return { uploading, errored, uploadedCount }
+  }, [quickPostAttachments])
+
+  const videoUploadStatus = videoAttachment?.status ?? "idle"
+  const articleCoverDisplayUrl = articleCoverUpload?.previewUrl ?? articleCoverPreview
+  const articleCoverIsUploading = articleCoverUpload?.status === "uploading"
+  const articleCoverHasError = articleCoverUpload?.status === "error"
+
+  useEffect(() => {
+    if (!articleCover) {
+      setArticleCoverPreview(null)
+      return
+    }
+    const url = URL.createObjectURL(articleCover)
+    setArticleCoverPreview(url)
+    return () => {
+      URL.revokeObjectURL(url)
+    }
+  }, [articleCover])
+
   const canPost = useMemo(() => {
     switch (activeType) {
-      case "QuickPost":
-        return quickPostText.trim().length > 0 || quickPostImages.length > 0
+      case "QuickPost": {
+        if (quickPostUploadState.uploading || quickPostUploadState.errored) return false
+        const hasText = quickPostText.trim().length > 0
+        const hasAttachment = quickPostUploadState.uploadedCount > 0
+        return hasText || hasAttachment
+      }
       case "ShortVideo":
-        return Boolean(videoFile)
-      case "Article":
-        return articleTitle.trim().length > 0 && articleBody.trim().length > 0
-      case "Poll":
+        return Boolean(videoAttachment) && videoUploadStatus === "uploaded"
+      case "Article": {
+        const hasContent = articleTitle.trim().length > 0 && articleBody.trim().length > 0
+        if (!hasContent) return false
+        if (!articleCover) return true
+        return articleCoverUpload?.status === "uploaded"
+      }
+      case "Poll": {
         const filledOptions = pollOptions.filter((opt) => opt.trim().length > 0)
         return pollQuestion.trim().length > 0 && filledOptions.length >= 2
+      }
       default:
         return false
     }
-  }, [activeType, quickPostText, quickPostImages, videoFile, articleTitle, articleBody, pollQuestion, pollOptions])
+  }, [
+    activeType,
+    quickPostText,
+    quickPostUploadState,
+    videoAttachment,
+    videoUploadStatus,
+    articleTitle,
+    articleBody,
+    articleCover,
+    articleCoverUpload,
+    pollQuestion,
+    pollOptions,
+  ])
 
   const { user } = useAuthStore()
   const createPost = usePostsStore((s) => s.createPost)
 
   function resetComposer() {
     setQuickPostText("")
-    setQuickPostImages([])
-    setVideoFile(null)
+    quickPostAttachments.forEach((attachment) => {
+      if (attachment.localPreviewUrl) URL.revokeObjectURL(attachment.localPreviewUrl)
+    })
+    setQuickPostAttachments([])
+    if (videoAttachment?.localPreviewUrl) {
+      URL.revokeObjectURL(videoAttachment.localPreviewUrl)
+    }
+    setVideoAttachment(null)
     setVideoCaption("")
     resetArticleDraft()
     setPollQuestion("")
@@ -193,6 +224,7 @@ export function CreatePostComposer() {
     if (quickImageInputRef.current) quickImageInputRef.current.value = ""
     if (videoInputRef.current) videoInputRef.current.value = ""
     if (articleCoverInputRef.current) articleCoverInputRef.current.value = ""
+    setArticleCoverUpload(null)
   }
 
   function handleOpenChange(nextOpen: boolean) {
@@ -209,19 +241,156 @@ export function CreatePostComposer() {
   function handleQuickImagesChange(event: React.ChangeEvent<HTMLInputElement>) {
     const files = event.target.files
     if (!files || files.length === 0) return
-    setQuickPostImages((prev) => [...prev, ...Array.from(files)])
+    Array.from(files).forEach((file) => {
+      if (!file.type.startsWith("image/")) {
+        toast.error(`Unsupported file type for ${file.name}. Please choose an image.`)
+        return
+      }
+
+      const id = makeLocalId()
+      const localPreview = URL.createObjectURL(file)
+      const attachment: ComposerAttachmentState = {
+        id,
+        kind: "image",
+        name: file.name,
+        mime: file.type || "image/*",
+        size: file.size,
+        status: "uploading",
+        previewUrl: localPreview,
+        localPreviewUrl: localPreview,
+      }
+
+      setQuickPostAttachments((prev) => [...prev, attachment])
+
+      uploadFileToMedia(file, "image")
+        .then((result) => {
+          if (result.status === "failed") {
+            setQuickPostAttachments((prev) =>
+              prev.map((item) =>
+                item.id === id
+                  ? {
+                      ...item,
+                      status: "error",
+                      error: "Upload failed",
+                    }
+                  : item,
+              ),
+            )
+            toast.error(`Failed to upload ${file.name}`)
+            return
+          }
+
+          setQuickPostAttachments((prev) =>
+            prev.map((item) =>
+              item.id === id
+                ? {
+                    ...item,
+                    status: "uploaded",
+                    uploadId: result.uploadId,
+                    attachmentUrl: result.attachmentUrl ?? null,
+                    previewUrl: result.attachmentUrl ?? item.previewUrl,
+                  }
+                : item,
+            ),
+          )
+        })
+        .catch((error) => {
+          const message = error instanceof Error ? error.message : "Failed to upload image"
+          setQuickPostAttachments((prev) =>
+            prev.map((item) =>
+              item.id === id
+                ? {
+                    ...item,
+                    status: "error",
+                    error: message,
+                  }
+                : item,
+            ),
+          )
+          toast.error(message)
+        })
+    })
     event.target.value = ""
+  }
+
+  function removeQuickAttachment(id: string) {
+    setQuickPostAttachments((prev) => {
+      const removed = prev.find((item) => item.id === id)
+      if (removed?.localPreviewUrl) {
+        URL.revokeObjectURL(removed.localPreviewUrl)
+      }
+      return prev.filter((item) => item.id !== id)
+    })
   }
 
   function handleVideoChange(event: React.ChangeEvent<HTMLInputElement>) {
     const files = event.target.files
     if (!files || files.length === 0) return
-    setVideoFile(files[0])
+    const file = files[0]
+    if (!file.type.startsWith("video/")) {
+      toast.error(`Unsupported file type for ${file.name}. Please choose a video.`)
+      event.target.value = ""
+      return
+    }
+
+    if (videoAttachment?.localPreviewUrl) {
+      URL.revokeObjectURL(videoAttachment.localPreviewUrl)
+    }
+
+    const id = makeLocalId()
+    const localPreview = URL.createObjectURL(file)
+    const attachment: ComposerAttachmentState = {
+      id,
+      kind: "video",
+      name: file.name,
+      mime: file.type || "video/*",
+      size: file.size,
+      status: "uploading",
+      previewUrl: localPreview,
+      localPreviewUrl: localPreview,
+    }
+
+    setVideoAttachment(attachment)
+
+    uploadFileToMedia(file, "video")
+      .then((result) => {
+        if (result.status === "failed") {
+          setVideoAttachment((current) =>
+            current && current.id === id
+              ? { ...current, status: "error", error: "Upload failed" }
+              : current,
+          )
+          toast.error(`Failed to upload ${file.name}`)
+          return
+        }
+        setVideoAttachment((current) =>
+          current && current.id === id
+            ? {
+                ...current,
+                status: "uploaded",
+                uploadId: result.uploadId,
+                attachmentUrl: result.attachmentUrl ?? null,
+                previewUrl: result.attachmentUrl ?? current.previewUrl,
+              }
+            : current,
+        )
+      })
+      .catch((error) => {
+        const message = error instanceof Error ? error.message : "Failed to upload video"
+        setVideoAttachment((current) =>
+          current && current.id === id ? { ...current, status: "error", error: message } : current,
+        )
+        toast.error(message)
+      })
+
     event.target.value = ""
   }
 
   function clearVideo() {
-    setVideoFile(null)
+    if (videoAttachment?.localPreviewUrl) {
+      URL.revokeObjectURL(videoAttachment.localPreviewUrl)
+    }
+    setVideoAttachment(null)
     if (videoInputRef.current) {
       videoInputRef.current.value = ""
     }
@@ -230,19 +399,75 @@ export function CreatePostComposer() {
   function handleArticleCoverChange(event: React.ChangeEvent<HTMLInputElement>) {
     const files = event.target.files
     if (!files || files.length === 0) return
-    setArticleCover(files[0])
+    const file = files[0]
+    if (!file.type.startsWith("image/")) {
+      toast.error(`Unsupported file type for ${file.name}. Please choose an image.`)
+      event.target.value = ""
+      return
+    }
+
+    setArticleCover(file)
+
+    if (articleCoverUpload?.localPreviewUrl) {
+      URL.revokeObjectURL(articleCoverUpload.localPreviewUrl)
+    }
+
+    const id = makeLocalId()
+    const localPreview = URL.createObjectURL(file)
+    const uploadState: ComposerAttachmentState = {
+      id,
+      kind: "image",
+      name: file.name,
+      mime: file.type || "image/*",
+      size: file.size,
+      status: "uploading",
+      previewUrl: localPreview,
+      localPreviewUrl: localPreview,
+    }
+
+    setArticleCoverUpload(uploadState)
+
+    uploadFileToMedia(file, "image")
+      .then((result) => {
+        if (result.status === "failed") {
+          setArticleCoverUpload((current) =>
+            current && current.id === id ? { ...current, status: "error", error: "Upload failed" } : current,
+          )
+          toast.error(`Failed to upload ${file.name}`)
+          return
+        }
+        setArticleCoverUpload((current) =>
+          current && current.id === id
+            ? {
+                ...current,
+                status: "uploaded",
+                uploadId: result.uploadId,
+                attachmentUrl: result.attachmentUrl ?? null,
+                previewUrl: result.attachmentUrl ?? current.previewUrl,
+              }
+            : current,
+        )
+      })
+      .catch((error) => {
+        const message = error instanceof Error ? error.message : "Failed to upload cover image"
+        setArticleCoverUpload((current) =>
+          current && current.id === id ? { ...current, status: "error", error: message } : current,
+        )
+        toast.error(message)
+      })
+
     event.target.value = ""
   }
 
   function clearArticleCover() {
     setArticleCover(null)
+    if (articleCoverUpload?.localPreviewUrl) {
+      URL.revokeObjectURL(articleCoverUpload.localPreviewUrl)
+    }
+    setArticleCoverUpload(null)
     if (articleCoverInputRef.current) {
       articleCoverInputRef.current.value = ""
     }
-  }
-
-  function removeQuickImage(index: number) {
-    setQuickPostImages((prev) => prev.filter((_, i) => i !== index))
   }
 
   function addPollOption() {
@@ -279,77 +504,131 @@ export function CreatePostComposer() {
     router.push(`/compose/article?audience=${encodeURIComponent(audience)}`)
   }
 
-  function onPost() {
-    if (!canPost) return
+  async function onPost() {
+    if (!canPost || isSubmitting) return
 
-    let content = ""
-    const attachments: {
-      url: string
-      kind: AttachmentKind
-      name?: string
-      mime?: string
-    }[] = []
+    setIsSubmitting(true)
+    try {
+      if (activeType === "QuickPost") {
+        if (quickPostUploadState.uploading) {
+          toast.info("Please wait for uploads to finish")
+          setIsSubmitting(false)
+          return
+        }
+        const caption = quickPostText.trim()
+        const attachments = quickPostAttachments
+          .filter((attachment) => attachment.status === "uploaded" && attachment.uploadId)
+          .map((attachment) => ({
+            upload_id: attachment.uploadId!,
+            kind: attachment.kind,
+            name: attachment.name,
+            mime: attachment.mime,
+          }))
+        await createPost({
+          type: "QuickPost",
+          audience,
+          content: caption || null,
+          attachments,
+          metadata: {
+            quickPost: { caption: caption || null },
+          },
+        })
+      } else if (activeType === "ShortVideo") {
+        if (!videoAttachment || videoAttachment.status !== "uploaded" || !videoAttachment.uploadId) {
+          toast.info("Upload your video before posting")
+          setIsSubmitting(false)
+          return
+        }
+        await createPost({
+          type: "ShortVideo",
+          audience,
+          content: videoCaption.trim() || null,
+          attachments: [
+            {
+              upload_id: videoAttachment.uploadId,
+              kind: "video",
+              name: videoAttachment.name,
+              mime: videoAttachment.mime,
+            },
+          ],
+          metadata: {
+            shortVideo: {
+              caption: videoCaption.trim() || null,
+            },
+          },
+        })
+      } else if (activeType === "Article") {
+        if (articleCover && (!articleCoverUpload || articleCoverUpload.status !== "uploaded" || !articleCoverUpload.uploadId)) {
+          toast.info("Please wait for the cover upload to finish")
+          setIsSubmitting(false)
+          return
+        }
+        const title = articleTitle.trim()
+        const summary = articleSummary.trim()
+        const body = articleBody.trim()
+        const pieces = [title]
+        if (summary) pieces.push(summary)
+        if (body) pieces.push(body)
+        const content = pieces.join("\n\n")
+        const attachments = articleCoverUpload?.uploadId
+          ? [
+              {
+                upload_id: articleCoverUpload.uploadId,
+                kind: "image" as const,
+                name: articleCoverUpload.name,
+                mime: articleCoverUpload.mime,
+              },
+            ]
+          : []
+        await createPost({
+          type: "Article",
+          audience: articleAudience,
+          content,
+          attachments,
+          metadata: {
+            article: {
+              title,
+              summary: summary || null,
+              body,
+            },
+          },
+        })
+      } else if (activeType === "Poll") {
+        const question = pollQuestion.trim()
+        const filledOptions = pollOptions.map((opt) => opt.trim()).filter((opt) => opt.length > 0)
+        if (filledOptions.length < 2) {
+          toast.error("Add at least two poll options before posting.")
+          setIsSubmitting(false)
+          return
+        }
+        await createPost({
+          type: "Poll",
+          audience,
+          content: question,
+          metadata: {
+            poll: {
+              question,
+              options: filledOptions,
+              closes_at: null,
+            },
+          },
+        })
+      } else {
+        toast.error("This post type is not supported yet.")
+        setIsSubmitting(false)
+        return
+      }
 
-    if (activeType === "QuickPost") {
-      content = quickPostText.trim()
-      quickPostImages.forEach((file) => {
-        attachments.push({
-          url: URL.createObjectURL(file),
-          kind: "image",
-          name: file.name,
-          mime: file.type,
-        })
-      })
-    } else if (activeType === "ShortVideo") {
-      content = videoCaption.trim()
-      if (videoFile) {
-        attachments.push({
-          url: URL.createObjectURL(videoFile),
-          kind: "video",
-          name: videoFile.name,
-          mime: videoFile.type,
-        })
-      }
-    } else if (activeType === "Article") {
-      const title = articleTitle.trim()
-      const summary = articleSummary.trim()
-      const body = articleBody.trim()
-      const pieces = [title]
-      if (summary) pieces.push(summary)
-      if (body) pieces.push(body)
-      content = pieces.join("\n\n")
-      if (articleCover) {
-        attachments.push({
-          url: URL.createObjectURL(articleCover),
-          kind: "image",
-          name: articleCover.name,
-          mime: articleCover.type,
-        })
-      }
-    } else if (activeType === "Poll") {
-      const filledOptions = pollOptions.filter((opt) => opt.trim().length > 0)
-      const lines = [pollQuestion.trim(), ""]
-      filledOptions.forEach((option, index) => {
-        lines.push(`${index + 1}. ${option.trim()}`)
-      })
-      content = lines.join("\n")
+      const label = activeTypeMeta?.label ?? "post"
+      toast.success(`Shared your ${label}`)
+      resetArticleDraft()
+      handleOpenChange(false)
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unable to share your post"
+      toast.error(message)
+    } finally {
+      setIsSubmitting(false)
     }
-
-    const post = createPost({
-      authorId: user?.id ?? null,
-      authorFirstName: user?.first_name ?? null,
-      authorLastName: user?.last_name ?? null,
-      content,
-      type: activeType,
-      audience: activeType === "Article" ? articleAudience : audience,
-      attachments,
-    })
-
-    const label = activeTypeMeta?.label ?? "post"
-    toast.success(`Shared your ${label}`)
-    resetArticleDraft()
-    handleOpenChange(false)
-    return post
   }
 
   return (
@@ -358,7 +637,7 @@ export function CreatePostComposer() {
         <Card className="bg-background border p-2 sm:p-3">
           <div className="flex items-center gap-2.5">
             <Avatar className="h-8 w-8">
-              <AvatarImage src="/avatars/shadcn.jpg" alt="You" />
+              <AvatarImage src={user?.profile_image_url || undefined} alt="You" />
               <AvatarFallback className="uppercase">
                 {(() => {
                   const a = (user?.first_name || "").trim()
@@ -404,7 +683,7 @@ export function CreatePostComposer() {
 
               <div className="flex items-start gap-3">
                 <Avatar className="h-10 w-10">
-                  <AvatarImage src="/avatars/shadcn.jpg" alt="You" />
+                  <AvatarImage src={user?.profile_image_url || undefined} alt="You" />
                   <AvatarFallback className="uppercase">
                     {(() => {
                       const a = (user?.first_name || "").trim()
@@ -480,16 +759,34 @@ export function CreatePostComposer() {
                       placeholder="Write a short update..."
                       className="bg-transparent text-foreground placeholder:text-muted-foreground min-h-32 w-full resize-y rounded-md border border-input px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
                     />
-                    {quickImagePreviews.length > 0 && (
+                    {quickPostAttachments.length > 0 && (
                       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                        {quickImagePreviews.map((preview, index) => (
-                          <div key={`${preview.file.name}-${index}`} className="group relative overflow-hidden rounded-md border">
+                        {quickPostAttachments.map((attachment) => (
+                          <div key={attachment.id} className="group relative overflow-hidden rounded-md border">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={preview.url} alt={preview.file.name} className="h-32 w-full object-cover" />
+                            <img
+                              src={attachment.previewUrl}
+                              alt={attachment.name}
+                              className="h-32 w-full object-cover"
+                            />
+                            <div className="absolute inset-0 flex items-center justify-center">
+                              {attachment.status === "uploading" && (
+                                <div className="bg-background/70 text-foreground flex h-full w-full items-center justify-center gap-2">
+                                  <Loader2 className="h-5 w-5 animate-spin" />
+                                  <span className="text-xs font-medium">Uploading…</span>
+                                </div>
+                              )}
+                              {attachment.status === "error" && (
+                                <div className="bg-destructive/80 text-destructive-foreground flex h-full w-full items-center justify-center px-2 text-center text-xs font-medium">
+                                  {attachment.error || "Upload failed"}
+                                </div>
+                              )}
+                            </div>
                             <button
                               type="button"
-                              onClick={() => removeQuickImage(index)}
+                              onClick={() => removeQuickAttachment(attachment.id)}
                               className="bg-background/80 text-foreground absolute right-1 top-1 hidden rounded-full p-1 shadow-sm transition group-hover:flex"
+                              title="Remove image"
                             >
                               <X className="h-4 w-4" />
                             </button>
@@ -514,9 +811,26 @@ export function CreatePostComposer() {
                       className="bg-transparent text-foreground placeholder:text-muted-foreground min-h-24 w-full resize-y rounded-md border border-input px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
                     />
                     <div className="rounded-md border border-dashed p-4 text-center">
-                      {videoFile && videoPreview ? (
+                      {videoAttachment ? (
                         <div className="relative">
-                          <video src={videoPreview} controls className="h-48 w-full rounded-md object-cover" />
+                          <video
+                            src={videoAttachment.previewUrl}
+                            controls
+                            className="h-48 w-full rounded-md object-cover"
+                          />
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            {videoAttachment.status === "uploading" && (
+                              <div className="bg-background/70 text-foreground flex h-full w-full items-center justify-center gap-2">
+                                <Loader2 className="h-5 w-5 animate-spin" />
+                                <span className="text-xs font-medium">Uploading…</span>
+                              </div>
+                            )}
+                            {videoAttachment.status === "error" && (
+                              <div className="bg-destructive/80 text-destructive-foreground flex h-full w-full items-center justify-center px-4 text-center text-xs font-medium">
+                                {videoAttachment.error || "Upload failed"}
+                              </div>
+                            )}
+                          </div>
                           <Button
                             type="button"
                             size="icon"
@@ -570,14 +884,27 @@ export function CreatePostComposer() {
                             </SheetHeader>
                             <div className="flex-1 overflow-y-auto px-4 pb-6">
                               <div className="space-y-6">
-                                {articleCover && articleCoverPreview ? (
-                                  <div className="overflow-hidden rounded-md border">
+                                {articleCoverDisplayUrl ? (
+                                  <div className="relative overflow-hidden rounded-md border">
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
                                     <img
-                                      src={articleCoverPreview}
-                                      alt={articleCover.name}
+                                      src={articleCoverDisplayUrl}
+                                      alt={articleCover?.name ?? "Article cover"}
                                       className="h-48 w-full object-cover"
                                     />
+                                    <div className="absolute inset-0 flex items-center justify-center">
+                                      {articleCoverIsUploading && (
+                                        <div className="bg-background/70 text-foreground flex h-full w-full items-center justify-center gap-2">
+                                          <Loader2 className="h-5 w-5 animate-spin" />
+                                          <span className="text-xs font-medium">Uploading…</span>
+                                        </div>
+                                      )}
+                                      {articleCoverHasError && (
+                                        <div className="bg-destructive/80 text-destructive-foreground flex h-full w-full items-center justify-center px-4 text-center text-xs font-medium">
+                                          {articleCoverUpload?.error || "Upload failed"}
+                                        </div>
+                                      )}
+                                    </div>
                                   </div>
                                 ) : null}
                                 <div className="space-y-3">
@@ -640,10 +967,27 @@ export function CreatePostComposer() {
                     />
                     <div className="space-y-2">
                       <div className="text-sm font-medium">Cover image</div>
-                      {articleCover && articleCoverPreview ? (
+                      {articleCoverDisplayUrl ? (
                         <div className="relative overflow-hidden rounded-md border">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={articleCoverPreview} alt={articleCover.name} className="h-40 w-full object-cover" />
+                          <img
+                            src={articleCoverDisplayUrl}
+                            alt={articleCover?.name ?? "Article cover"}
+                            className="h-40 w-full object-cover"
+                          />
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            {articleCoverIsUploading && (
+                              <div className="bg-background/70 text-foreground flex h-full w-full items-center justify-center gap-2">
+                                <Loader2 className="h-5 w-5 animate-spin" />
+                                <span className="text-xs font-medium">Uploading…</span>
+                              </div>
+                            )}
+                            {articleCoverHasError && (
+                              <div className="bg-destructive/80 text-destructive-foreground flex h-full w-full items-center justify-center px-4 text-center text-xs font-medium">
+                                {articleCoverUpload?.error || "Upload failed"}
+                              </div>
+                            )}
+                          </div>
                           <Button
                             type="button"
                             size="icon"
@@ -733,8 +1077,15 @@ export function CreatePostComposer() {
                 <Button variant="secondary" onClick={() => handleOpenChange(false)}>
                   Cancel
                 </Button>
-                <Button onClick={onPost} disabled={!canPost}>
-                  Post
+                <Button onClick={onPost} disabled={!canPost || isSubmitting}>
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Posting…
+                    </>
+                  ) : (
+                    "Post"
+                  )}
                 </Button>
               </div>
             </DialogFooter>
