@@ -26,7 +26,7 @@ You can enable/disable social auth buttons via environment variables. Add the fo
 
 ```
 NEXT_PUBLIC_OAUTH_GOOGLE_ENABLED=true
-NEXT_PUBLIC_OAUTH_APPLE_ENABLED=false
+NEXT_PUBLIC_OAUTH_ORCID_ENABLED=false
 NEXT_PUBLIC_OAUTH_MICROSOFT_ENABLED=false
 ```
 
