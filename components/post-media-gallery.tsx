@@ -189,6 +189,7 @@ function GalleryTile({ attachment, index, total, remainder, showOverlay, onOpen 
   return (
     <div className={cn(tileClass, "group relative")} style={style}>
       {attachment.kind === "image" ? (
+        /* eslint-disable-next-line @next/next/no-img-element */
         <img
           src={attachment.url}
           alt={attachment.name || "attachment"}
@@ -349,6 +350,7 @@ function MediaViewer({ open, onOpenChange, attachments, index, onNext, onPrev }:
 
           <div className="flex w-full items-center justify-center">
             {active.kind === "image" ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
               <img
                 src={active.url}
                 alt={active.name || "attachment"}
