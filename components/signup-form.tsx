@@ -1,8 +1,7 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
 import Image from "next/image"
-import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
@@ -46,7 +45,6 @@ export function SignupForm({
     className,
     ...props
 }: React.ComponentProps<"div">) {
-    const router = useRouter()
     const { magicSignupStart: startSignup, isLoading } = useAuthStore()
 
     const enableApple = OAUTH_APPLE_ENABLED
