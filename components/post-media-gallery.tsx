@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import type { Attachment } from "@/store/posts-store"
 import { cn } from "@/lib/utils"
 import { VideoPlayer } from "@/components/video-player"
@@ -185,14 +186,23 @@ function GalleryTile({ attachment, index, total, remainder, showOverlay, onOpen 
   const mediaClass = cn("absolute inset-0 h-full w-full object-cover object-center")
   const isImage = attachment.kind === "image"
   const canOpenViewer = (isImage && total > 1) || showOverlay
+  const tileSizes =
+    total === 1
+      ? "100vw"
+      : total === 2
+        ? "(max-width: 768px) 100vw, 50vw"
+        : "(max-width: 768px) 100vw, 33vw"
 
   return (
-    <div className={cn(tileClass, "group relative") } style={style}>
+    <div className={cn(tileClass, "group relative")} style={style}>
       {attachment.kind === "image" ? (
-        <img
+        <Image
           src={attachment.url}
           alt={attachment.name || "attachment"}
+          fill
           className={mediaClass}
+          sizes={tileSizes}
+          priority={index === 0}
         />
       ) : (
         <div className="absolute inset-0">
@@ -234,7 +244,15 @@ interface MediaViewerProps {
 function MediaViewer({ open, onOpenChange, attachments, index, onNext, onPrev }: MediaViewerProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const [isFullscreen, setIsFullscreen] = useState(false)
-  const active = attachments[index]
+  const clampedIndex = attachments.length > 0 ? Math.min(Math.max(index, 0), attachments.length - 1) : 0
+  const active = attachments[clampedIndex]
+  const viewerAspect = useAttachmentAspect(
+    active ?? {
+      id: "__fallback__",
+      url: "",
+      kind: "image",
+    },
+  )
 
   const exitFullscreen = useCallback(async () => {
     if (typeof document === "undefined") return
@@ -348,17 +366,25 @@ function MediaViewer({ open, onOpenChange, attachments, index, onNext, onPrev }:
           )}
 
           <div className="flex w-full items-center justify-center">
-            {active.kind === "image" ? (
-              <img
-                src={active.url}
-                alt={active.name || "attachment"}
-                className="max-h-[80vh] w-auto max-w-full object-contain"
-              />
-            ) : (
+            {active && active.kind === "image" ? (
+              <div
+                className="relative w-full max-w-[min(90vw,960px)]"
+                style={{ aspectRatio: viewerAspect, maxHeight: "80vh" }}
+              >
+                <Image
+                  src={active.url}
+                  alt={active.name || "attachment"}
+                  fill
+                  className="object-contain"
+                  sizes="(max-width: 768px) 100vw, min(960px, 90vw)"
+                  priority
+                />
+              </div>
+            ) : active ? (
               <div className="w-full max-w-[min(90vw,960px)]">
                 <VideoPlayer key={active.url} url={active.url} className="w-full" />
               </div>
-            )}
+            ) : null}
           </div>
 
           <div className="flex w-full items-center justify-between text-sm text-white/80">

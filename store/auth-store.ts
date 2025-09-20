@@ -40,7 +40,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         try {
             const response = await me();
             set({ user: response.data, isLoading: false });
-        } catch (error) {
+        } catch {
             // On 401 or other errors, consider user unauthenticated
             set({ user: null, isLoading: false });
         }
