@@ -13,7 +13,7 @@ export function PostCard({ post }: { post: Post }) {
       <PostHeader post={post} />
       <PostAttachments attachments={post.attachments} />
       <div className="border-t pt-2">
-        <PostActions postId={post.id} />
+        <PostActions post={post} />
       </div>
     </Card>
   )

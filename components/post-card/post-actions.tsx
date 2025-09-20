@@ -5,48 +5,37 @@ import { memo, useCallback, useState } from "react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import type { CommentPreview } from "@/store/posts-store"
+import type { CommentPreview, Post } from "@/store/posts-store"
 import { usePostsStore } from "@/store/posts-store"
 import { Loader2, MessageCircle, Send, ThumbsUp } from "lucide-react"
 import { toast } from "sonner"
-import { shallow } from "zustand/shallow"
 
 import { CommentThread } from "./comment-thread"
 import { formatWhen, getFullName, getInitials } from "./utils"
 
 interface PostActionsProps {
-  postId: string
+  post: Post
 }
 
-export const PostActions = memo(function PostActions({ postId }: PostActionsProps) {
+export const PostActions = memo(function PostActions({ post }: PostActionsProps) {
   const [openComments, setOpenComments] = useState(false)
   const [text, setText] = useState("")
 
-  const { post, toggleLike, ensureComments, loadMoreComments, addComment } = usePostsStore(
-    useCallback(
-      (state) => ({
-        post: state.posts.find((p) => p.id === postId),
-        toggleLike: state.toggleLike,
-        ensureComments: state.ensureComments,
-        loadMoreComments: state.loadMoreComments,
-        addComment: state.addComment,
-      }),
-      [postId],
-    ),
-    shallow,
-  )
+  const toggleLike = usePostsStore((state) => state.toggleLike)
+  const ensureComments = usePostsStore((state) => state.ensureComments)
+  const loadMoreComments = usePostsStore((state) => state.loadMoreComments)
+  const addComment = usePostsStore((state) => state.addComment)
 
-  const comments = post?.comments ?? []
-  const commentsLoading = post?.commentsLoading ?? false
+  const comments = post.comments ?? []
+  const commentsLoading = post.commentsLoading ?? false
   const canSubmit = text.trim().length > 0
-  const resolvedPostId = post?.id
-  const hasLoadedComments = Boolean(post?.comments)
-  const isFetchingComments = Boolean(post?.commentsLoading)
+  const resolvedPostId = post.id
+  const hasLoadedComments = Boolean(post.comments)
+  const isFetchingComments = Boolean(post.commentsLoading)
 
-  const likeLabel = post && post.counters.likes > 0 ? `Like (${post.counters.likes})` : "Like"
+  const likeLabel = post.counters.likes > 0 ? `Like (${post.counters.likes})` : "Like"
 
-  const commentLabel =
-    post && post.counters.comments > 0 ? `Comment (${post.counters.comments})` : "Comment"
+  const commentLabel = post.counters.comments > 0 ? `Comment (${post.counters.comments})` : "Comment"
 
   const handleToggleComments = useCallback(async () => {
     const next = !openComments
@@ -78,10 +67,6 @@ export const PostActions = memo(function PostActions({ postId }: PostActionsProp
     if (!resolvedPostId) return
     await loadMoreComments(resolvedPostId)
   }, [loadMoreComments, resolvedPostId])
-
-  if (!post) {
-    return null
-  }
 
   return (
     <div>
