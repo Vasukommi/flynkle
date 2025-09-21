@@ -29,8 +29,31 @@ const authUserSchema = z.object({
     first_name: z.string().optional().nullable(),
     last_name: z.string().optional().nullable(),
     profile_image_url: z.string().url().optional().nullable(),
+    profile_image_key: z.string().optional().nullable(),
     role_id: z.number().optional().nullable(),
     role_key: z.string().optional().nullable(),
+    role: z
+        .object({
+            id: z.string(),
+            key: z.string(),
+            name: z.string(),
+        })
+        .optional()
+        .nullable(),
+    institution: z.string().optional().nullable(),
+    department: z.string().optional().nullable(),
+    position: z.string().optional().nullable(),
+    headline: z.string().optional().nullable(),
+    bio: z.string().optional().nullable(),
+    primary_collaboration_interest: z.string().optional().nullable(),
+    timezone: z.string().optional().nullable(),
+    profile_visibility: z.string().optional().nullable(),
+    open_to_contact: z.boolean().optional().nullable(),
+    orcid_id: z.string().optional().nullable(),
+    orcid_publication_count: z.number().optional().nullable(),
+    created_at: z.string().optional().nullable(),
+    is_verified: z.boolean().optional().nullable(),
+    research_areas: z.array(z.unknown()).optional().nullable(),
 });
 
 const authSuccessResponseSchema = z.object({
@@ -53,6 +76,17 @@ export type UpdateProfilePayload = {
     last_name?: string | null;
     role_id?: number | null;
     profile_image?: File | Blob | null;
+    institution?: string | null;
+    department?: string | null;
+    position?: string | null;
+    headline?: string | null;
+    bio?: string | null;
+    primary_collaboration_interest?: string | null;
+    timezone?: string | null;
+    profile_visibility?: string | null;
+    open_to_contact?: boolean | null;
+    orcid_id?: string | null;
+    orcid_publication_count?: number | null;
 };
 
 async function parseJsonSafe<T = unknown>(response: Response): Promise<T | undefined> {
@@ -190,6 +224,47 @@ export async function updateMe(payload: UpdateProfilePayload): Promise<AuthSucce
         if (value instanceof Blob) {
             formData.append('profile_image', value);
         }
+    }
+    if (payload.institution !== undefined) {
+        formData.append('institution', payload.institution ?? '');
+    }
+    if (payload.department !== undefined) {
+        formData.append('department', payload.department ?? '');
+    }
+    if (payload.position !== undefined) {
+        formData.append('position', payload.position ?? '');
+    }
+    if (payload.headline !== undefined) {
+        formData.append('headline', payload.headline ?? '');
+    }
+    if (payload.bio !== undefined) {
+        formData.append('bio', payload.bio ?? '');
+    }
+    if (payload.primary_collaboration_interest !== undefined) {
+        formData.append(
+            'primary_collaboration_interest',
+            payload.primary_collaboration_interest ?? '',
+        );
+    }
+    if (payload.timezone !== undefined) {
+        formData.append('timezone', payload.timezone ?? '');
+    }
+    if (payload.profile_visibility !== undefined) {
+        formData.append('profile_visibility', payload.profile_visibility ?? '');
+    }
+    if (payload.open_to_contact !== undefined) {
+        if (payload.open_to_contact === null) {
+            formData.append('open_to_contact', '');
+        } else {
+            formData.append('open_to_contact', payload.open_to_contact ? 'true' : 'false');
+        }
+    }
+    if (payload.orcid_id !== undefined) {
+        formData.append('orcid_id', payload.orcid_id ?? '');
+    }
+    if (payload.orcid_publication_count !== undefined) {
+        const value = payload.orcid_publication_count;
+        formData.append('orcid_publication_count', value === null ? '' : String(value));
     }
 
     const response = await fetch(`${API_BASE_URL}/auth/me`, {

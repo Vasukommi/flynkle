@@ -32,6 +32,7 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 import {
   Select,
   SelectContent,
@@ -47,6 +48,25 @@ const profileFormSchema = z.object({
   firstName: z.string().min(1, { message: "First name is required." }),
   lastName: z.string().min(1, { message: "Last name is required." }),
   roleId: z.string().optional().nullable(),
+  institution: z.string().max(255).optional(),
+  department: z.string().max(255).optional(),
+  position: z.string().max(255).optional(),
+  headline: z.string().max(255).optional(),
+  bio: z.string().max(2000).optional(),
+  primaryCollaborationInterest: z.string().max(255).optional(),
+  timezone: z.string().max(255).optional(),
+  profileVisibility: z.string().max(255).optional(),
+  openToContact: z.boolean().default(false),
+  orcidId: z.string().max(255).optional(),
+  orcidPublicationCount: z
+    .string()
+    .optional()
+    .refine((value) => {
+      if (!value) return true
+      const trimmed = value.trim()
+      if (trimmed.length === 0) return true
+      return /^\d+$/.test(trimmed)
+    }, { message: "Must be a number" }),
 })
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>
@@ -56,7 +76,33 @@ function buildInitialValues(user: AuthUser | null): ProfileFormValues {
     firstName: (user?.first_name ?? "").trim(),
     lastName: (user?.last_name ?? "").trim(),
     roleId: user?.role_id != null ? String(user.role_id) : null,
+    institution: user?.institution ?? "",
+    department: user?.department ?? "",
+    position: user?.position ?? "",
+    headline: user?.headline ?? "",
+    bio: user?.bio ?? "",
+    primaryCollaborationInterest: user?.primary_collaboration_interest ?? "",
+    timezone: user?.timezone ?? "",
+    profileVisibility: user?.profile_visibility ?? "",
+    openToContact: user?.open_to_contact ?? false,
+    orcidId: user?.orcid_id ?? "",
+    orcidPublicationCount:
+      user?.orcid_publication_count != null ? String(user.orcid_publication_count) : "",
   }
+}
+
+function toNullableString(value?: string | null): string | null {
+  if (value == null) return null
+  const trimmed = value.trim()
+  return trimmed.length > 0 ? trimmed : null
+}
+
+function toNullableNumber(value?: string | null): number | null {
+  if (!value) return null
+  const trimmed = value.trim()
+  if (trimmed.length === 0) return null
+  const parsed = Number(trimmed)
+  return Number.isNaN(parsed) ? null : parsed
 }
 
 function getInitials(name: string, email: string): string {
@@ -144,6 +190,17 @@ export default function ProfilePage() {
         last_name: values.lastName,
         role_id: roleId,
         profile_image: avatarFile ?? undefined,
+        institution: toNullableString(values.institution),
+        department: toNullableString(values.department),
+        position: toNullableString(values.position),
+        headline: toNullableString(values.headline),
+        bio: toNullableString(values.bio),
+        primary_collaboration_interest: toNullableString(values.primaryCollaborationInterest),
+        timezone: toNullableString(values.timezone),
+        profile_visibility: toNullableString(values.profileVisibility),
+        open_to_contact: values.openToContact,
+        orcid_id: toNullableString(values.orcidId),
+        orcid_publication_count: toNullableNumber(values.orcidPublicationCount),
       })
 
       setAvatarFile(null)
@@ -264,7 +321,80 @@ export default function ProfilePage() {
                     </FormItem>
                   )}
                 />
+                <FormField
+                  control={form.control}
+                  name="institution"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Institution</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Institution or organization" {...field} />
+                      </FormControl>
+                      <FormDescription>Displayed on your public profile.</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="department"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Department</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Department or group" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="position"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Position</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Role or job title" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="headline"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Headline</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Short headline for your profile" {...field} />
+                      </FormControl>
+                      <FormDescription>Keep it brief and descriptive.</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               </div>
+
+              <FormField
+                control={form.control}
+                name="bio"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Bio</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="Share more about your work, interests, or background"
+                        className="min-h-[120px]"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormDescription>This appears on your profile page.</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="flex flex-col gap-2">
@@ -306,6 +436,100 @@ export default function ProfilePage() {
                   />
                 ) : null}
               </div>
+
+              <div className="grid gap-4 md:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="primaryCollaborationInterest"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Primary collaboration interest</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g. Seeking co-authors" {...field} />
+                      </FormControl>
+                      <FormDescription>Helps others understand how to collaborate with you.</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="timezone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Timezone</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g. America/New_York" {...field} />
+                      </FormControl>
+                      <FormDescription>Used to schedule meetings and notifications.</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="profileVisibility"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Profile visibility</FormLabel>
+                      <FormControl>
+                        <Input placeholder="public, private, members" {...field} />
+                      </FormControl>
+                      <FormDescription>Controls who can view your profile details.</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="orcidId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>ORCID iD</FormLabel>
+                      <FormControl>
+                        <Input placeholder="0000-0000-0000-0000" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="orcidPublicationCount"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>ORCID publication count</FormLabel>
+                      <FormControl>
+                        <Input type="number" inputMode="numeric" placeholder="0" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <FormField
+                control={form.control}
+                name="openToContact"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                    <div className="space-y-0.5">
+                      <FormLabel>Open to contact</FormLabel>
+                      <FormDescription>Allow other members to contact you directly.</FormDescription>
+                    </div>
+                    <FormControl>
+                      <input
+                        type="checkbox"
+                        className="h-4 w-4"
+                        checked={field.value}
+                        onChange={(event) => field.onChange(event.target.checked)}
+                        ref={field.ref}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </CardContent>
             <CardFooter className="justify-end gap-2">
               <Button
