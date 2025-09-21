@@ -28,7 +28,6 @@ function makeLocalId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
 }
 
-// Enhanced interfaces for better analytics and features
 export interface PostAnalytics {
   wordCount: number
   characterCount: number
@@ -57,7 +56,6 @@ export interface QuickPostComposerState {
   fileInputRef: MutableRefObject<HTMLInputElement | null>
   onImagesChange: (event: ChangeEvent<HTMLInputElement>) => void
   removeAttachment: (id: string) => void
-  // Enhanced features
   analytics: PostAnalytics
   tags: string[]
   addTag: (tag: string) => void
@@ -75,7 +73,6 @@ export interface ShortVideoComposerState {
   fileInputRef: MutableRefObject<HTMLInputElement | null>
   onVideoChange: (event: ChangeEvent<HTMLInputElement>) => void
   clear: () => void
-  // Enhanced features
   analytics: PostAnalytics
   tags: string[]
   addTag: (tag: string) => void
@@ -101,7 +98,6 @@ export interface ArticleComposerState {
   clearCover: () => void
   bodyPreviewBlocks: string[][]
   openFullComposer: () => void
-  // Enhanced features
   analytics: PostAnalytics
   tags: string[]
   collaborators: string[]
@@ -123,7 +119,6 @@ export interface PollComposerState {
   addOption: () => void
   updateOption: (index: number, value: string) => void
   removeOption: (index: number) => void
-  // Enhanced features
   analytics: PostAnalytics
   expirationDays: number
   setExpirationDays: (days: number) => void
@@ -133,7 +128,6 @@ export interface PollComposerState {
   setAnonymousVoting: (anonymous: boolean) => void
 }
 
-// New interface for research updates
 export interface ResearchUpdateComposerState {
   content: string
   setContent: (value: string) => void
@@ -144,7 +138,6 @@ export interface ResearchUpdateComposerState {
   fileInputRef: MutableRefObject<HTMLInputElement | null>
   onFilesChange: (event: ChangeEvent<HTMLInputElement>) => void
   removeAttachment: (id: string) => void
-  // Research-specific features
   researchArea: string
   setResearchArea: (area: string) => void
   collaborators: string[]
@@ -179,7 +172,6 @@ export interface CreatePostComposerState {
   isSubmitting: boolean
   onPost: () => Promise<void>
   helperText?: string
-  // Enhanced features
   currentAnalytics: PostAnalytics
   writingTips: WritingTip[]
   postProgress: number
@@ -188,14 +180,12 @@ export interface CreatePostComposerState {
   loadDraft: () => void
 }
 
-// Helper function to calculate analytics
 function calculateAnalytics(content: string, type: PostType): PostAnalytics {
   const words = content.trim().split(/\s+/).filter(Boolean)
   const wordCount = words.length
   const characterCount = content.length
   const readingTime = Math.max(1, Math.ceil(wordCount / 200))
 
-  // Calculate engagement potential based on post type and content
   let engagementPotential = 0
   switch (type) {
     case "QuickPost":
@@ -217,7 +207,6 @@ function calculateAnalytics(content: string, type: PostType): PostAnalytics {
       engagementPotential = Math.min(100, (wordCount / 30) * 100)
   }
 
-  // Simple sentiment analysis
   const lowerContent = content.toLowerCase()
   const professionalKeywords = ["research", "study", "analysis", "findings", "methodology", "publication", "data", "results"]
   const positiveKeywords = ["excited", "proud", "breakthrough", "successful", "excellent", "amazing", "great", "wonderful"]
@@ -241,12 +230,10 @@ function calculateAnalytics(content: string, type: PostType): PostAnalytics {
   }
 }
 
-// Helper function to generate writing tips
 function generateWritingTips(content: string, type: PostType, analytics: PostAnalytics): WritingTip[] {
   const tips: WritingTip[] = []
   const { wordCount, engagementPotential } = analytics
 
-  // Universal tips
   if (wordCount === 0) {
     tips.push({
       type: "info",
@@ -255,7 +242,6 @@ function generateWritingTips(content: string, type: PostType, analytics: PostAna
     })
   }
 
-  // Type-specific tips
   switch (type) {
     case "Article":
       if (wordCount > 0 && wordCount < 100) {
@@ -319,7 +305,6 @@ function generateWritingTips(content: string, type: PostType, analytics: PostAna
       break
   }
 
-  // Engagement-based tips
   if (engagementPotential < 30 && wordCount > 0) {
     tips.push({
       type: "warning",
@@ -334,7 +319,7 @@ function generateWritingTips(content: string, type: PostType, analytics: PostAna
     })
   }
 
-  return tips.slice(0, 3) // Limit to 3 tips
+  return tips.slice(0, 3)
 }
 
 export function useCreatePostComposerState(): CreatePostComposerState {
@@ -346,18 +331,15 @@ export function useCreatePostComposerState(): CreatePostComposerState {
   const [audience, setAudience] = useState<Audience>("Anyone")
   const [activeType, setActiveType] = useState<PostType>("QuickPost")
 
-  // Quick Post State
   const [quickPostText, setQuickPostText] = useState("")
   const [quickPostAttachments, setQuickPostAttachments] = useState<MediaAttachmentState[]>([])
   const [quickPostTags, setQuickPostTags] = useState<string[]>([])
   const [quickPostMentions, setQuickPostMentions] = useState<string[]>([])
 
-  // Video State
   const [videoAttachment, setVideoAttachment] = useState<MediaAttachmentState | null>(null)
   const [videoCaption, setVideoCaption] = useState("")
   const [videoTags, setVideoTags] = useState<string[]>([])
 
-  // Article State (from existing store)
   const articleTitle = useArticleDraftStore((state) => state.draft.title)
   const articleSummary = useArticleDraftStore((state) => state.draft.summary)
   const articleBody = useArticleDraftStore((state) => state.draft.body)
@@ -370,20 +352,17 @@ export function useCreatePostComposerState(): CreatePostComposerState {
   const setArticleAudience = useArticleDraftStore((state) => state.setAudience)
   const resetArticleDraft = useArticleDraftStore((state) => state.reset)
 
-  // Enhanced Article State
   const [articleTags, setArticleTags] = useState<string[]>([])
   const [articleCollaborators, setArticleCollaborators] = useState<string[]>([])
   const [articleScheduledDate, setArticleScheduledDate] = useState<Date | null>(null)
   const [articleLinkedPublications, setArticleLinkedPublications] = useState<string[]>([])
 
-  // Poll State
   const [pollQuestion, setPollQuestion] = useState("")
   const [pollOptions, setPollOptions] = useState<string[]>(["", ""])
   const [pollExpirationDays, setPollExpirationDays] = useState(7)
   const [pollAllowMultipleChoice, setPollAllowMultipleChoice] = useState(false)
   const [pollAnonymousVoting, setPollAnonymousVoting] = useState(false)
 
-  // Research Update State
   const [researchContent, setResearchContent] = useState("")
   const [researchUpdateType, setResearchUpdateType] = useState<ResearchUpdateComposerState["updateType"]>("progress")
   const [researchAttachments, setResearchAttachments] = useState<MediaAttachmentState[]>([])
@@ -392,20 +371,17 @@ export function useCreatePostComposerState(): CreatePostComposerState {
   const [researchLinkedPublications, setResearchLinkedPublications] = useState<string[]>([])
   const [researchFundingSource, setResearchFundingSource] = useState("")
 
-  // Other existing state
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [articleCoverUpload, setArticleCoverUpload] = useState<MediaAttachmentState | null>(null)
   const [articleCoverPreview, setArticleCoverPreview] = useState<string | null>(null)
   const [isDraft, setIsDraft] = useState(false)
 
-  // Refs
   const quickImageInputRef = useRef<HTMLInputElement>(null)
   const videoInputRef = useRef<HTMLInputElement>(null)
   const articleCoverInputRef = useRef<HTMLInputElement>(null)
   const researchFilesInputRef = useRef<HTMLInputElement>(null)
   const skipResetRef = useRef(false)
 
-  // Analytics calculations
   const quickPostAnalytics = useMemo(() =>
     calculateAnalytics(quickPostText, "QuickPost"), [quickPostText]
   )
@@ -427,7 +403,6 @@ export function useCreatePostComposerState(): CreatePostComposerState {
     calculateAnalytics(researchContent, "ResearchUpdate"), [researchContent]
   )
 
-  // Current analytics based on active type
   const currentAnalytics = useMemo(() => {
     switch (activeType) {
       case "QuickPost": return quickPostAnalytics
@@ -439,7 +414,6 @@ export function useCreatePostComposerState(): CreatePostComposerState {
     }
   }, [activeType, quickPostAnalytics, videoAnalytics, articleAnalytics, pollAnalytics, researchAnalytics])
 
-  // Writing tips based on current content
   const writingTips = useMemo(() => {
     const content = (() => {
       switch (activeType) {
@@ -455,7 +429,6 @@ export function useCreatePostComposerState(): CreatePostComposerState {
     return generateWritingTips(content, activeType, currentAnalytics)
   }, [activeType, quickPostText, videoCaption, articleTitle, articleSummary, articleBody, pollQuestion, researchContent, currentAnalytics])
 
-  // Post progress calculation
   const postProgress = useMemo(() => {
     switch (activeType) {
       case "QuickPost": {
@@ -535,7 +508,6 @@ export function useCreatePostComposerState(): CreatePostComposerState {
   const articleCoverIsUploading = articleCoverUpload?.status === "uploading"
   const articleCoverHasError = articleCoverUpload?.status === "error"
 
-  // Enhanced tag management functions
   const addQuickPostTag = useCallback((tag: string) => {
     const trimmedTag = tag.trim()
     if (trimmedTag && !quickPostTags.includes(trimmedTag)) {
@@ -569,7 +541,6 @@ export function useCreatePostComposerState(): CreatePostComposerState {
     setVideoTags(prev => prev.filter(t => t !== tag))
   }, [])
 
-  // Enhanced article management functions
   const addArticleTag = useCallback((tag: string) => {
     const trimmedTag = tag.trim()
     if (trimmedTag && !articleTags.includes(trimmedTag)) {
@@ -603,7 +574,6 @@ export function useCreatePostComposerState(): CreatePostComposerState {
     setArticleLinkedPublications(prev => prev.filter(p => p !== publication))
   }, [])
 
-  // Research update management functions
   const addResearchCollaborator = useCallback((collaborator: string) => {
     const trimmedCollaborator = collaborator.trim()
     if (trimmedCollaborator && !researchCollaborators.includes(trimmedCollaborator)) {
@@ -626,7 +596,6 @@ export function useCreatePostComposerState(): CreatePostComposerState {
     setResearchLinkedPublications(prev => prev.filter(p => p !== publication))
   }, [])
 
-  // Draft management
   const saveDraft = useCallback(() => {
     const draftData = {
       activeType,
@@ -868,7 +837,6 @@ export function useCreatePostComposerState(): CreatePostComposerState {
     })
   }, [])
 
-  // Research files upload handler
   const handleResearchFilesChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
       const input = event.target
@@ -1396,7 +1364,6 @@ export function useCreatePostComposerState(): CreatePostComposerState {
         description: "Your content is now live and visible to your audience."
       })
 
-      // Clear draft
       localStorage.removeItem('post-composer-draft')
       setIsDraft(false)
 

@@ -81,7 +81,6 @@ interface PostAnalytics {
   sentiment: "positive" | "neutral" | "professional"
 }
 
-// Mock user data - replace with actual user context
 const currentUser = {
   name: "Dr. Sarah Johnson",
   email: "sarah.johnson@university.edu",
@@ -97,7 +96,6 @@ function usePostAnalytics(content: string): PostAnalytics {
     const characterCount = content.length
     const readingTime = Math.max(1, Math.ceil(wordCount / 200))
 
-    // Simple sentiment analysis based on keywords
     const professionalKeywords = ["research", "study", "analysis", "findings", "methodology"]
     const positiveKeywords = ["excited", "proud", "amazing", "excellent", "breakthrough"]
 
@@ -249,7 +247,7 @@ function MediaUpload() {
 
   const handleFileSelect = (files: FileList | null) => {
     if (!files) return
-    const fileArray = Array.from(files).slice(0, 4) // Max 4 files
+    const fileArray = Array.from(files).slice(0, 4)
     setSelectedFiles(prev => [...prev, ...fileArray].slice(0, 4))
   }
 
@@ -351,14 +349,12 @@ export function CreatePostDialog() {
 
     setIsPosting(true)
     try {
-      // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 1500))
 
       toast.success("Post published successfully!", {
         description: `Your ${postType} has been shared with your ${audience === 'public' ? 'public audience' : 'connections'}.`,
       })
 
-      // Reset form
       setContent("")
       setPostType("text")
       setAudience("public")
@@ -413,8 +409,7 @@ export function CreatePostDialog() {
                 </DialogDescription>
               </div>
 
-              {/* Audience Selector */}
-              <DropdownMenu>
+                <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="sm" className="gap-2">
                     {audience === "public" ? (
@@ -465,9 +460,8 @@ export function CreatePostDialog() {
                 </TabsTrigger>
               </TabsList>
 
-              <TabsContent value="compose" className="flex-1 px-6 pb-4 space-y-4">
-                {/* Post Type Selection */}
-                <div className="space-y-3">
+                <TabsContent value="compose" className="flex-1 px-6 pb-4 space-y-4">
+                  <div className="space-y-3">
                   <label className="text-sm font-medium">Post Type</label>
                   <PostTypeSelector
                     selectedType={postType}
@@ -477,8 +471,7 @@ export function CreatePostDialog() {
 
                 <Separator />
 
-                {/* Content Input */}
-                <div className="space-y-3">
+                  <div className="space-y-3">
                   <textarea
                     ref={textareaRef}
                     value={content}
@@ -489,14 +482,11 @@ export function CreatePostDialog() {
                   />
                 </div>
 
-                {/* Media Upload */}
-                <MediaUpload />
+                  <MediaUpload />
 
-                {/* Analytics */}
-                <PostAnalyticsCard analytics={analytics} />
+                  <PostAnalyticsCard analytics={analytics} />
 
-                {/* Research-specific features for research posts */}
-                {postType === "research" && (
+                  {postType === "research" && (
                   <Card className="border-0 bg-blue-50 dark:bg-blue-950/20">
                     <CardContent className="p-4">
                       <h4 className="text-sm font-medium flex items-center gap-2 mb-3">

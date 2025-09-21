@@ -95,15 +95,12 @@ export const PostAttachments = memo(function PostAttachments({
 
   return (
     <div className="space-y-4">
-      {/* Media Gallery */}
       {media.length > 0 && (
         <PostMediaGallery attachments={media} />
       )}
 
-      {/* File Attachments */}
       {files.length > 0 && (
         <div className="space-y-3">
-          {/* Header */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Paperclip className="h-4 w-4 text-muted-foreground" />
@@ -124,7 +121,6 @@ export const PostAttachments = memo(function PostAttachments({
             )}
           </div>
 
-          {/* Files Grid */}
           <div className={cn(
             "grid gap-3",
             variant === "compact" ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2"
@@ -138,7 +134,6 @@ export const PostAttachments = memo(function PostAttachments({
                   key={`${file.id}-file`}
                   className="group relative flex items-center gap-3 p-3 rounded-lg border bg-background hover:bg-muted/50 transition-all duration-200"
                 >
-                  {/* File Icon */}
                   <div className={cn(
                     "flex items-center justify-center w-10 h-10 rounded-lg border",
                     fileTypeColor
@@ -146,7 +141,6 @@ export const PostAttachments = memo(function PostAttachments({
                     <FileIcon className="h-5 w-5" />
                   </div>
 
-                  {/* File Info */}
                   <div className="flex-1 min-w-0 space-y-1">
                     <div className="flex items-center gap-2">
                       <h4 className="font-medium text-sm truncate">
@@ -169,9 +163,7 @@ export const PostAttachments = memo(function PostAttachments({
                     </div>
                   </div>
 
-                  {/* File Actions */}
                   <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                    {/* Preview Button */}
                     {file.mime?.startsWith('image/') || file.mime?.startsWith('video/') || file.mime?.includes('pdf') ? (
                       <Tooltip>
                         <TooltipTrigger asChild>
@@ -202,7 +194,6 @@ export const PostAttachments = memo(function PostAttachments({
                       </Tooltip>
                     )}
 
-                    {/* Download Button */}
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <Button
@@ -224,7 +215,6 @@ export const PostAttachments = memo(function PostAttachments({
                       <TooltipContent>Download file</TooltipContent>
                     </Tooltip>
 
-                    {/* More Actions */}
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button
@@ -257,7 +247,6 @@ export const PostAttachments = memo(function PostAttachments({
             })}
           </div>
 
-          {/* Show More Button */}
           {hasMoreFiles && !expandedFiles && (
             <Button
               variant="outline"

@@ -65,7 +65,6 @@ import {
 } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
-// Mock data for enhanced features (replace with actual data from your stores)
 const trendingTopics = [
   { name: "Machine Learning", posts: 234, trending: "+15%" },
   { name: "Climate Science", posts: 156, trending: "+8%" },
@@ -105,7 +104,6 @@ const weeklyStats = {
   collaborations: 3
 }
 
-// Enhanced Loading Component
 function FeedSkeleton() {
   return (
     <div className="space-y-6">
@@ -133,7 +131,6 @@ function FeedSkeleton() {
   )
 }
 
-// Feed Filters Component
 function FeedFilters({
   activeFilter,
   onFilterChange
@@ -170,7 +167,6 @@ function FeedFilters({
   )
 }
 
-// Trending Topics Sidebar
 function TrendingTopics() {
   return (
     <Card>
@@ -205,7 +201,6 @@ function TrendingTopics() {
   )
 }
 
-// Research Insights Widget
 function ResearchInsights() {
   return (
     <Card>
@@ -242,7 +237,6 @@ function ResearchInsights() {
   )
 }
 
-// Suggested Connections
 function SuggestedConnections() {
   return (
     <Card>
@@ -278,7 +272,6 @@ function SuggestedConnections() {
   )
 }
 
-// Empty State Component
 function EmptyFeedState({ onRefresh }: { onRefresh: () => void }) {
   return (
     <Card className="text-center py-12">
@@ -309,7 +302,6 @@ function EmptyFeedState({ onRefresh }: { onRefresh: () => void }) {
   )
 }
 
-// Error State Component
 function ErrorFeedState({
   error,
   onRetry,
@@ -363,16 +355,14 @@ export default function FeedPage() {
   const [searchQuery, setSearchQuery] = useState("")
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
-  // Filter posts based on active filter and search
   const filteredPosts = useMemo(() => {
     let filtered = posts
 
-    // Apply filter
     if (activeFilter !== "all") {
       filtered = filtered.filter(post => {
         switch (activeFilter) {
           case "trending":
-            return post.metrics?.likes > 10 // Simple trending logic
+            return post.metrics?.likes > 10
           case "following":
             return post.author.isFollowing
           case "research":
@@ -385,7 +375,6 @@ export default function FeedPage() {
       })
     }
 
-    // Apply search
     if (searchQuery) {
       filtered = filtered.filter(post =>
         post.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -398,9 +387,7 @@ export default function FeedPage() {
 
   useEffect(() => {
     if (!feedLoaded) {
-      fetchInitialFeed().catch(() => {
-        /* handled via store error state */
-      })
+      fetchInitialFeed().catch(() => undefined)
     }
   }, [feedLoaded, fetchInitialFeed])
 
@@ -409,16 +396,13 @@ export default function FeedPage() {
       <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background">
         <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* Left Sidebar - Desktop */}
             <div className="hidden lg:block lg:col-span-3 space-y-6">
               <TrendingTopics />
               <ResearchInsights />
               <SuggestedConnections />
             </div>
 
-            {/* Main Content */}
             <div className="lg:col-span-6 space-y-6">
-              {/* Enhanced Header */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
@@ -438,7 +422,6 @@ export default function FeedPage() {
                       <TooltipContent>Notifications</TooltipContent>
                     </Tooltip>
 
-                    {/* Mobile Sidebar Toggle */}
                     <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
                       <SheetTrigger asChild>
                         <Button variant="outline" size="icon" className="lg:hidden">
@@ -462,7 +445,6 @@ export default function FeedPage() {
                   </div>
                 </div>
 
-                {/* Search and Filters */}
                 <div className="space-y-3">
                   <div className="relative">
                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -503,15 +485,11 @@ export default function FeedPage() {
                 </div>
               </div>
 
-              {/* Create Post Composer */}
               <CreatePostComposer />
 
-              {/* Feed Content */}
               <div className="space-y-6">
-                {/* Loading State */}
                 {!feedLoaded && isLoading && <FeedSkeleton />}
 
-                {/* Error State */}
                 {error && (
                   <ErrorFeedState
                     error={error}
@@ -520,17 +498,14 @@ export default function FeedPage() {
                   />
                 )}
 
-                {/* Empty State */}
                 {feedLoaded && !isLoading && filteredPosts.length === 0 && !error && (
                   <EmptyFeedState onRefresh={() => refreshFeed()} />
                 )}
 
-                {/* Posts */}
                 {filteredPosts.map((post) => (
                   <PostCard key={post.id} post={post} />
                 ))}
 
-                {/* Load More */}
                 {feedLoaded && filteredPosts.length > 0 && (
                   <div className="text-center pt-8">
                     <Button variant="outline" onClick={() => refreshFeed()}>
@@ -542,7 +517,6 @@ export default function FeedPage() {
               </div>
             </div>
 
-            {/* Right Sidebar - Desktop Quick Actions */}
             <div className="hidden lg:block lg:col-span-3 space-y-6">
               <Card>
                 <CardHeader className="pb-3">
@@ -575,7 +549,6 @@ export default function FeedPage() {
                 </CardContent>
               </Card>
 
-              {/* Recent Activity */}
               <Card>
                 <CardHeader className="pb-3">
                   <CardTitle className="text-lg flex items-center gap-2">

@@ -71,7 +71,6 @@ function makeLocalId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
 }
 
-// Enhanced writing analytics
 function useWritingMetrics(title: string, summary: string, body: string) {
   return useMemo(() => {
     const titleWords = title.trim().split(/\s+/).filter(Boolean).length
@@ -80,7 +79,7 @@ function useWritingMetrics(title: string, summary: string, body: string) {
     const totalWords = titleWords + summaryWords + bodyWords
 
     const readingTime = Math.max(1, Math.ceil(totalWords / 200))
-    const completeness = Math.min(100, (totalWords / 800) * 100) // Target: 800 words
+    const completeness = Math.min(100, (totalWords / 800) * 100)
 
     return {
       titleWords,
@@ -96,7 +95,6 @@ function useWritingMetrics(title: string, summary: string, body: string) {
   }, [title, summary, body])
 }
 
-// Enhanced writing tips component
 function WritingTips({ metrics }: { metrics: ReturnType<typeof useWritingMetrics> }) {
   const tips = useMemo(() => {
     const suggestions = []
@@ -172,7 +170,6 @@ function WritingTips({ metrics }: { metrics: ReturnType<typeof useWritingMetrics
   )
 }
 
-// Enhanced progress indicator
 function ArticleProgress({ metrics, hasCover }: {
   metrics: ReturnType<typeof useWritingMetrics>
   hasCover: boolean
@@ -252,14 +249,12 @@ export default function ArticleComposePage() {
 
   const metrics = useWritingMetrics(articleTitle, articleSummary, articleBody)
 
-  // Auto-save functionality
   useEffect(() => {
     if (!autoSaveEnabled) return
 
     const timer = setTimeout(() => {
       if (metrics.hasTitle || metrics.hasBody || metrics.hasSummary) {
         setLastSaved(new Date())
-        // In a real app, you'd save to local storage or server here
       }
     }, 2000)
 
@@ -430,7 +425,6 @@ export default function ArticleComposePage() {
   return (
     <TooltipProvider>
       <div className="flex h-full flex-col bg-gradient-to-b from-background to-muted/20">
-        {/* Enhanced Header */}
         <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
           <div className="flex items-center justify-between gap-4 px-6 py-4">
             <div className="flex items-center gap-3">
@@ -453,7 +447,6 @@ export default function ArticleComposePage() {
             </div>
 
             <div className="flex items-center gap-3">
-              {/* Auto-save indicator */}
               {lastSaved && autoSaveEnabled && (
                 <div className="flex items-center gap-1 text-xs text-muted-foreground">
                   <CheckCircle2 className="h-3 w-3 text-green-600" />
@@ -461,7 +454,6 @@ export default function ArticleComposePage() {
                 </div>
               )}
 
-              {/* Writing metrics */}
               <div className="hidden sm:flex items-center gap-4 text-xs text-muted-foreground">
                 <div className="flex items-center gap-1">
                   <FileText className="h-3 w-3" />
@@ -475,7 +467,6 @@ export default function ArticleComposePage() {
 
               <Separator orientation="vertical" className="h-6" />
 
-              {/* Audience Selector */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="sm" className="gap-2">
@@ -506,7 +497,6 @@ export default function ArticleComposePage() {
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              {/* Preview */}
               <Sheet>
                 <SheetTrigger asChild>
                   <Button variant="outline" size="sm" className="gap-2">
@@ -529,7 +519,6 @@ export default function ArticleComposePage() {
 
                   <div className="flex-1 overflow-y-auto">
                     <div className="p-6 space-y-8 max-w-none prose prose-slate dark:prose-invert">
-                      {/* Cover Image */}
                       {coverDisplayUrl && (
                         <div className="relative overflow-hidden rounded-xl border shadow-sm">
                           <img
@@ -554,8 +543,6 @@ export default function ArticleComposePage() {
                           )}
                         </div>
                       )}
-
-                      {/* Article Content */}
                       <div className="space-y-6">
                         <div className="space-y-4">
                           <h1 className="text-4xl font-bold tracking-tight">
@@ -639,10 +626,8 @@ export default function ArticleComposePage() {
 
         <main className="flex-1 overflow-hidden">
           <div className="h-full flex max-w-7xl mx-auto">
-            {/* Main Editor */}
             <div className="flex-1 overflow-y-auto">
               <div className="p-8 space-y-8">
-                {/* Title Section */}
                 <div className="space-y-4">
                   <Input
                     value={articleTitle}
@@ -662,7 +647,6 @@ export default function ArticleComposePage() {
 
                 <Separator className="my-8" />
 
-                {/* Enhanced Editor */}
                 <div className="space-y-6">
                   <BasicLexicalEditor
                     initialValue={articleBody}
@@ -675,7 +659,6 @@ export default function ArticleComposePage() {
                   />
                 </div>
 
-                {/* Cover Image Section */}
                 <Card className="border-dashed border-2">
                   <CardHeader>
                     <div className="flex items-center justify-between">
@@ -765,7 +748,6 @@ export default function ArticleComposePage() {
               </div>
             </div>
 
-            {/* Enhanced Sidebar */}
             <div className="w-80 border-l bg-muted/20 overflow-y-auto">
               <div className="p-6 space-y-6">
                 <div className="space-y-4">
@@ -858,7 +840,6 @@ export default function ArticleComposePage() {
           </div>
         </main>
 
-        {/* Hidden file input */}
         <input
           ref={articleCoverInputRef}
           type="file"

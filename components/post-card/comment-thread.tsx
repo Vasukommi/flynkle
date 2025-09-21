@@ -111,7 +111,7 @@ const CommentNode = memo(function CommentNode({
   const children = byParent.get(comment.id) ?? []
   const canSubmit = text.trim().length > 0 && text.trim().length <= 500
   const hasChildren = children.length > 0
-  const maxDepth = 5 // Limit nesting depth
+  const maxDepth = 5
 
   const authorName = useMemo(
     () => getFullName(comment.author.firstName, comment.author.lastName),
@@ -158,7 +158,6 @@ const CommentNode = memo(function CommentNode({
     }
   }, [handleSubmit])
 
-  // Get comment type indicator
   const getCommentIndicator = () => {
     if (comment.isPinned) return { icon: Pin, color: "text-yellow-600", label: "Pinned" }
     if (comment.author.isVerified) return { icon: Verified, color: "text-primary", label: "Verified Author" }
@@ -174,7 +173,6 @@ const CommentNode = memo(function CommentNode({
       depth === 0 && !isLast && "border-b border-border/30 pb-4",
       comment.isPinned && "bg-yellow-50 dark:bg-yellow-950/10 rounded-lg p-3 border border-yellow-200 dark:border-yellow-800"
     )}>
-      {/* Thread Connector */}
       {depth > 0 && (
         <div className="absolute left-4 top-0 bottom-0 w-px bg-border/50" />
       )}
@@ -188,7 +186,6 @@ const CommentNode = memo(function CommentNode({
         onMouseEnter={() => setIsHovering(true)}
         onMouseLeave={() => setIsHovering(false)}
       >
-        {/* Avatar with Enhanced Hover */}
         <HoverCard openDelay={500} closeDelay={100}>
           <HoverCardTrigger asChild>
             <div className="relative cursor-pointer">
@@ -203,7 +200,6 @@ const CommentNode = memo(function CommentNode({
                 </AvatarFallback>
               </Avatar>
 
-              {/* Status Indicators */}
               {comment.author.isVerified && (
                 <div className="absolute -bottom-0.5 -right-0.5">
                   <Verified className="h-3 w-3 text-primary fill-primary bg-background rounded-full" />
@@ -222,7 +218,6 @@ const CommentNode = memo(function CommentNode({
         </HoverCard>
 
         <div className="flex-1 min-w-0 space-y-2">
-          {/* Header */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 min-w-0">
               <span className="font-semibold text-sm hover:text-primary cursor-pointer transition-colors truncate">
@@ -265,7 +260,6 @@ const CommentNode = memo(function CommentNode({
               )}
             </div>
 
-            {/* Comment Actions Menu */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -298,14 +292,12 @@ const CommentNode = memo(function CommentNode({
             </DropdownMenu>
           </div>
 
-          {/* Comment Content */}
           {!isCollapsed && (
             <div className="space-y-3">
               <div className="text-sm leading-relaxed whitespace-pre-wrap break-words">
                 {comment.content}
               </div>
 
-              {/* Comment Actions */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <Button
@@ -361,7 +353,6 @@ const CommentNode = memo(function CommentNode({
                   )}
                 </div>
 
-                {/* Engagement Indicators */}
                 {likes > 5 && (
                   <Badge variant="secondary" className="gap-1 text-xs">
                     <Award className="h-3 w-3" />
@@ -370,7 +361,6 @@ const CommentNode = memo(function CommentNode({
                 )}
               </div>
 
-              {/* Reply Form */}
               {showReply && (
                 <div className="space-y-3 bg-muted/30 rounded-lg p-3 border">
                   <div className="flex items-start gap-3">
@@ -427,7 +417,6 @@ const CommentNode = memo(function CommentNode({
         </div>
       </div>
 
-      {/* Child Comments */}
       {hasChildren && !isCollapsed && (
         <div className={cn(
           "mt-3 space-y-3",
@@ -448,7 +437,6 @@ const CommentNode = memo(function CommentNode({
   )
 })
 
-// Author Hover Card Component
 function AuthorHoverCard({ author }: { author: any }) {
   return (
     <div className="space-y-3">

@@ -67,7 +67,6 @@ export function NavUser({
     }
   }
 
-  // Determine verification badge
   const getVerificationBadge = () => {
     if (user.verification_status === "orcid_verified") return { text: "ORCID", variant: "default" as const }
     if (user.verification_status === "institution_verified") return { text: "Verified", variant: "secondary" as const }
@@ -146,7 +145,6 @@ export function NavUser({
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
 
-            {/* Premium Upgrade */}
             <DropdownMenuGroup>
               <DropdownMenuItem onSelect={() => router.push("/upgrade")}>
                 <Sparkles className="text-amber-500" />
@@ -155,7 +153,6 @@ export function NavUser({
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
 
-            {/* Account Management */}
             <DropdownMenuGroup>
               <DropdownMenuItem onSelect={() => router.push("/profile")}>
                 <User />
@@ -172,7 +169,6 @@ export function NavUser({
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
 
-            {/* Billing & Notifications */}
             <DropdownMenuGroup>
               <DropdownMenuItem onSelect={() => router.push("/billing")}>
                 <CreditCard />
@@ -185,14 +181,12 @@ export function NavUser({
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
 
-            {/* Help & Support */}
             <DropdownMenuItem onSelect={() => router.push("/help")}>
               <HelpCircle />
               Help & Support
             </DropdownMenuItem>
             <DropdownMenuSeparator />
 
-            {/* Logout */}
             <DropdownMenuItem onSelect={handleLogout} disabled={loading}>
               <LogOut />
               {loading ? "Logging out..." : "Log out"}

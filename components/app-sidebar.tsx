@@ -38,7 +38,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         url: "/feed",
         icon: Home,
         isActive: pathname.startsWith("/feed"),
-        badge: "2", // New posts indicator
+        badge: "2",
       },
       {
         title: "Search",
@@ -52,14 +52,14 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         url: "/communities",
         icon: Users,
         isActive: pathname.startsWith("/communities"),
-        badge: "", // No badge for this item
+        badge: "",
       },
       {
         title: "Messages",
         url: "/messages",
         icon: MessageCircle,
         isActive: pathname.startsWith("/messages"),
-        badge: "5", // Unread messages count
+        badge: "5",
       },
       {
         title: "My Content",
@@ -73,20 +73,19 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         url: "/collaborate",
         icon: Handshake,
         isActive: pathname.startsWith("/collaborate"),
-        badge: "3", // Active collaboration requests
+        badge: "3",
       },
       {
         title: "Funding",
         url: "/funding",
         icon: DollarSign,
         isActive: pathname.startsWith("/funding"),
-        badge: "New", // New funding opportunities
+        badge: "New",
       },
     ],
     [pathname]
   )
 
-  // Secondary navigation items (optional extras)
   const secondaryItems = useMemo(
     () => [
       {
@@ -101,10 +100,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   return (
     <Sidebar collapsible="icon" {...props} className="border-r-2">
-      {/* Header with Search */}
       <SidebarHeader className="border-b bg-sidebar/50">
         <div className="flex flex-col gap-2 p-2">
-          {/* Logo/Brand */}
           <div className="flex items-center gap-2 px-2 py-1">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-sm">
               F
@@ -115,7 +112,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             </div>
           </div>
 
-          {/* Search Bar - Hidden when collapsed */}
           <div className="group-data-[collapsible=icon]:hidden">
             <div className="relative">
               <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -126,7 +122,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             </div>
           </div>
 
-          {/* Quick Actions - Visible when collapsed */}
           <div className="group-data-[collapsible=icon]:flex hidden justify-center">
             <Button variant="ghost" size="icon" className="h-8 w-8">
               <Search className="h-4 w-4" />
@@ -136,7 +131,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarHeader>
 
       <SidebarContent className="gap-0">
-        {/* Main Navigation */}
         <div className="p-2">
           <SidebarMenu>
             {navItems.map((item) => (
@@ -152,7 +146,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                     <span className="group-data-[collapsible=icon]:sr-only font-medium">
                       {item.title}
                     </span>
-                    {/* Badge for notifications */}
                     {item.badge && (
                       <Badge
                         variant={item.badge === "New" ? "default" : "secondary"}
@@ -170,7 +163,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
         <Separator className="mx-2" />
 
-        {/* Secondary Navigation */}
         <div className="p-2">
           <div className="group-data-[collapsible=icon]:hidden px-2 py-1.5">
             <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
@@ -198,7 +190,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           </SidebarMenu>
         </div>
 
-        {/* Quick Stats - Hidden when collapsed */}
         <div className="group-data-[collapsible=icon]:hidden mt-auto p-2">
           <div className="rounded-lg bg-muted/50 p-3 space-y-2">
             <h4 className="text-sm font-medium">Quick Stats</h4>

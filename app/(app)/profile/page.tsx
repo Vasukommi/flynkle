@@ -69,7 +69,6 @@ import { useAuthStore } from "@/store/auth-store"
 import { useRolesStore } from "@/store/roles-store"
 import type { AuthUser } from "@/lib/api/auth"
 
-// Enhanced schema with better validation
 const profileVisibilities = ["public", "private", "members"] as const
 
 const profileFormSchema = z.object({
@@ -117,7 +116,6 @@ const profileFormSchema = z.object({
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>
 
-// Helper functions
 function buildInitialValues(user: AuthUser | null): ProfileFormValues {
   if (!user) {
     return {
@@ -177,7 +175,6 @@ function getInitials(name: string, email: string): string {
   return email ? email[0].toUpperCase() : "U"
 }
 
-// Calculate profile completion percentage
 function calculateProfileCompletion(values: ProfileFormValues): number {
   const fields = [
     values.firstName,
@@ -195,7 +192,6 @@ function calculateProfileCompletion(values: ProfileFormValues): number {
   return Math.round((filledFields / fields.length) * 100)
 }
 
-// Enhanced skeleton loader
 function ProfilePageSkeleton() {
   return (
     <div className="flex flex-1 flex-col gap-6 p-4 md:p-8 max-w-4xl mx-auto pb-24">
@@ -231,7 +227,6 @@ function ProfilePageSkeleton() {
   )
 }
 
-// Profile completion indicator
 function ProfileCompletionIndicator({ completion }: { completion: number }) {
   return (
     <div className="space-y-2">
@@ -244,7 +239,6 @@ function ProfileCompletionIndicator({ completion }: { completion: number }) {
   )
 }
 
-// Avatar upload component
 function AvatarUpload({
   avatarPreview,
   resolvedName,
@@ -315,7 +309,6 @@ function AvatarUpload({
   )
 }
 
-// FIXED: Sticky Footer Component for better UX
 function StickyFormFooter({
   hasChanges,
   isSubmitting,
@@ -400,7 +393,6 @@ export default function ProfilePage() {
     return parts.length > 0 ? parts : user?.email ?? ""
   }, [user])
 
-  // FIXED: Properly typed form with no control type issues
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
     defaultValues: buildInitialValues(user),
@@ -519,9 +511,7 @@ export default function ProfilePage() {
 
   return (
     <TooltipProvider>
-      {/* Main content with bottom padding to account for sticky footer */}
       <div className="flex flex-1 flex-col gap-8 p-4 md:p-8 max-w-4xl mx-auto pb-24">
-        {/* Header */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
@@ -544,7 +534,6 @@ export default function ProfilePage() {
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            {/* Public Profile Section */}
             <Card className="border-2">
               <CardHeader className="pb-4">
                 <div className="flex items-center gap-2">
@@ -671,7 +660,6 @@ export default function ProfilePage() {
               </CardContent>
             </Card>
 
-            {/* Professional Details Section */}
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-2">
@@ -834,7 +822,6 @@ export default function ProfilePage() {
               </CardContent>
             </Card>
 
-            {/* Account Settings Section */}
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-2">
@@ -998,7 +985,6 @@ export default function ProfilePage() {
         </Form>
       </div>
 
-      {/* FIXED: Sticky Footer with proper z-index and backdrop blur */}
       <StickyFormFooter
         hasChanges={hasChanges}
         isSubmitting={isSubmitting}

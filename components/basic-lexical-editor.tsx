@@ -191,7 +191,6 @@ const AUTO_LINK_MATCHERS: LinkMatcher[] = [
     /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/i,
     (text) => `mailto:${text}`
   ),
-  // Academic URLs
   createSanitizedMatcher(/doi:10\.\d{4,}\/[^\s]+/i, (text) => `https://doi.org/${text.replace('doi:', '')}`),
   createSanitizedMatcher(/arxiv:\d{4}\.\d{4,5}/i, (text) => `https://arxiv.org/abs/${text.replace('arxiv:', '')}`),
 ]
@@ -221,7 +220,6 @@ type BasicLexicalEditorProps = {
   researchMode?: boolean
 }
 
-// Enhanced Writing Analytics Component
 function WritingAnalytics({
   wordCount,
   characterCount,
@@ -238,9 +236,9 @@ function WritingAnalytics({
   const complexity = useMemo(() => {
     if (wordCount === 0) return 0
     const avgWordsPerSentence = sentenceCount > 0 ? wordCount / sentenceCount : 0
-    if (avgWordsPerSentence < 15) return 1 // Simple
-    if (avgWordsPerSentence < 25) return 2 // Moderate
-    return 3 // Complex
+    if (avgWordsPerSentence < 15) return 1
+    if (avgWordsPerSentence < 25) return 2
+    return 3
   }, [wordCount, sentenceCount])
 
   const complexityLabels = ["Simple", "Moderate", "Complex"]
@@ -293,7 +291,6 @@ function WritingAnalytics({
           </div>
         </div>
 
-        {/* Reading Progress */}
         <div className="mt-4">
           <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
             <span>Academic article length</span>
@@ -373,7 +370,6 @@ export function BasicLexicalEditor({
 
         onChange?.(text)
 
-        // Auto-save simulation
         if (autoSave && text.length > 0) {
           setLastSaved(new Date())
         }
@@ -393,7 +389,6 @@ export function BasicLexicalEditor({
             className
           )}
         >
-          {/* Enhanced Header */}
           <div className="flex items-center justify-between p-2 border-b bg-muted/20">
             <div className="flex items-center gap-2">
               <FileText className="h-4 w-4 text-muted-foreground" />
@@ -457,11 +452,9 @@ export function BasicLexicalEditor({
             </div>
           </div>
 
-          {/* Enhanced Toolbar */}
           {showToolbar && <EnhancedToolbarPlugin />}
 
           <div className="flex gap-4 flex-1">
-            {/* Main Editor */}
             <div className="flex-1 flex flex-col">
               <div className={cn(
                 "relative min-h-[400px] rounded-lg border bg-background flex-1",
@@ -491,7 +484,6 @@ export function BasicLexicalEditor({
               </div>
             </div>
 
-            {/* Side Panel */}
             {showStats && !focusMode && (
               <div className="w-80 space-y-4">
                 <WritingAnalytics
@@ -799,7 +791,6 @@ function EnhancedToolbarPlugin() {
 
   return (
     <div className="flex flex-wrap items-center gap-1 rounded-lg border bg-gradient-to-r from-muted/40 to-muted/60 px-3 py-2 shadow-sm">
-      {/* History */}
       <div className="flex items-center gap-0.5">
         <Tooltip>
           <TooltipTrigger asChild>
@@ -834,7 +825,6 @@ function EnhancedToolbarPlugin() {
 
       <Separator orientation="vertical" className="mx-2 h-6" />
 
-      {/* Block Format */}
       <div className="flex items-center gap-2">
         <Select value={blockType} onValueChange={(value) => handleBlockFormatChange(value as BlockType)}>
           <SelectTrigger size="sm" className="h-8 min-w-[8rem] justify-start px-3 bg-background/50">
@@ -872,7 +862,6 @@ function EnhancedToolbarPlugin() {
 
       <Separator orientation="vertical" className="mx-2 h-6" />
 
-      {/* Text Formatting */}
       <div className="flex items-center gap-0.5">
         <Tooltip>
           <TooltipTrigger asChild>
@@ -965,7 +954,6 @@ function EnhancedToolbarPlugin() {
         </Tooltip>
       </div>
 
-      {/* Link */}
       <Popover
         open={isLinkPopoverOpen}
         onOpenChange={(open) => {
@@ -1024,7 +1012,6 @@ function EnhancedToolbarPlugin() {
 
       <Separator orientation="vertical" className="mx-2 h-6" />
 
-      {/* Lists and Quote */}
       <div className="flex items-center gap-0.5">
         <Tooltip>
           <TooltipTrigger asChild>
@@ -1100,7 +1087,6 @@ function EnhancedToolbarPlugin() {
 
       <Separator orientation="vertical" className="mx-2 h-6" />
 
-      {/* Horizontal Rule */}
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
@@ -1140,12 +1126,10 @@ function sanitizeUrl(rawUrl: string): string {
   if (!trimmed) return ""
 
   try {
-    // Handle DOI links
     if (trimmed.startsWith('doi:')) {
       return `https://doi.org/${trimmed.replace('doi:', '')}`
     }
 
-    // Handle arXiv links
     if (trimmed.startsWith('arxiv:')) {
       return `https://arxiv.org/abs/${trimmed.replace('arxiv:', '')}`
     }

@@ -31,7 +31,6 @@ export const ComposerTrigger = memo(function ComposerTrigger({
 }: ComposerTriggerProps) {
   return (
     <Card className="bg-gradient-to-br from-background to-muted/30 border-2 border-border/50 hover:border-primary/20 transition-all duration-200 p-3 sm:p-4 shadow-sm hover:shadow-md">
-      {/* Header Section */}
       <div className="flex items-center gap-3 mb-4">
         <ComposerAvatar
           user={user}
@@ -57,7 +56,6 @@ export const ComposerTrigger = memo(function ComposerTrigger({
         </div>
       </div>
 
-      {/* Quick Stats */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-4 text-xs text-muted-foreground">
           <div className="flex items-center gap-1">
@@ -74,7 +72,6 @@ export const ComposerTrigger = memo(function ComposerTrigger({
         </Badge>
       </div>
 
-      {/* Enhanced Post Type Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-2">
         {composerTypes.map(({ type, label, icon: Icon, category, color, gradient }) => (
           <Tooltip key={type}>
@@ -88,7 +85,6 @@ export const ComposerTrigger = memo(function ComposerTrigger({
                   "border border-border/50 hover:border-primary/30 hover:shadow-md hover:scale-105"
                 )}
               >
-                {/* Background Gradient Overlay */}
                 <div className={cn(
                   "absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-200 bg-gradient-to-br",
                   gradient
@@ -112,7 +108,6 @@ export const ComposerTrigger = memo(function ComposerTrigger({
                   </div>
                 </div>
 
-                {/* Category Badge */}
                 <div className="absolute top-1 right-1">
                   <div className={cn(
                     "w-2 h-2 rounded-full transition-opacity opacity-0 group-hover:opacity-100",

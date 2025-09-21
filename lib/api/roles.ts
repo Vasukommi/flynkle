@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { API_BASE_URL } from "@/lib/config";
 
-// Schemas
 export const roleSchema = z.object({
   id: z.number(),
   key: z.string(),
