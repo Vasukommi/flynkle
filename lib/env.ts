@@ -13,6 +13,6 @@ function toBool(v: string | undefined, fallback = false): boolean {
   return normalized === "1" || normalized === "true" || normalized === "yes" || normalized === "on";
 }
 
-export const OAUTH_APPLE_ENABLED = toBool(process.env.NEXT_PUBLIC_OAUTH_APPLE_ENABLED);
+export const OAUTH_ORCID_ENABLED = toBool(process.env.NEXT_PUBLIC_OAUTH_ORCID_ENABLED);
 export const OAUTH_GOOGLE_ENABLED = toBool(process.env.NEXT_PUBLIC_OAUTH_GOOGLE_ENABLED);
 export const OAUTH_MICROSOFT_ENABLED = toBool(process.env.NEXT_PUBLIC_OAUTH_MICROSOFT_ENABLED);
