@@ -67,7 +67,6 @@ interface ComposerDialogContentProps {
   state: CreatePostComposerState
 }
 
-// Writing Tips Component
 function WritingTips({ tips }: { tips: any[] }) {
   if (tips.length === 0) return null
   
@@ -96,7 +95,6 @@ function WritingTips({ tips }: { tips: any[] }) {
   )
 }
 
-// Progress Card Component
 function PostProgress({ progress, analytics }: { progress: number; analytics: any }) {
   return (
     <Card className="border-0 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-950/20 dark:to-emerald-950/20">
@@ -160,9 +158,7 @@ export const ComposerDialogContent = memo(function ComposerDialogContent({
   return (
     <DialogContent className="sm:max-w-6xl overflow-hidden p-0 max-h-[95vh]">
       <div className="flex max-h-[95vh]">
-        {/* Main Content */}
         <div className="flex-1 flex flex-col overflow-hidden">
-          {/* Enhanced Header */}
           <DialogHeader className="px-6 pt-6 pb-4 border-b bg-gradient-to-r from-background to-muted/20">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -200,10 +196,9 @@ export const ComposerDialogContent = memo(function ComposerDialogContent({
             </div>
           </DialogHeader>
 
-          <div className="flex-1 overflow-y-auto">
-            <div className="p-6 space-y-6">
-              {/* Post Type Selector */}
-              <div className="space-y-4">
+            <div className="flex-1 overflow-y-auto">
+              <div className="p-6 space-y-6">
+                <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
                     Choose Format
@@ -229,8 +224,7 @@ export const ComposerDialogContent = memo(function ComposerDialogContent({
 
               <Separator />
 
-              {/* Tabbed Interface */}
-              <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
                 <TabsList className="grid w-full grid-cols-2">
                   <TabsTrigger value="compose" className="gap-2">
                     <FileText className="h-4 w-4" />
@@ -246,9 +240,8 @@ export const ComposerDialogContent = memo(function ComposerDialogContent({
                   </TabsTrigger>
                 </TabsList>
                 
-                <TabsContent value="compose" className="mt-6 space-y-6">
-                  {/* Form Content */}
-                  {activeType === "QuickPost" && <QuickPostForm state={quickPost} />}
+                  <TabsContent value="compose" className="mt-6 space-y-6">
+                    {activeType === "QuickPost" && <QuickPostForm state={quickPost} />}
                   {activeType === "ShortVideo" && <ShortVideoForm state={shortVideo} />}
                   {activeType === "Article" && (
                     <ArticleComposerForm state={article} fallbackAudience={audience} />
@@ -270,8 +263,7 @@ export const ComposerDialogContent = memo(function ComposerDialogContent({
             </div>
           </div>
 
-          {/* Enhanced Footer */}
-          <DialogFooter className="flex shrink-0 items-center justify-between gap-3 border-t bg-gradient-to-r from-background to-muted/20 px-6 py-4">
+            <DialogFooter className="flex shrink-0 items-center justify-between gap-3 border-t bg-gradient-to-r from-background to-muted/20 px-6 py-4">
             <div className="flex items-center gap-4 text-xs text-muted-foreground">
               {currentAnalytics.wordCount > 0 && (
                 <div className="flex items-center gap-2">
@@ -319,8 +311,7 @@ export const ComposerDialogContent = memo(function ComposerDialogContent({
           </DialogFooter>
         </div>
 
-        {/* Enhanced Sidebar */}
-        <div className="w-80 border-l bg-muted/20 overflow-y-auto">
+          <div className="w-80 border-l bg-muted/20 overflow-y-auto">
           <div className="p-4 space-y-4">
             <h3 className="font-medium text-sm flex items-center gap-2">
               <BarChart3 className="h-4 w-4" />
@@ -330,8 +321,7 @@ export const ComposerDialogContent = memo(function ComposerDialogContent({
             <PostProgress progress={postProgress} analytics={currentAnalytics} />
             <WritingTips tips={writingTips} />
             
-            {/* Community Guidelines */}
-            <Card className="border-0 bg-muted/50">
+              <Card className="border-0 bg-muted/50">
               <CardContent className="p-4">
                 <h4 className="text-sm font-medium mb-2">Community Guidelines</h4>
                 <ul className="space-y-1 text-xs text-muted-foreground">
@@ -357,8 +347,7 @@ export const ComposerDialogContent = memo(function ComposerDialogContent({
   )
 })
 
-// Enhanced Components
-function EnhancedAudienceSelector({ 
+function EnhancedAudienceSelector({
   audience, 
   onChange 
 }: { 

@@ -14,7 +14,6 @@ import {
     UpdateProfilePayload,
 } from "@/lib/api/auth";
 
-// Auth store: tracks user state and provides actions
 interface AuthState {
     user: AuthUser | null;
     isLoading: boolean;
@@ -41,7 +40,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             const response = await me();
             set({ user: response.data, isLoading: false });
         } catch {
-            // On 401 or other errors, consider user unauthenticated
             set({ user: null, isLoading: false });
         }
     },

@@ -77,12 +77,10 @@ export const PostCard = memo(function PostCard({
       variant === "compact" ? "p-3" : "p-4 sm:p-5",
       isPinned && "border-primary/50 shadow-md"
     )}>
-      {/* Post Type Indicator */}
       <div className="absolute left-0 top-0 bottom-0 w-1 rounded-l-lg opacity-60">
         <div className={cn("w-full h-full rounded-l-lg", getPostTypeColor(post.type))} />
       </div>
 
-      {/* Pinned Indicator */}
       {isPinned && (
         <div className="absolute -top-2 left-4">
           <Badge variant="default" className="gap-1 text-xs py-0.5">
@@ -93,12 +91,10 @@ export const PostCard = memo(function PostCard({
       )}
 
       <div className="space-y-4">
-        {/* Header with Enhanced Actions */}
         <div className="flex items-start justify-between">
           <PostHeader post={post} variant={variant} />
 
           <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-            {/* Engagement Indicator */}
             {showEngagementBar && (
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -111,7 +107,6 @@ export const PostCard = memo(function PostCard({
               </Tooltip>
             )}
 
-            {/* Post Menu */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="h-8 w-8">
@@ -141,15 +136,12 @@ export const PostCard = memo(function PostCard({
           </div>
         </div>
 
-        {/* Research-specific metadata */}
         {post.metadata && (
           <PostMetadata metadata={post.metadata} type={post.type} />
         )}
 
-        {/* Attachments */}
         <PostAttachments attachments={post.attachments} />
 
-        {/* Enhanced Engagement Bar */}
         {showEngagementBar && (
           <div className="flex items-center justify-between text-xs text-muted-foreground bg-muted/30 rounded-lg p-2">
             <div className="flex items-center gap-3">
@@ -169,7 +161,6 @@ export const PostCard = memo(function PostCard({
           </div>
         )}
 
-        {/* Actions */}
         <div className="border-t pt-3">
           <PostActions post={post} />
         </div>
@@ -178,13 +169,11 @@ export const PostCard = memo(function PostCard({
   )
 })
 
-// Post Metadata Component for Research Context
 function PostMetadata({ metadata, type }: { metadata: any; type: string }) {
   if (!metadata) return null
 
   return (
     <div className="flex flex-wrap gap-2">
-      {/* Research Update Metadata */}
       {type === "ResearchUpdate" && metadata.researchUpdate && (
         <>
           {metadata.researchUpdate.researchArea && (
@@ -206,7 +195,6 @@ function PostMetadata({ metadata, type }: { metadata: any; type: string }) {
         </>
       )}
 
-      {/* Article Metadata */}
       {type === "Article" && metadata.article && (
         <>
           {metadata.article.tags?.map((tag: string) => (
@@ -223,7 +211,6 @@ function PostMetadata({ metadata, type }: { metadata: any; type: string }) {
         </>
       )}
 
-      {/* Poll Metadata */}
       {type === "Poll" && metadata.poll && (
         <>
           <Badge variant="outline" className="text-xs">

@@ -112,7 +112,6 @@ export function SignupForm({
             <Card className="overflow-hidden p-0 shadow-lg">
                 <CardContent className="grid p-0 md:grid-cols-2">
                     <div className="flex flex-col gap-6 p-6 md:p-8">
-                        {/* --- Header --- */}
                         <div className="flex flex-col items-center text-center">
                             <h1 className="text-2xl font-bold">Create an account</h1>
                             <p className="text-muted-foreground text-balance">
@@ -120,7 +119,6 @@ export function SignupForm({
                             </p>
                         </div>
 
-                        {/* --- OAuth Buttons (Top) --- */}
                         {anyOauthEnabled && (
                             <div className="flex flex-col gap-3">
                                 {enableOrcid && (
@@ -159,7 +157,6 @@ export function SignupForm({
                             </div>
                         )}
 
-                        {/* --- Divider --- */}
                         {anyOauthEnabled && (
                             <div className="after:border-border relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t">
                                 <span className="bg-card text-muted-foreground relative z-10 px-2">
@@ -168,7 +165,6 @@ export function SignupForm({
                             </div>
                         )}
 
-                        {/* --- Magic Link Form (Bottom) --- */}
                         <Form {...form}>
                             <form
                                 onSubmit={form.handleSubmit(onSubmit)}
@@ -255,7 +251,6 @@ export function SignupForm({
                             </form>
                         </Form>
 
-                        {/* --- Footer Link --- */}
                         <div className="text-center text-sm">
                             Already have an account?{" "}
                             <a href="/login" className="underline underline-offset-4">
@@ -264,7 +259,6 @@ export function SignupForm({
                         </div>
                     </div>
 
-                    {/* --- Right Side Image --- */}
                     <div className="bg-muted relative hidden md:block">
                         <Image
                             src="https://images.unsplash.com/photo-1596524430615-b46475ddff6e?q=80&w=2070&auto=format&fit=crop"

@@ -25,9 +25,8 @@ export function AppHeader() {
   const pathname = usePathname()
 
   useEffect(() => {
-    // Hydrate user once header mounts if we do not have a session yet
     if (user) return
-    fetchMe().catch(() => { })
+    fetchMe().catch(() => undefined)
   }, [user, fetchMe])
 
   const breadcrumbItems = useMemo(() => {
@@ -73,7 +72,6 @@ export function AppHeader() {
     }
   }, [user])
 
-  // Mock notification count - replace with real data
   const notificationCount = 3
 
   return (
@@ -82,7 +80,6 @@ export function AppHeader() {
         <SidebarTrigger className="-ml-1" />
         <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
 
-        {/* Breadcrumb Navigation */}
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem className="hidden md:block">
@@ -103,7 +100,6 @@ export function AppHeader() {
           </BreadcrumbList>
         </Breadcrumb>
 
-        {/* Center Search Bar - Hidden on mobile, visible on desktop */}
         <div className="hidden lg:flex flex-1 max-w-md mx-8">
           <div className="relative w-full">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -114,20 +110,15 @@ export function AppHeader() {
           </div>
         </div>
 
-        {/* Right Side Actions */}
         <div className="ml-auto flex items-center gap-2">
-          {/* Quick Actions */}
           <div className="hidden md:flex items-center gap-1">
-            {/* Create Content Button */}
             <Button variant="ghost" size="sm" className="gap-1.5">
               <Plus className="h-4 w-4" />
               <span className="hidden lg:inline">Create</span>
             </Button>
 
-            {/* Collaboration Requests - Show if user has pending requests */}
             <Button variant="ghost" size="icon" className="relative" aria-label="Collaboration requests">
               <Users className="h-4 w-4" />
-              {/* Show badge if there are pending requests */}
               <Badge
                 variant="destructive"
                 className="absolute -top-1 -right-1 h-5 w-5 text-xs p-0 flex items-center justify-center"
@@ -137,12 +128,10 @@ export function AppHeader() {
             </Button>
           </div>
 
-          {/* Mobile Search Button */}
           <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Search">
             <Search className="h-4 w-4" />
           </Button>
 
-          {/* Notifications */}
           <Button variant="ghost" size="icon" className="relative" aria-label="Notifications">
             <Bell className="h-4 w-4" />
             {notificationCount > 0 && (
@@ -155,7 +144,6 @@ export function AppHeader() {
             )}
           </Button>
 
-          {/* User Profile Dropdown */}
           <NavUser user={navUser} side="bottom" />
         </div>
       </div>

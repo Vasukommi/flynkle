@@ -1,4 +1,3 @@
-// Centralized Prism language/theme imports so Lexical code blocks highlight consistently.
 import "prismjs"
 import "prismjs/components/prism-clike"
 import "prismjs/components/prism-javascript"

@@ -64,7 +64,6 @@ export const PostActions = memo(function PostActions({ post, variant = "default"
   const hasLoadedComments = Boolean(post.comments)
   const isFetchingComments = Boolean(post.commentsLoading)
 
-  // Enhanced metrics
   const metrics = {
     likes: post.counters.likes || 0,
     comments: post.counters.comments || 0,
@@ -135,10 +134,8 @@ export const PostActions = memo(function PostActions({ post, variant = "default"
 
   return (
     <div className="space-y-4">
-      {/* Enhanced Action Bar */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1">
-          {/* Like Button */}
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -173,7 +170,6 @@ export const PostActions = memo(function PostActions({ post, variant = "default"
             </TooltipContent>
           </Tooltip>
 
-          {/* Comment Button */}
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -196,7 +192,6 @@ export const PostActions = memo(function PostActions({ post, variant = "default"
             <TooltipContent>Join the conversation</TooltipContent>
           </Tooltip>
 
-          {/* Share Button */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -232,9 +227,7 @@ export const PostActions = memo(function PostActions({ post, variant = "default"
           </DropdownMenu>
         </div>
 
-        {/* Secondary Actions */}
         <div className="flex items-center gap-1">
-          {/* Bookmark Button */}
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -261,7 +254,6 @@ export const PostActions = memo(function PostActions({ post, variant = "default"
             </TooltipContent>
           </Tooltip>
 
-          {/* Award Button (for exceptional posts) */}
           {metrics.likes > 20 && (
             <Tooltip>
               <TooltipTrigger asChild>
@@ -279,7 +271,6 @@ export const PostActions = memo(function PostActions({ post, variant = "default"
         </div>
       </div>
 
-      {/* Engagement Summary */}
       {(metrics.likes > 0 || metrics.comments > 0 || metrics.shares > 0) && (
         <div className="flex items-center justify-between text-sm text-muted-foreground border-t pt-2">
           <div className="flex items-center gap-4">
@@ -303,7 +294,6 @@ export const PostActions = memo(function PostActions({ post, variant = "default"
             )}
           </div>
 
-          {/* Trending Indicator */}
           {(metrics.likes + metrics.comments + metrics.shares) > 50 && (
             <Badge variant="secondary" className="gap-1 text-xs">
               <Zap className="h-3 w-3" />
@@ -313,10 +303,8 @@ export const PostActions = memo(function PostActions({ post, variant = "default"
         </div>
       )}
 
-      {/* Enhanced Comments Section */}
       {openComments && (
         <div className="space-y-4 border-t pt-4">
-          {/* Comment Input */}
           <div className="flex items-start gap-3">
             <Avatar className="h-8 w-8">
               <AvatarImage src={post.author.profileImageUrl} alt="You" />
@@ -349,7 +337,6 @@ export const PostActions = memo(function PostActions({ post, variant = "default"
             </div>
           </div>
 
-          {/* Comments Loading */}
           {commentsLoading && comments.length === 0 && (
             <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -357,15 +344,12 @@ export const PostActions = memo(function PostActions({ post, variant = "default"
             </div>
           )}
 
-          {/* Comments Thread */}
           {comments.length > 0 && <CommentThread postId={post.id} />}
 
-          {/* Comment Previews */}
           {!commentsLoading && comments.length === 0 && post.commentPreview.length > 0 && (
             <EnhancedCommentPreviewList previews={post.commentPreview} />
           )}
 
-          {/* Load More Comments */}
           {post.commentsHasMore && (
             <div className="text-center">
               <Button
@@ -392,7 +376,6 @@ export const PostActions = memo(function PostActions({ post, variant = "default"
   )
 })
 
-// Enhanced Comment Preview List
 function EnhancedCommentPreviewList({ previews }: { previews: CommentPreview[] }) {
   return (
     <div className="space-y-4">
@@ -421,7 +404,6 @@ function EnhancedCommentPreviewList({ previews }: { previews: CommentPreview[] }
               </div>
               <div className="text-sm leading-relaxed">{preview.content}</div>
 
-              {/* Quick Actions */}
               <div className="flex items-center gap-3 pt-1">
                 <button className="text-xs text-muted-foreground hover:text-primary transition-colors">
                   Reply

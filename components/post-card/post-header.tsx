@@ -73,7 +73,6 @@ export const PostHeader = memo(function PostHeader({ post, variant = "default" }
 
   return (
     <div className="flex items-start gap-3">
-      {/* Enhanced Avatar with Hover Card */}
       <HoverCard openDelay={300} closeDelay={100}>
         <HoverCardTrigger asChild>
           <div
@@ -92,14 +91,12 @@ export const PostHeader = memo(function PostHeader({ post, variant = "default" }
               </AvatarFallback>
             </Avatar>
 
-            {/* Verification Badge */}
             {post.author.isVerified && (
               <div className="absolute -bottom-1 -right-1 bg-background rounded-full p-0.5">
                 <Verified className="h-3 w-3 text-primary fill-primary" />
               </div>
             )}
 
-            {/* Online Status */}
             {post.author.isOnline && (
               <div className="absolute -bottom-0.5 -right-0.5 h-3 w-3 bg-green-500 border-2 border-background rounded-full" />
             )}
@@ -114,7 +111,6 @@ export const PostHeader = memo(function PostHeader({ post, variant = "default" }
       <div className="flex-1 min-w-0">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex-1 min-w-0">
-            {/* Author Info */}
             <div className="flex flex-wrap items-center gap-2 text-sm mb-1">
               <span className="font-semibold text-foreground hover:text-primary transition-colors cursor-pointer">
                 {authorName}
@@ -144,7 +140,6 @@ export const PostHeader = memo(function PostHeader({ post, variant = "default" }
               <span className="text-muted-foreground">• {post.audience}</span>
             </div>
 
-            {/* Post Metadata */}
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <span>{formatWhen(post.createdAt)}</span>
 
@@ -173,7 +168,6 @@ export const PostHeader = memo(function PostHeader({ post, variant = "default" }
             </div>
           </div>
 
-          {/* Article Read Button */}
           {post.type === "Article" && articleSection && (
             <Sheet>
               <SheetTrigger asChild>
@@ -198,15 +192,13 @@ export const PostHeader = memo(function PostHeader({ post, variant = "default" }
           )}
         </div>
 
-        {/* Post Content */}
         <PostContent content={post.content} />
       </div>
     </div>
   )
 })
 
-// Enhanced Author Hover Card
-function AuthorHoverCard({ author }: { author: any }) {
+  function AuthorHoverCard({ author }: { author: any }) {
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-3">
@@ -253,8 +245,7 @@ function AuthorHoverCard({ author }: { author: any }) {
   )
 }
 
-// Enhanced Article Preview
-function EnhancedArticlePreview({
+  function EnhancedArticlePreview({
   article,
   coverAttachment,
   author,
@@ -284,7 +275,6 @@ function EnhancedArticlePreview({
 
       <div className="flex-1 overflow-y-auto px-6 py-6">
         <article className="prose prose-lg max-w-none">
-          {/* Cover Image */}
           {coverAttachment && (
             <div className="relative overflow-hidden rounded-xl border shadow-sm mb-8">
               <img
@@ -295,7 +285,6 @@ function EnhancedArticlePreview({
             </div>
           )}
 
-          {/* Article Header */}
           <header className="mb-8">
             <h1 className="text-3xl font-bold tracking-tight mb-4">
               {article.title || "Untitled article"}
@@ -322,7 +311,6 @@ function EnhancedArticlePreview({
             </div>
           </header>
 
-          {/* Article Body */}
           <div className="prose-content space-y-6">
             {article.bodyPreview?.length > 0 ? (
               article.bodyPreview.map((block: string, index: number) => (
@@ -344,7 +332,6 @@ function EnhancedArticlePreview({
             )}
           </div>
 
-          {/* Article Footer */}
           {(article.tags?.length > 0 || article.collaborators?.length > 0) && (
             <footer className="mt-12 pt-6 border-t">
               {article.tags?.length > 0 && (
