@@ -9,6 +9,10 @@ import {
   CreditCard,
   LogOut,
   Sparkles,
+  Settings,
+  User,
+  BarChart3,
+  HelpCircle
 } from "lucide-react"
 
 import {
@@ -31,6 +35,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
+import { Badge } from "@/components/ui/badge"
 import { useAuthStore } from "@/store/auth-store"
 
 export function NavUser({
@@ -41,6 +46,9 @@ export function NavUser({
     name: string
     email: string
     avatar: string
+    institution?: string
+    position?: string
+    verification_status?: string
   }
   side?: "right" | "bottom"
 }) {
@@ -58,6 +66,15 @@ export function NavUser({
       setLoading(false)
     }
   }
+
+  // Determine verification badge
+  const getVerificationBadge = () => {
+    if (user.verification_status === "orcid_verified") return { text: "ORCID", variant: "default" as const }
+    if (user.verification_status === "institution_verified") return { text: "Verified", variant: "secondary" as const }
+    return null
+  }
+
+  const verificationBadge = getVerificationBadge()
 
   return (
     <SidebarMenu>
@@ -80,14 +97,23 @@ export function NavUser({
                 </AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">{user.name}</span>
-                <span className="truncate text-xs">{user.email}</span>
+                <div className="flex items-center gap-2">
+                  <span className="truncate font-medium">{user.name}</span>
+                  {verificationBadge && (
+                    <Badge variant={verificationBadge.variant} className="text-xs px-1.5 py-0.5">
+                      {verificationBadge.text}
+                    </Badge>
+                  )}
+                </div>
+                <span className="truncate text-xs text-muted-foreground">
+                  {user.position && user.institution ? `${user.position} @ ${user.institution}` : user.email}
+                </span>
               </div>
               <ChevronsUpDown className="ml-auto size-4" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
+            className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg"
             side={side ?? (isMobile ? "bottom" : "right")}
             align="end"
             sideOffset={4}
@@ -106,34 +132,67 @@ export function NavUser({
                   </AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium">{user.name}</span>
-                  <span className="truncate text-xs">{user.email}</span>
+                  <div className="flex items-center gap-2">
+                    <span className="truncate font-medium">{user.name}</span>
+                    {verificationBadge && (
+                      <Badge variant={verificationBadge.variant} className="text-xs px-1.5 py-0.5">
+                        {verificationBadge.text}
+                      </Badge>
+                    )}
+                  </div>
+                  <span className="truncate text-xs text-muted-foreground">{user.email}</span>
                 </div>
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
+
+            {/* Premium Upgrade */}
             <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <Sparkles />
+              <DropdownMenuItem onSelect={() => router.push("/upgrade")}>
+                <Sparkles className="text-amber-500" />
                 Upgrade to Pro
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
+
+            {/* Account Management */}
             <DropdownMenuGroup>
               <DropdownMenuItem onSelect={() => router.push("/profile")}>
-                <BadgeCheck />
-                Account
+                <User />
+                Profile
               </DropdownMenuItem>
-              <DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => router.push("/analytics")}>
+                <BarChart3 />
+                Analytics
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => router.push("/settings")}>
+                <Settings />
+                Settings
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+
+            {/* Billing & Notifications */}
+            <DropdownMenuGroup>
+              <DropdownMenuItem onSelect={() => router.push("/billing")}>
                 <CreditCard />
                 Billing
               </DropdownMenuItem>
-              <DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => router.push("/notifications")}>
                 <Bell />
                 Notifications
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
+
+            {/* Help & Support */}
+            <DropdownMenuItem onSelect={() => router.push("/help")}>
+              <HelpCircle />
+              Help & Support
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+
+            {/* Logout */}
             <DropdownMenuItem onSelect={handleLogout} disabled={loading}>
               <LogOut />
               {loading ? "Logging out..." : "Log out"}
