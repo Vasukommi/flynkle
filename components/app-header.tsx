@@ -1,7 +1,7 @@
 "use client"
 
 import { Fragment, useEffect, useMemo } from "react"
-import { Bell, Search, Plus, Users } from "lucide-react"
+import { Bell, Search } from "lucide-react"
 import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -32,21 +32,36 @@ export function AppHeader() {
   const breadcrumbItems = useMemo(() => {
     const segments = pathname.split("/").filter(Boolean)
     if (segments.length === 0) {
-      return [{ label: "Feed", href: "/feed" }]
+      return [{ label: "Discovery Feed", href: "/feed" }]
     }
 
     const titleMap: Record<string, string> = {
-      feed: "Feed",
-      search: "Search",
-      communities: "Communities",
+      feed: "Discovery Feed",
+      research: "My Research",
+      opportunities: "Opportunities",
+      domains: "Research Domains",
+      network: "Network",
       messages: "Messages",
-      content: "My Content",
-      collaborate: "Collaborate",
-      funding: "Funding",
-      saved: "Saved",
-      profile: "Profile",
-      compose: "Compose",
-      settings: "Settings"
+      saved: "Library",
+      publications: "Publications",
+      projects: "Projects",
+      collaborations: "Collaborations",
+      analytics: "Impact Analytics",
+      grants: "Grants & Funding",
+      conferences: "Conferences",
+      industry: "Industry Projects",
+      jobs: "Academic Jobs",
+      ai: "AI & Machine Learning",
+      biotech: "Biotechnology",
+      climate: "Climate Science",
+      physics: "Physics",
+      collaborators: "My Collaborators",
+      mentorship: "Mentors & Mentees",
+      institution: "Institution",
+      find: "Find Experts",
+      trending: "Trending Research",
+      recommended: "For You",
+      all: "All Research"
     }
 
     const items: { label: string; href: string }[] = []
@@ -104,30 +119,13 @@ export function AppHeader() {
           <div className="relative w-full">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search research, people, topics..."
+              placeholder="Search papers, researchers, topics..."
               className="pl-9 pr-4 h-9 bg-muted/50 border-0 focus-visible:bg-background focus-visible:ring-1"
             />
           </div>
         </div>
 
         <div className="ml-auto flex items-center gap-2">
-          <div className="hidden md:flex items-center gap-1">
-            <Button variant="ghost" size="sm" className="gap-1.5">
-              <Plus className="h-4 w-4" />
-              <span className="hidden lg:inline">Create</span>
-            </Button>
-
-            <Button variant="ghost" size="icon" className="relative" aria-label="Collaboration requests">
-              <Users className="h-4 w-4" />
-              <Badge
-                variant="destructive"
-                className="absolute -top-1 -right-1 h-5 w-5 text-xs p-0 flex items-center justify-center"
-              >
-                2
-              </Badge>
-            </Button>
-          </div>
-
           <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Search">
             <Search className="h-4 w-4" />
           </Button>

@@ -223,7 +223,7 @@ export const PostContent = memo(function PostContent({
       </div>
 
       {expanded && contentAnalysis && (
-        <div className="text-xs text-muted-foreground bg-muted/30 rounded-lg p-2 flex items-center justify-between">
+        <div className="text-xs text-primary-muted bg-muted/30 rounded-lg p-2 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span>{contentAnalysis.words} words</span>
             <span>{contentAnalysis.characters} characters</span>

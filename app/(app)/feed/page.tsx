@@ -185,7 +185,7 @@ function TrendingTopics() {
               </div>
               <div>
                 <div className="font-medium text-sm">{topic.name}</div>
-                <div className="text-xs text-muted-foreground">{topic.posts} posts</div>
+                <div className="text-xs text-primary-muted">{topic.posts} posts</div>
               </div>
             </div>
             <Badge variant="secondary" className="text-xs text-green-600">
@@ -214,19 +214,19 @@ function ResearchInsights() {
         <div className="grid grid-cols-2 gap-4">
           <div className="text-center p-3 rounded-lg bg-muted/30">
             <div className="text-2xl font-bold text-primary">{weeklyStats.posts}</div>
-            <div className="text-xs text-muted-foreground">Posts This Week</div>
+            <div className="text-xs text-primary-muted">Posts This Week</div>
           </div>
           <div className="text-center p-3 rounded-lg bg-muted/30">
             <div className="text-2xl font-bold text-green-600">{weeklyStats.engagement}</div>
-            <div className="text-xs text-muted-foreground">Engagement Growth</div>
+            <div className="text-xs text-primary-muted">Engagement Growth</div>
           </div>
           <div className="text-center p-3 rounded-lg bg-muted/30">
             <div className="text-2xl font-bold text-blue-600">{weeklyStats.reach}</div>
-            <div className="text-xs text-muted-foreground">Weekly Reach</div>
+            <div className="text-xs text-primary-muted">Weekly Reach</div>
           </div>
           <div className="text-center p-3 rounded-lg bg-muted/30">
             <div className="text-2xl font-bold text-purple-600">{weeklyStats.collaborations}</div>
-            <div className="text-xs text-muted-foreground">Collaborations</div>
+            <div className="text-xs text-primary-muted">Collaborations</div>
           </div>
         </div>
         <Button variant="outline" size="sm" className="w-full mt-4">
@@ -255,8 +255,8 @@ function SuggestedConnections() {
               </div>
               <div>
                 <div className="font-medium text-sm">{person.name}</div>
-                <div className="text-xs text-muted-foreground">{person.title}</div>
-                <div className="text-xs text-muted-foreground">{person.institution} • {person.mutualConnections} mutual</div>
+                <div className="text-xs text-primary-muted">{person.title}</div>
+                <div className="text-xs text-primary-muted">{person.institution} • {person.mutualConnections} mutual</div>
               </div>
             </div>
             <Button size="sm" variant="outline">

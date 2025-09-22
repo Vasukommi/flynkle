@@ -321,7 +321,7 @@ export const PostActions = memo(function PostActions({ post, variant = "default"
                 className="w-full resize-none rounded-lg border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-all"
               />
               <div className="flex items-center justify-between">
-                <div className="text-xs text-muted-foreground">
+                <div className="text-xs text-primary-muted">
                   {text.length}/500
                 </div>
                 <Button

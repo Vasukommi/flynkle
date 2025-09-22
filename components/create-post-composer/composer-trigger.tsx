@@ -102,7 +102,7 @@ export const ComposerTrigger = memo(function ComposerTrigger({
                     <div className="text-xs font-medium text-foreground group-hover:text-primary transition-colors">
                       {label}
                     </div>
-                    <div className="text-xs text-muted-foreground mt-0.5 leading-tight">
+                    <div className="text-xs text-primary-muted mt-0.5 leading-tight">
                       {category === "research" ? "Research" : category === "content" ? "Content" : "Engage"}
                     </div>
                   </div>
@@ -120,7 +120,7 @@ export const ComposerTrigger = memo(function ComposerTrigger({
             <TooltipContent>
               <div className="text-center">
                 <div className="font-medium">{label}</div>
-                <div className="text-xs text-muted-foreground">{type === "ResearchUpdate" ? "Share findings & progress" : type === "QuickPost" ? "Quick thoughts & images" : type === "Article" ? "Long-form content" : type === "Poll" ? "Gather community input" : "Video content"}</div>
+                <div className="text-xs text-primary-muted">{type === "ResearchUpdate" ? "Share findings & progress" : type === "QuickPost" ? "Quick thoughts & images" : type === "Article" ? "Long-form content" : type === "Poll" ? "Gather community input" : "Video content"}</div>
               </div>
             </TooltipContent>
           </Tooltip>

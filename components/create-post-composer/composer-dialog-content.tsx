@@ -420,7 +420,7 @@ function EnhancedComposerTypeSelector({
             </div>
             <div>
               <div className="font-medium text-sm">{label}</div>
-              <div className="text-xs text-muted-foreground">{helper}</div>
+              <div className="text-xs text-primary-muted">{helper}</div>
             </div>
           </div>
           {activeType === type && (

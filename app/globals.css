@@ -54,32 +54,21 @@
 
 :root {
   --radius: 0.75rem;
-
-  /* Enhanced Research Platform Colors */
   --background: oklch(0.995 0.005 200);
   --foreground: oklch(0.12 0.02 230);
   --card: oklch(0.99 0.005 200);
   --card-foreground: oklch(0.12 0.02 230);
   --popover: oklch(0.99 0.005 200);
   --popover-foreground: oklch(0.12 0.02 230);
-
-  /* Primary: Professional Blue - Trust & Academic */
   --primary: oklch(0.45 0.15 230);
   --primary-foreground: oklch(0.98 0.005 200);
-
-  /* Secondary: Warm Gray - Professional & Accessible */
   --secondary: oklch(0.93 0.01 220);
   --secondary-foreground: oklch(0.25 0.02 230);
-
-  /* Muted: Soft Background Tones */
   --muted: oklch(0.95 0.01 220);
-  --muted-foreground: oklch(0.50 0.01 230);
-
-  /* Accent: Academic Purple - Innovation & Research */
+  --muted-foreground: oklch(0.35 0.02 230);
+  --primary-muted-foreground: oklch(0.85 0.005 200);
   --accent: oklch(0.92 0.02 280);
   --accent-foreground: oklch(0.35 0.08 280);
-
-  /* System Colors */
   --destructive: oklch(0.60 0.25 25);
   --destructive-foreground: oklch(0.98 0.005 25);
   --success: oklch(0.55 0.18 150);
@@ -88,25 +77,14 @@
   --warning-foreground: oklch(0.15 0.02 70);
   --info: oklch(0.50 0.15 200);
   --info-foreground: oklch(0.98 0.005 200);
-
-  /* UI Elements */
   --border: oklch(0.88 0.01 220);
   --input: oklch(0.92 0.01 220);
   --ring: oklch(0.50 0.15 230);
-
-  /* Charts - Research Data Visualization */
   --chart-1: oklch(0.55 0.20 230);
-  /* Primary Blue */
   --chart-2: oklch(0.55 0.18 150);
-  /* Success Green */
   --chart-3: oklch(0.50 0.15 280);
-  /* Accent Purple */
   --chart-4: oklch(0.60 0.20 50);
-  /* Warning Orange */
   --chart-5: oklch(0.55 0.15 320);
-  /* Pink Accent */
-
-  /* Sidebar */
   --sidebar: oklch(0.98 0.005 220);
   --sidebar-foreground: oklch(0.15 0.02 230);
   --sidebar-primary: oklch(0.45 0.15 230);
@@ -118,31 +96,21 @@
 }
 
 .dark {
-  /* Dark Mode: Research-Friendly */
   --background: oklch(0.08 0.01 230);
   --foreground: oklch(0.95 0.005 200);
   --card: oklch(0.12 0.015 230);
   --card-foreground: oklch(0.95 0.005 200);
   --popover: oklch(0.12 0.015 230);
   --popover-foreground: oklch(0.95 0.005 200);
-
-  /* Primary: Lighter Blue for Dark Mode */
   --primary: oklch(0.65 0.18 230);
   --primary-foreground: oklch(0.08 0.01 230);
-
-  /* Secondary: Dark Mode Gray */
+  --primary-muted-foreground: oklch(0.25 0.015 230);
   --secondary: oklch(0.20 0.015 230);
   --secondary-foreground: oklch(0.85 0.005 200);
-
-  /* Muted: Dark Backgrounds */
   --muted: oklch(0.18 0.015 230);
-  --muted-foreground: oklch(0.65 0.01 200);
-
-  /* Accent: Bright Purple for Dark */
+  --muted-foreground: oklch(0.75 0.005 200);
   --accent: oklch(0.25 0.02 280);
   --accent-foreground: oklch(0.75 0.12 280);
-
-  /* System Colors - Dark Optimized */
   --destructive: oklch(0.70 0.25 25);
   --destructive-foreground: oklch(0.95 0.005 200);
   --success: oklch(0.65 0.18 150);
@@ -151,20 +119,14 @@
   --warning-foreground: oklch(0.08 0.01 70);
   --info: oklch(0.65 0.18 200);
   --info-foreground: oklch(0.08 0.01 200);
-
-  /* UI Elements */
   --border: oklch(0.25 0.015 230);
   --input: oklch(0.22 0.015 230);
   --ring: oklch(0.65 0.18 230);
-
-  /* Charts - Dark Mode Data Viz */
   --chart-1: oklch(0.65 0.22 230);
   --chart-2: oklch(0.65 0.20 150);
   --chart-3: oklch(0.70 0.18 280);
   --chart-4: oklch(0.75 0.22 50);
   --chart-5: oklch(0.70 0.18 320);
-
-  /* Sidebar Dark */
   --sidebar: oklch(0.10 0.01 230);
   --sidebar-foreground: oklch(0.90 0.005 200);
   --sidebar-primary: oklch(0.65 0.18 230);
@@ -185,8 +147,29 @@
   }
 }
 
-/* Your existing component styles... */
+@layer utilities {
+  .text-primary-muted {
+    color: oklch(0.85 0.005 200);
+  }
+
+  .dark .text-primary-muted {
+    color: oklch(0.85 0.005 200);
+  }
+
+  .animate-collapse-down {
+    animation: collapse-down 0.2s ease-out forwards;
+  }
+
+  .animate-collapse-up {
+    animation: collapse-up 0.2s ease-in forwards;
+  }
+}
+
 @layer components {
+  [data-slot="tooltip-content"] .text-muted-foreground {
+    color: oklch(0.85 0.005 200) !important;
+  }
+
   .rich-article-content {
     @apply text-foreground leading-relaxed;
   }
@@ -287,15 +270,5 @@
   to {
     height: 0;
     opacity: 0;
-  }
-}
-
-@layer utilities {
-  .animate-collapse-down {
-    animation: collapse-down 0.2s ease-out forwards;
-  }
-
-  .animate-collapse-up {
-    animation: collapse-up 0.2s ease-in forwards;
   }
 }
