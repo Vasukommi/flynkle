@@ -62,6 +62,17 @@ const feedArticleSectionSchema = z.object({
   estimated_read_seconds: z.number().nullable().optional(),
 });
 
+const articleBodySchema = z.object({
+  type: z.string().nullable().optional(),
+  content: z.string(),
+});
+
+const articleDetailSchema = feedArticleSectionSchema.extend({
+  body: articleBodySchema.nullable().optional(),
+  tags: z.array(z.string()).default([]).optional(),
+  collaborators: z.array(z.string()).default([]).optional(),
+});
+
 const feedPollOptionSchema = z.object({
   id: z.string(),
   text: z.string(),
@@ -93,6 +104,11 @@ const feedItemSchema = z.object({
   comment_preview: z.array(feedCommentPreviewSchema).default([]),
   rank_token: z.string().nullable().optional(),
   tracking: feedTrackingSchema.nullable().optional(),
+});
+
+const postDetailSchema = feedItemSchema.extend({
+  article: articleDetailSchema.nullable().optional(),
+  full_body: articleBodySchema.nullable().optional(),
 });
 
 const feedEnvelopeSchema = z.object({
@@ -265,6 +281,8 @@ export type FeedPollSection = z.infer<typeof feedPollSectionSchema> | null | und
 export type FeedTracking = z.infer<typeof feedTrackingSchema> | null | undefined;
 export type FeedItem = z.infer<typeof feedItemSchema>;
 export type FeedEnvelope = z.infer<typeof feedEnvelopeSchema>;
+export type ArticleBody = z.infer<typeof articleBodySchema>;
+export type PostDetail = z.infer<typeof postDetailSchema>;
 export type Comment = z.infer<typeof commentSchema>;
 export type CommentEnvelope = z.infer<typeof commentEnvelopeSchema>;
 export type CommentListResponse = z.infer<typeof commentListResponseSchema>;
@@ -339,6 +357,18 @@ export async function readFeed(params: ReadFeedParams = {}): Promise<FeedEnvelop
     throw buildError(response, result);
   }
   return feedEnvelopeSchema.parse(result);
+}
+
+export async function readPost(postId: string): Promise<PostDetail> {
+  const response = await fetch(`${API_BASE_URL}/posts/${postId}`, {
+    method: "GET",
+    credentials: "include",
+  });
+  const result = await parseJsonSafe(response);
+  if (!response.ok || !result) {
+    throw buildError(response, result);
+  }
+  return postDetailSchema.parse(result);
 }
 
 export interface CreateCommentPayload {
