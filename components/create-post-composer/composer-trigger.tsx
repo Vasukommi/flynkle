@@ -1,10 +1,9 @@
 "use client"
 
 import { memo } from "react"
-import { Sparkles, TrendingUp, Calendar, Plus } from "lucide-react"
+import { Sparkles, Plus, Edit, FileText, BarChart3, Video, MessageSquare } from "lucide-react"
 
 import { Card } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import { DialogTrigger } from "@/components/ui/dialog"
 import {
   Tooltip,
@@ -29,26 +28,32 @@ export const ComposerTrigger = memo(function ComposerTrigger({
   composerTypes,
   onOpen,
 }: ComposerTriggerProps) {
+  const quickActions = [
+    { type: "QuickPost", icon: Edit, color: "text-blue-600" },
+    { type: "Article", icon: FileText, color: "text-green-600" },
+    { type: "ResearchUpdate", icon: BarChart3, color: "text-purple-600" },
+    { type: "Poll", icon: MessageSquare, color: "text-orange-600" },
+    { type: "VideoUpdate", icon: Video, color: "text-red-600" },
+  ]
+
   return (
-    <Card className="bg-gradient-to-br from-background to-muted/30 border-2 border-border/50 hover:border-primary/20 transition-all duration-200 p-3 sm:p-4 shadow-sm hover:shadow-md">
-      <div className="flex items-center gap-3 mb-4">
+    <Card className="p-3 hover:shadow-md transition-all duration-200">
+      <div className="flex items-center gap-3">
         <ComposerAvatar
           user={user}
-          className="h-10 w-10 ring-2 ring-primary/10"
+          className="h-8 w-8"
           fallbackClassName="bg-gradient-to-br from-primary to-primary/80 text-primary-foreground"
         />
+
         <div className="flex-1">
           <DialogTrigger asChild>
             <button className="w-full text-left group">
-              <div className="bg-muted/60 hover:bg-muted/80 group-hover:bg-primary/5 group-hover:border-primary/20 rounded-full px-4 py-3 border border-border/50 transition-all duration-200">
+              <div className="bg-muted/60 hover:bg-muted/80 group-hover:bg-primary/5 rounded-full px-3 py-2 border border-border/50 transition-all duration-200">
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground group-hover:text-foreground text-sm">
                     Share your research insights...
                   </span>
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="h-4 w-4 text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
-                    <Plus className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </div>
+                  <Plus className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
                 </div>
               </div>
             </button>
@@ -56,75 +61,35 @@ export const ComposerTrigger = memo(function ComposerTrigger({
         </div>
       </div>
 
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-4 text-xs text-muted-foreground">
-          <div className="flex items-center gap-1">
-            <TrendingUp className="h-3 w-3" />
-            <span>Weekly posts: 3</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <Calendar className="h-3 w-3" />
-            <span>Last: 2 days ago</span>
-          </div>
+      <div className="flex items-center justify-between mt-3 pt-3 border-t border-border/30">
+        <div className="flex items-center gap-1">
+          {quickActions.map(({ type, icon: Icon, color }) => (
+            <Tooltip key={type}>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={() => onOpen(type as PostType)}
+                  className="p-2 rounded-lg hover:bg-muted/50 transition-colors group"
+                >
+                  <Icon className={cn("h-4 w-4 transition-colors", color, "group-hover:scale-110")} />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <div className="text-xs">
+                  {type === "QuickPost" ? "Quick Update" :
+                    type === "Article" ? "Research Article" :
+                      type === "ResearchUpdate" ? "Research Update" :
+                        type === "Poll" ? "Community Poll" : "Video Update"}
+                </div>
+              </TooltipContent>
+            </Tooltip>
+          ))}
         </div>
-        <Badge variant="outline" className="text-xs">
-          Research Network
-        </Badge>
-      </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-2">
-        {composerTypes.map(({ type, label, icon: Icon, category, color, gradient }) => (
-          <Tooltip key={type}>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                onClick={() => onOpen(type)}
-                className={cn(
-                  "relative group p-3 rounded-xl transition-all duration-200 overflow-hidden",
-                  "bg-gradient-to-br from-muted/40 to-muted/60 hover:from-primary/5 hover:to-primary/10",
-                  "border border-border/50 hover:border-primary/30 hover:shadow-md hover:scale-105"
-                )}
-              >
-                <div className={cn(
-                  "absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-200 bg-gradient-to-br",
-                  gradient
-                )} />
-
-                <div className="relative flex flex-col items-center gap-2 text-center">
-                  <div className={cn(
-                    "p-2 rounded-lg bg-background/80 group-hover:bg-background transition-colors",
-                    "group-hover:shadow-sm"
-                  )}>
-                    <Icon className={cn("h-4 w-4 transition-colors", color)} />
-                  </div>
-
-                  <div>
-                    <div className="text-xs font-medium text-foreground group-hover:text-primary transition-colors">
-                      {label}
-                    </div>
-                    <div className="text-xs text-primary-muted mt-0.5 leading-tight">
-                      {category === "research" ? "Research" : category === "content" ? "Content" : "Engage"}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="absolute top-1 right-1">
-                  <div className={cn(
-                    "w-2 h-2 rounded-full transition-opacity opacity-0 group-hover:opacity-100",
-                    category === "research" ? "bg-purple-500" :
-                      category === "content" ? "bg-blue-500" : "bg-orange-500"
-                  )} />
-                </div>
-              </button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <div className="text-center">
-                <div className="font-medium">{label}</div>
-                <div className="text-xs text-primary-muted">{type === "ResearchUpdate" ? "Share findings & progress" : type === "QuickPost" ? "Quick thoughts & images" : type === "Article" ? "Long-form content" : type === "Poll" ? "Gather community input" : "Video content"}</div>
-              </div>
-            </TooltipContent>
-          </Tooltip>
-        ))}
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Sparkles className="h-3 w-3" />
+          <span>3 posts this week</span>
+        </div>
       </div>
     </Card>
   )

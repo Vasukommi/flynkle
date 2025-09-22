@@ -8,23 +8,13 @@ import {
   Users,
   BookOpen,
   Target,
-  Filter,
   Search,
-  Bell,
   Settings2,
-  ChevronDown,
-  Plus,
   Sparkles,
-  Clock,
-  BarChart3,
-  Zap,
   Globe,
-  Star,
-  MessageSquare,
-  Share2,
-  Bookmark,
   AlertTriangle,
-  Calendar
+  DollarSign,
+  ExternalLink
 } from "lucide-react"
 
 import { CreatePostComposer } from "@/components/create-post-composer"
@@ -34,15 +24,6 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import {
   Sheet,
   SheetContent,
@@ -52,56 +33,106 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs"
-import {
-  Tooltip,
-  TooltipContent,
   TooltipProvider,
-  TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
-const trendingTopics = [
-  { name: "Machine Learning", posts: 234, trending: "+15%" },
-  { name: "Climate Science", posts: 156, trending: "+8%" },
-  { name: "Quantum Computing", posts: 89, trending: "+23%" },
-  { name: "Biotechnology", posts: 198, trending: "+12%" },
-  { name: "Renewable Energy", posts: 145, trending: "+5%" }
-]
-
-const suggestedConnections = [
+const forYouRecommendations = [
   {
-    name: "Dr. Sarah Chen",
-    title: "AI Research Scientist",
-    institution: "MIT",
-    mutualConnections: 12,
-    avatar: "/avatars/sarah.jpg"
+    type: "paper",
+    title: "Breakthrough in Quantum Error Correction",
+    subtitle: "Dr. Chen et al. • Nature Physics",
+    matchScore: 94
   },
   {
-    name: "Prof. Michael Rodriguez",
-    title: "Climate Researcher",
-    institution: "Stanford",
-    mutualConnections: 8,
-    avatar: "/avatars/michael.jpg"
+    type: "person",
+    title: "Dr. Martinez (MIT)",
+    subtitle: "Quantum ML • 12 mutual connections",
+    matchScore: 89
   },
   {
-    name: "Dr. Emily Watson",
-    title: "Neuroscientist",
-    institution: "Harvard",
-    mutualConnections: 15,
-    avatar: "/avatars/emily.jpg"
+    type: "grant",
+    title: "NSF AI Research Initiative",
+    subtitle: "$2M • Due March 15",
+    matchScore: 92
   }
 ]
 
-const weeklyStats = {
-  posts: 12,
-  engagement: "+34%",
-  reach: "2.4k",
-  collaborations: 3
+const trendingResearch = [
+  { domain: "Quantum AI", growth: "+23%", posts: 89, hotness: "🔥" },
+  { domain: "Gene Therapy", growth: "+18%", posts: 156, hotness: "🧬" },
+  { domain: "Climate Tech", growth: "+15%", posts: 234, hotness: "⚡" },
+  { domain: "Space Mining", growth: "+12%", posts: 67, hotness: "🚀" },
+  { domain: "Green Energy", growth: "+8%", posts: 145, hotness: "🌱" }
+]
+
+function ForYouRecommendations() {
+  return (
+    <Card className="h-fit">
+      <CardHeader className="pb-3">
+        <CardTitle className="text-lg flex items-center gap-2">
+          <Sparkles className="h-5 w-5 text-primary" />
+          For You
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-2">
+        {forYouRecommendations.map((rec, index) => (
+          <div key={index} className="p-2 rounded-lg border hover:shadow-sm transition-all cursor-pointer">
+            <div className="flex items-center justify-between mb-1">
+              <div className="flex items-center gap-2">
+                {rec.type === "paper" && <BookOpen className="h-3 w-3 text-blue-600" />}
+                {rec.type === "person" && <Users className="h-3 w-3 text-green-600" />}
+                {rec.type === "grant" && <DollarSign className="h-3 w-3 text-orange-600" />}
+                <Badge variant="secondary" className="text-xs px-1 py-0">
+                  {rec.matchScore}%
+                </Badge>
+              </div>
+              <ExternalLink className="h-3 w-3 text-muted-foreground" />
+            </div>
+            <h4 className="font-medium text-xs mb-0.5 leading-tight">{rec.title}</h4>
+            <p className="text-xs text-muted-foreground leading-tight">{rec.subtitle}</p>
+          </div>
+        ))}
+        <Button variant="ghost" size="sm" className="w-full mt-3 h-8">
+          View All Suggestions
+        </Button>
+      </CardContent>
+    </Card>
+  )
+}
+
+function TrendingResearch() {
+  return (
+    <Card className="h-fit">
+      <CardHeader className="pb-3">
+        <CardTitle className="text-lg flex items-center gap-2">
+          <TrendingUp className="h-5 w-5 text-primary" />
+          Trending Research
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-2">
+        {trendingResearch.map((trend, index) => (
+          <div key={trend.domain} className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer">
+            <div className="flex items-center gap-2">
+              <div className="flex items-center justify-center w-6 h-6 rounded bg-primary/10">
+                <span className="text-sm">{trend.hotness}</span>
+              </div>
+              <div>
+                <div className="font-medium text-xs">{trend.domain}</div>
+                <div className="text-xs text-muted-foreground">{trend.posts} discussions</div>
+              </div>
+            </div>
+            <Badge variant="secondary" className="text-green-600 font-medium text-xs px-1">
+              {trend.growth}
+            </Badge>
+          </div>
+        ))}
+        <Button variant="ghost" size="sm" className="w-full mt-3 h-8">
+          Explore All Topics
+        </Button>
+      </CardContent>
+    </Card>
+  )
 }
 
 function FeedSkeleton() {
@@ -164,111 +195,6 @@ function FeedFilters({
         </Button>
       ))}
     </div>
-  )
-}
-
-function TrendingTopics() {
-  return (
-    <Card>
-      <CardHeader className="pb-3">
-        <CardTitle className="text-lg flex items-center gap-2">
-          <TrendingUp className="h-5 w-5 text-primary" />
-          Trending Topics
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        {trendingTopics.map((topic, index) => (
-          <div key={topic.name} className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer">
-            <div className="flex items-center gap-3">
-              <div className="flex items-center justify-center w-6 h-6 rounded bg-primary/10 text-xs font-semibold text-primary">
-                {index + 1}
-              </div>
-              <div>
-                <div className="font-medium text-sm">{topic.name}</div>
-                <div className="text-xs text-primary-muted">{topic.posts} posts</div>
-              </div>
-            </div>
-            <Badge variant="secondary" className="text-xs text-green-600">
-              {topic.trending}
-            </Badge>
-          </div>
-        ))}
-        <Button variant="ghost" size="sm" className="w-full mt-3">
-          View All Topics
-        </Button>
-      </CardContent>
-    </Card>
-  )
-}
-
-function ResearchInsights() {
-  return (
-    <Card>
-      <CardHeader className="pb-3">
-        <CardTitle className="text-lg flex items-center gap-2">
-          <BarChart3 className="h-5 w-5 text-primary" />
-          Your Research Impact
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="grid grid-cols-2 gap-4">
-          <div className="text-center p-3 rounded-lg bg-muted/30">
-            <div className="text-2xl font-bold text-primary">{weeklyStats.posts}</div>
-            <div className="text-xs text-primary-muted">Posts This Week</div>
-          </div>
-          <div className="text-center p-3 rounded-lg bg-muted/30">
-            <div className="text-2xl font-bold text-green-600">{weeklyStats.engagement}</div>
-            <div className="text-xs text-primary-muted">Engagement Growth</div>
-          </div>
-          <div className="text-center p-3 rounded-lg bg-muted/30">
-            <div className="text-2xl font-bold text-blue-600">{weeklyStats.reach}</div>
-            <div className="text-xs text-primary-muted">Weekly Reach</div>
-          </div>
-          <div className="text-center p-3 rounded-lg bg-muted/30">
-            <div className="text-2xl font-bold text-purple-600">{weeklyStats.collaborations}</div>
-            <div className="text-xs text-primary-muted">Collaborations</div>
-          </div>
-        </div>
-        <Button variant="outline" size="sm" className="w-full mt-4">
-          View Detailed Analytics
-        </Button>
-      </CardContent>
-    </Card>
-  )
-}
-
-function SuggestedConnections() {
-  return (
-    <Card>
-      <CardHeader className="pb-3">
-        <CardTitle className="text-lg flex items-center gap-2">
-          <Users className="h-5 w-5 text-primary" />
-          Connect with Researchers
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        {suggestedConnections.map((person) => (
-          <div key={person.name} className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/50 transition-colors">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-full bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center text-white font-semibold text-sm">
-                {person.name.split(' ').map(n => n[0]).join('')}
-              </div>
-              <div>
-                <div className="font-medium text-sm">{person.name}</div>
-                <div className="text-xs text-primary-muted">{person.title}</div>
-                <div className="text-xs text-primary-muted">{person.institution} • {person.mutualConnections} mutual</div>
-              </div>
-            </div>
-            <Button size="sm" variant="outline">
-              Connect
-            </Button>
-          </div>
-        ))}
-        <Button variant="ghost" size="sm" className="w-full mt-3">
-          View All Suggestions
-        </Button>
-      </CardContent>
-    </Card>
   )
 }
 
@@ -396,32 +322,24 @@ export default function FeedPage() {
       <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background">
         <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="hidden lg:block lg:col-span-3 space-y-6">
-              <TrendingTopics />
-              <ResearchInsights />
-              <SuggestedConnections />
+
+            <div className="hidden lg:block lg:col-span-3">
+              <div className="sticky top-20 space-y-6 max-h-[calc(100vh-6rem)] overflow-y-auto">
+                <ForYouRecommendations />
+              </div>
             </div>
 
             <div className="lg:col-span-6 space-y-6">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h1 className="text-2xl font-bold">Research Feed</h1>
+                    <h1 className="text-2xl font-bold">Discovery Feed</h1>
                     <p className="text-muted-foreground">
                       Stay updated with the latest research insights and discoveries
                     </p>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button variant="outline" size="icon">
-                          <Bell className="h-4 w-4" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>Notifications</TooltipContent>
-                    </Tooltip>
-
                     <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
                       <SheetTrigger asChild>
                         <Button variant="outline" size="icon" className="lg:hidden">
@@ -430,15 +348,14 @@ export default function FeedPage() {
                       </SheetTrigger>
                       <SheetContent side="right" className="w-80">
                         <SheetHeader>
-                          <SheetTitle>Research Dashboard</SheetTitle>
+                          <SheetTitle>Research Discovery</SheetTitle>
                           <SheetDescription>
-                            Trending topics and connections
+                            Personalized recommendations and trending research
                           </SheetDescription>
                         </SheetHeader>
                         <div className="mt-6 space-y-6">
-                          <TrendingTopics />
-                          <ResearchInsights />
-                          <SuggestedConnections />
+                          <ForYouRecommendations />
+                          <TrendingResearch />
                         </div>
                       </SheetContent>
                     </Sheet>
@@ -446,16 +363,6 @@ export default function FeedPage() {
                 </div>
 
                 <div className="space-y-3">
-                  <div className="relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search posts, researchers, or topics..."
-                      className="pl-10 bg-background/50 backdrop-blur"
-                    />
-                  </div>
-
                   <FeedFilters
                     activeFilter={activeFilter}
                     onFilterChange={setActiveFilter}
@@ -517,77 +424,10 @@ export default function FeedPage() {
               </div>
             </div>
 
-            <div className="hidden lg:block lg:col-span-3 space-y-6">
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <Zap className="h-5 w-5 text-primary" />
-                    Quick Actions
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <Button className="w-full justify-start gap-2" variant="ghost">
-                    <Plus className="h-4 w-4" />
-                    Start Research Project
-                  </Button>
-                  <Button className="w-full justify-start gap-2" variant="ghost">
-                    <Users className="h-4 w-4" />
-                    Join Research Group
-                  </Button>
-                  <Button className="w-full justify-start gap-2" variant="ghost">
-                    <BookOpen className="h-4 w-4" />
-                    Browse Publications
-                  </Button>
-                  <Button className="w-full justify-start gap-2" variant="ghost">
-                    <Target className="h-4 w-4" />
-                    Find Collaborators
-                  </Button>
-                  <Button className="w-full justify-start gap-2" variant="ghost">
-                    <Calendar className="h-4 w-4" />
-                    Upcoming Events
-                  </Button>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <Clock className="h-5 w-5 text-primary" />
-                    Recent Activity
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-3 text-sm">
-                      <div className="w-2 h-2 bg-green-500 rounded-full" />
-                      <span className="text-muted-foreground">
-                        <span className="font-medium text-foreground">Dr. Smith</span> liked your article
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-3 text-sm">
-                      <div className="w-2 h-2 bg-blue-500 rounded-full" />
-                      <span className="text-muted-foreground">
-                        <span className="font-medium text-foreground">3 new</span> collaboration requests
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-3 text-sm">
-                      <div className="w-2 h-2 bg-purple-500 rounded-full" />
-                      <span className="text-muted-foreground">
-                        Your research reached <span className="font-medium text-foreground">500+ researchers</span>
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-3 text-sm">
-                      <div className="w-2 h-2 bg-orange-500 rounded-full" />
-                      <span className="text-muted-foreground">
-                        <span className="font-medium text-foreground">Conference CFP</span> deadline in 3 days
-                      </span>
-                    </div>
-                  </div>
-                  <Button variant="ghost" size="sm" className="w-full mt-3">
-                    View All Activity
-                  </Button>
-                </CardContent>
-              </Card>
+            <div className="hidden lg:block lg:col-span-3">
+              <div className="sticky top-20 space-y-6 max-h-[calc(100vh-6rem)] overflow-y-auto">
+                <TrendingResearch />
+              </div>
             </div>
           </div>
         </div>

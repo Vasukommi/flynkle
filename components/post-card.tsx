@@ -12,7 +12,9 @@ import {
   Clock,
   TrendingUp,
   Users,
-  Globe
+  Globe,
+  Bookmark,
+  Share2
 } from "lucide-react"
 
 import { Card } from "@/components/ui/card"
@@ -51,17 +53,6 @@ export const PostCard = memo(function PostCard({
   const [isBookmarked, setIsBookmarked] = useState(false)
   const [isPinned, setIsPinned] = useState(false)
 
-  const getPostTypeColor = (type: string) => {
-    const colors = {
-      "QuickPost": "bg-blue-500",
-      "Article": "bg-green-500",
-      "ResearchUpdate": "bg-purple-500",
-      "Poll": "bg-orange-500",
-      "ShortVideo": "bg-pink-500"
-    }
-    return colors[type as keyof typeof colors] || "bg-gray-500"
-  }
-
   const getEngagementLevel = () => {
     const total = (post.metrics?.likes || 0) + (post.metrics?.comments || 0) + (post.metrics?.shares || 0)
     if (total > 50) return { level: "high", color: "text-green-600", label: "High engagement" }
@@ -73,17 +64,13 @@ export const PostCard = memo(function PostCard({
 
   return (
     <Card className={cn(
-      "group relative bg-background border transition-all duration-200 hover:shadow-lg hover:border-primary/20",
+      "group relative bg-background border transition-all duration-200 hover:shadow-md hover:border-primary/20",
       variant === "compact" ? "p-3" : "p-4 sm:p-5",
-      isPinned && "border-primary/50 shadow-md"
+      isPinned && "border-primary/30 shadow-sm bg-primary/[0.02]"
     )}>
-      <div className="absolute left-0 top-0 bottom-0 w-1 rounded-l-lg opacity-60">
-        <div className={cn("w-full h-full rounded-l-lg", getPostTypeColor(post.type))} />
-      </div>
-
       {isPinned && (
         <div className="absolute -top-2 left-4">
-          <Badge variant="default" className="gap-1 text-xs py-0.5">
+          <Badge variant="default" className="gap-1 text-xs py-0.5 h-5">
             <Pin className="h-3 w-3" />
             Pinned
           </Badge>
@@ -92,13 +79,15 @@ export const PostCard = memo(function PostCard({
 
       <div className="space-y-4">
         <div className="flex items-start justify-between">
-          <PostHeader post={post} variant={variant} />
+          <div className="flex-1 min-w-0">
+            <PostHeader post={post} variant={variant} />
+          </div>
 
-          <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="opacity-0 group-hover:opacity-100 transition-opacity ml-2">
             {showEngagementBar && (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <div className={cn("flex items-center gap-1 text-xs", engagement.color)}>
+                  <div className={cn("flex items-center gap-1 text-xs mr-2", engagement.color)}>
                     <TrendingUp className="h-3 w-3" />
                     <span className="sr-only">{engagement.label}</span>
                   </div>
@@ -109,14 +98,14 @@ export const PostCard = memo(function PostCard({
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8">
+                <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
                   <MoreHorizontal className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
                 <DropdownMenuItem onClick={() => setIsBookmarked(!isBookmarked)}>
-                  <Archive className="h-4 w-4 mr-2" />
-                  {isBookmarked ? "Remove bookmark" : "Bookmark post"}
+                  <Bookmark className="h-4 w-4 mr-2" />
+                  {isBookmarked ? "Remove bookmark" : "Save post"}
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setIsPinned(!isPinned)}>
                   <Pin className="h-4 w-4 mr-2" />
@@ -124,10 +113,15 @@ export const PostCard = memo(function PostCard({
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem>
+                  <Share2 className="h-4 w-4 mr-2" />
+                  Share post
+                </DropdownMenuItem>
+                <DropdownMenuItem>
                   <ExternalLink className="h-4 w-4 mr-2" />
                   Open in new tab
                 </DropdownMenuItem>
-                <DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="text-red-600">
                   <Flag className="h-4 w-4 mr-2" />
                   Report post
                 </DropdownMenuItem>
@@ -140,10 +134,10 @@ export const PostCard = memo(function PostCard({
           <PostMetadata metadata={post.metadata} type={post.type} />
         )}
 
-        <PostAttachments attachments={post.attachments} />
+        <PostAttachments attachments={post.attachments} variant={variant === "compact" ? "minimal" : "default"} />
 
         {showEngagementBar && (
-          <div className="flex items-center justify-between text-xs text-muted-foreground bg-muted/30 rounded-lg p-2">
+          <div className="flex items-center justify-between text-xs text-muted-foreground bg-muted/20 rounded-lg p-3 border">
             <div className="flex items-center gap-3">
               <span className="flex items-center gap-1">
                 <TrendingUp className="h-3 w-3" />
@@ -162,7 +156,11 @@ export const PostCard = memo(function PostCard({
         )}
 
         <div className="border-t pt-3">
-          <PostActions post={post} />
+          <PostActions
+            post={post}
+            variant={variant === "compact" ? "compact" : "default"}
+            showEngagementBar={showEngagementBar}
+          />
         </div>
       </div>
     </Card>
@@ -197,7 +195,7 @@ function PostMetadata({ metadata, type }: { metadata: any; type: string }) {
 
       {type === "Article" && metadata.article && (
         <>
-          {metadata.article.tags?.map((tag: string) => (
+          {metadata.article.tags?.slice(0, 3).map((tag: string) => (
             <Badge key={tag} variant="secondary" className="text-xs">
               #{tag}
             </Badge>
