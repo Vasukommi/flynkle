@@ -1,12 +1,9 @@
 "use client"
 
-import { memo, useMemo, useState } from "react"
+import { memo, useCallback, useMemo, useState } from "react"
 import {
   Verified,
-  ExternalLink,
-  Award,
   MapPin,
-  Calendar,
   Users,
   BookOpen,
   Target,
@@ -36,14 +33,37 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import type { Post } from "@/store/posts-store"
+import type { ArticleContent, ArticleSection, Attachment, Post } from "@/store/posts-store"
 import { cn } from "@/lib/utils"
+import { readPost } from "@/lib/api/feed"
+import { Skeleton } from "@/components/ui/skeleton"
 
-import { formatWhen, getFullName, getInitials, typeLabelMap } from "./utils"
+import { formatWhen, getFullName, getInitials } from "./utils"
 
 interface PostHeaderProps {
   post: Post
   variant?: "default" | "compact" | "detailed"
+}
+
+interface LoadedArticleDetail {
+  title: string | null
+  summary: string | null
+  bodyPreview: string[]
+  estimatedReadSeconds?: number | null
+  tags?: string[]
+  collaborators?: string[]
+  body?: ArticleContent | null
+  fullBody?: ArticleContent | null
+}
+
+type ExtendedAuthor = Post["author"] & {
+  isVerified?: boolean
+  isOnline?: boolean
+  title?: string | null
+  institution?: string | null
+  bio?: string | null
+  followersCount?: number
+  publicationsCount?: number
 }
 
 export const PostHeader = memo(function PostHeader({ post, variant = "default" }: PostHeaderProps) {
@@ -53,7 +73,62 @@ export const PostHeader = memo(function PostHeader({ post, variant = "default" }
   )
 
   const articleSection = post.article
-  const [isHovering, setIsHovering] = useState(false)
+  const [articleDetail, setArticleDetail] = useState<LoadedArticleDetail | null>(null)
+  const [isArticleLoading, setIsArticleLoading] = useState(false)
+  const [articleError, setArticleError] = useState<string | null>(null)
+
+  const loadFullArticle = useCallback(async () => {
+    if (post.type !== "Article") return
+    if (articleDetail) return
+    if (isArticleLoading) return
+
+    setIsArticleLoading(true)
+    setArticleError(null)
+
+    try {
+      const detail = await readPost(post.id)
+      const detailArticle = detail.article
+
+      const fallbackTitle = articleSection?.title ?? null
+      const fallbackSummary = articleSection?.summary ?? null
+      const fallbackPreview = articleSection?.bodyPreview ?? []
+      const fallbackEstimated = articleSection?.estimatedReadSeconds ?? null
+
+      const articleBody: ArticleContent | null =
+        detailArticle?.body && detailArticle.body.content
+          ? { type: detailArticle.body.type ?? null, content: detailArticle.body.content }
+          : articleSection?.body ?? null
+
+      const fullBody: ArticleContent | null =
+        detail.full_body && detail.full_body.content
+          ? { type: detail.full_body.type ?? null, content: detail.full_body.content }
+          : articleBody ?? articleSection?.fullBody ?? null
+
+      setArticleDetail({
+        title: detailArticle?.title ?? fallbackTitle,
+        summary: detailArticle?.summary ?? fallbackSummary,
+        bodyPreview: detailArticle?.body_preview ?? fallbackPreview,
+        estimatedReadSeconds: detailArticle?.estimated_read_seconds ?? fallbackEstimated,
+        tags: detailArticle?.tags ?? articleSection?.tags ?? [],
+        collaborators: detailArticle?.collaborators ?? articleSection?.collaborators ?? [],
+        body: articleBody,
+        fullBody,
+      })
+    } catch (error) {
+      setArticleError(error instanceof Error ? error.message : "Failed to load the full article.")
+    } finally {
+      setIsArticleLoading(false)
+    }
+  }, [articleDetail, articleSection, isArticleLoading, post.id, post.type])
+
+  const handleArticleSheetOpenChange = useCallback(
+    (open: boolean) => {
+      if (open) {
+        void loadFullArticle()
+      }
+    },
+    [loadFullArticle],
+  )
 
   const articleCoverAttachment = useMemo(() => {
     if (post.type !== "Article") return null
@@ -108,11 +183,7 @@ export const PostHeader = memo(function PostHeader({ post, variant = "default" }
       <div className="flex items-start gap-3">
         <HoverCard openDelay={300} closeDelay={100}>
           <HoverCardTrigger asChild>
-            <div
-              className="relative cursor-pointer group"
-              onMouseEnter={() => setIsHovering(true)}
-              onMouseLeave={() => setIsHovering(false)}
-            >
+            <div className="relative cursor-pointer group">
               <Avatar className={cn(
                 "ring-2 ring-transparent transition-all duration-200",
                 variant === "compact" ? "h-9 w-9" : "h-10 w-10",
@@ -197,7 +268,7 @@ export const PostHeader = memo(function PostHeader({ post, variant = "default" }
             </div>
 
             {post.type === "Article" && articleSection && (
-              <Sheet>
+              <Sheet onOpenChange={handleArticleSheetOpenChange}>
                 <SheetTrigger asChild>
                   <Button
                     variant="outline"
@@ -212,9 +283,13 @@ export const PostHeader = memo(function PostHeader({ post, variant = "default" }
                 <SheetContent side="right" className="w-full sm:w-[60vw] sm:max-w-[60vw] p-0">
                   <EnhancedArticlePreview
                     article={articleSection}
+                    detail={articleDetail}
                     coverAttachment={articleCoverAttachment}
                     author={post.author}
                     createdAt={post.createdAt}
+                    isLoading={isArticleLoading}
+                    error={articleError}
+                    onRetry={loadFullArticle}
                   />
                 </SheetContent>
               </Sheet>
@@ -270,7 +345,7 @@ export const PostHeader = memo(function PostHeader({ post, variant = "default" }
   )
 })
 
-function AuthorHoverCard({ author }: { author: any }) {
+function AuthorHoverCard({ author }: { author: ExtendedAuthor }) {
   return (
     <div className="space-y-4">
       <div className="flex items-start gap-3">
@@ -319,15 +394,56 @@ function AuthorHoverCard({ author }: { author: any }) {
 
 function EnhancedArticlePreview({
   article,
+  detail,
   coverAttachment,
   author,
-  createdAt
+  createdAt,
+  isLoading,
+  error,
+  onRetry,
 }: {
-  article: any
-  coverAttachment: any
-  author: any
+  article: ArticleSection | null | undefined
+  detail: LoadedArticleDetail | null
+  coverAttachment: Attachment | null
+  author: ExtendedAuthor
   createdAt: string
+  isLoading: boolean
+  error: string | null
+  onRetry?: () => void
 }) {
+  const displayArticle = detail ?? article ?? null
+  const title = displayArticle?.title ?? "Untitled Article"
+  const summary = displayArticle?.summary ?? null
+  const estimatedSeconds = detail?.estimatedReadSeconds ?? article?.estimatedReadSeconds ?? null
+  const readMinutes =
+    typeof estimatedSeconds === "number" && !Number.isNaN(estimatedSeconds)
+      ? Math.max(1, Math.round(estimatedSeconds / 60))
+      : null
+  const readTimeLabel = readMinutes ?? 5
+  const tags = detail?.tags ?? article?.tags ?? []
+  const collaborators = detail?.collaborators ?? article?.collaborators ?? []
+  const previewBlocks = (detail?.bodyPreview ?? article?.bodyPreview ?? []).filter(
+    (block) => typeof block === "string" && block.trim().length > 0,
+  )
+  const articleBody = detail?.fullBody ?? detail?.body ?? article?.fullBody ?? article?.body ?? null
+  const contentBlocks = articleBody?.content
+    ? articleBody.content
+        .split(/\n{2,}/)
+        .map((block) => block.trim())
+        .filter((block) => block.length > 0)
+    : []
+
+  const renderBlock = (block: string, index: number, prefix: string) => (
+    <p key={`${prefix}-${index}`} className="text-base leading-relaxed">
+      {block.split(/\n/).map((line, lineIndex, lines) => (
+        <span key={`${prefix}-${index}-${lineIndex}`}>
+          {line}
+          {lineIndex < lines.length - 1 && <br />}
+        </span>
+      ))}
+    </p>
+  )
+
   return (
     <>
       <SheetHeader className="border-b px-6 py-4 bg-gradient-to-r from-background to-muted/20">
@@ -336,15 +452,13 @@ function EnhancedArticlePreview({
             <BookOpen className="h-5 w-5 text-blue-600" />
           </div>
           <div className="flex-1 min-w-0">
-            <SheetTitle className="text-xl leading-tight">
-              {article.title || "Untitled Article"}
-            </SheetTitle>
+            <SheetTitle className="text-xl leading-tight">{title}</SheetTitle>
             <SheetDescription className="flex items-center gap-2 mt-1">
               <span>By {getFullName(author.firstName, author.lastName)}</span>
               <span>•</span>
               <span>{formatWhen(createdAt)}</span>
               <span>•</span>
-              <span>{article.readTime || 5} min read</span>
+              <span>{readTimeLabel} min read</span>
             </SheetDescription>
           </div>
         </div>
@@ -356,23 +470,23 @@ function EnhancedArticlePreview({
             <div className="relative overflow-hidden rounded-xl border shadow-sm mb-8">
               <img
                 src={coverAttachment.url}
-                alt={article.title || "Article cover"}
+                alt={title || "Article cover"}
                 className="w-full h-64 object-cover"
               />
             </div>
           )}
 
           <header className="mb-8">
-            {article.summary && (
+            {summary && (
               <div className="text-xl text-muted-foreground leading-relaxed mb-6 p-4 bg-muted/30 rounded-lg border-l-4 border-primary">
-                {article.summary}
+                {summary}
               </div>
             )}
 
             <div className="flex items-center gap-4 text-sm text-muted-foreground mb-6">
               <div className="flex items-center gap-2">
                 <Avatar className="h-6 w-6">
-                  <AvatarImage src={author.profileImageUrl} />
+                  <AvatarImage src={author.profileImageUrl || undefined} />
                   <AvatarFallback className="text-xs">{getInitials(author.firstName, author.lastName)}</AvatarFallback>
                 </Avatar>
                 <span>{getFullName(author.firstName, author.lastName)}</span>
@@ -382,23 +496,35 @@ function EnhancedArticlePreview({
               <span>•</span>
               <div className="flex items-center gap-1">
                 <Clock className="h-3 w-3" />
-                <span>{article.readTime || 5} min read</span>
+                <span>{readTimeLabel} min read</span>
               </div>
             </div>
           </header>
 
           <div className="prose-content space-y-6">
-            {article.bodyPreview?.length > 0 ? (
-              article.bodyPreview.map((block: string, index: number) => (
-                <p key={`article-body-${index}`} className="text-base leading-relaxed">
-                  {block.split(/\n/).map((line: string, lineIndex: number, lines: string[]) => (
-                    <span key={`article-body-${index}-${lineIndex}`}>
-                      {line}
-                      {lineIndex < lines.length - 1 && <br />}
-                    </span>
-                  ))}
-                </p>
-              ))
+            {error && (
+              <div className="rounded-lg border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                <p className="font-medium">We couldn{'\''}t load the full article.</p>
+                <p className="mt-1 text-destructive/80">{error}</p>
+                {onRetry && (
+                  <Button variant="outline" size="sm" className="mt-3" onClick={onRetry}>
+                    Try again
+                  </Button>
+                )}
+              </div>
+            )}
+
+            {isLoading ? (
+              <div className="space-y-4">
+                <Skeleton className="h-5 w-3/4" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-11/12" />
+                <Skeleton className="h-4 w-5/6" />
+              </div>
+            ) : contentBlocks.length > 0 ? (
+              contentBlocks.map((block, index) => renderBlock(block, index, "article-full"))
+            ) : previewBlocks.length > 0 ? (
+              previewBlocks.map((block, index) => renderBlock(block, index, "article-preview"))
             ) : (
               <div className="text-center py-12 text-muted-foreground">
                 <BookOpen className="h-12 w-12 mx-auto mb-3 opacity-50" />
@@ -408,13 +534,13 @@ function EnhancedArticlePreview({
             )}
           </div>
 
-          {(article.tags?.length > 0 || article.collaborators?.length > 0) && (
+          {(tags.length > 0 || collaborators.length > 0) && (
             <footer className="mt-12 pt-6 border-t">
-              {article.tags?.length > 0 && (
+              {tags.length > 0 && (
                 <div className="mb-4">
                   <h3 className="text-sm font-medium text-muted-foreground mb-2">Tags</h3>
                   <div className="flex flex-wrap gap-2">
-                    {article.tags.map((tag: string) => (
+                    {tags.map((tag) => (
                       <Badge key={tag} variant="secondary" className="text-xs">
                         #{tag}
                       </Badge>
@@ -423,11 +549,11 @@ function EnhancedArticlePreview({
                 </div>
               )}
 
-              {article.collaborators?.length > 0 && (
+              {collaborators.length > 0 && (
                 <div>
                   <h3 className="text-sm font-medium text-muted-foreground mb-2">Collaborators</h3>
                   <div className="flex flex-wrap gap-2">
-                    {article.collaborators.map((collaborator: string) => (
+                    {collaborators.map((collaborator) => (
                       <Badge key={collaborator} variant="outline" className="text-xs">
                         {collaborator}
                       </Badge>

@@ -80,11 +80,21 @@ export interface PostViewerState {
   canViewFull: boolean;
 }
 
+export interface ArticleContent {
+  type?: string | null;
+  content: string;
+}
+
 export interface ArticleSection {
   title: string | null;
   summary: string | null;
   bodyPreview: string[];
   estimatedReadSeconds?: number | null;
+  readTime?: number | null;
+  body?: ArticleContent | null;
+  fullBody?: ArticleContent | null;
+  tags?: string[];
+  collaborators?: string[];
 }
 
 export interface PollOption {
@@ -229,11 +239,17 @@ function mapViewerState(viewerState: FeedItem["viewer_state"]): PostViewerState 
 
 function mapArticle(article: FeedArticleSection | null | undefined): ArticleSection | null {
   if (!article) return null;
+  const estimatedSeconds = article.estimated_read_seconds ?? null;
+  const readTime =
+    typeof estimatedSeconds === "number" && !Number.isNaN(estimatedSeconds)
+      ? Math.max(1, Math.round(estimatedSeconds / 60))
+      : null;
   return {
     title: article.title ?? null,
     summary: article.summary ?? null,
     bodyPreview: article.body_preview ?? [],
-    estimatedReadSeconds: article.estimated_read_seconds ?? null,
+    estimatedReadSeconds: estimatedSeconds,
+    readTime,
   };
 }
 
