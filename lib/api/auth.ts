@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { API_BASE_URL } from "@/lib/config";
 
-// Schemas for API requests and responses (updated for magic links)
 const magicLoginStartRequestSchema = z.object({
     email: z.string().email(),
 });
@@ -10,7 +9,6 @@ const magicSignupStartRequestSchema = z.object({
     first_name: z.string(),
     last_name: z.string(),
     email: z.string().email(),
-    // Either role_id or role_key may be provided
     role_id: z.number().optional().nullable(),
     role_key: z.string().optional().nullable(),
 });
@@ -63,7 +61,6 @@ const authSuccessResponseSchema = z.object({
 
 const statusOkSchema = z.object({ status: z.literal("ok") });
 
-// Types
 export type MagicLoginStartRequest = z.infer<typeof magicLoginStartRequestSchema>;
 export type MagicSignupStartRequest = z.infer<typeof magicSignupStartRequestSchema>;
 export type MagicTokenRequest = z.infer<typeof magicTokenRequestSchema>;
@@ -111,7 +108,6 @@ function buildError(response: Response, payload?: unknown): Error {
     return new Error(msg);
 }
 
-// Magic login start (sends email if user exists)
 export async function magicLoginStart(payload: MagicLoginStartRequest): Promise<void> {
     magicLoginStartRequestSchema.parse(payload);
     const response = await fetch(`${API_BASE_URL}/auth/magic/login/start`, {
@@ -124,11 +120,9 @@ export async function magicLoginStart(payload: MagicLoginStartRequest): Promise<
     if (!response.ok) {
         throw buildError(response, result);
     }
-    // Expect { status: "ok" }
     if (result) statusOkSchema.parse(result);
 }
 
-// Magic login confirm (exchanges token for session cookie + user)
 export async function magicLoginConfirm(token: string): Promise<AuthSuccessResponse> {
     magicTokenRequestSchema.parse({ token });
     const response = await fetch(`${API_BASE_URL}/auth/magic/login/confirm`, {
@@ -144,7 +138,6 @@ export async function magicLoginConfirm(token: string): Promise<AuthSuccessRespo
     return authSuccessResponseSchema.parse(result);
 }
 
-// Magic signup start (validates inputs, sends link)
 export async function magicSignupStart(payload: MagicSignupStartRequest): Promise<void> {
     magicSignupStartRequestSchema.parse(payload);
     const response = await fetch(`${API_BASE_URL}/auth/magic/signup/start`, {
@@ -160,7 +153,6 @@ export async function magicSignupStart(payload: MagicSignupStartRequest): Promis
     if (result) statusOkSchema.parse(result);
 }
 
-// Magic signup confirm (exchanges token for session cookie + user)
 export async function magicSignupConfirm(token: string): Promise<AuthSuccessResponse> {
     magicTokenRequestSchema.parse({ token });
     const response = await fetch(`${API_BASE_URL}/auth/magic/signup/confirm`, {
@@ -176,7 +168,6 @@ export async function magicSignupConfirm(token: string): Promise<AuthSuccessResp
     return authSuccessResponseSchema.parse(result);
 }
 
-// Email change start and confirm
 export async function emailChangeStart(payload: EmailChangeStartRequest): Promise<void> {
     emailChangeStartRequestSchema.parse(payload);
     const response = await fetch(`${API_BASE_URL}/auth/magic/email-change/start`, {

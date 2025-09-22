@@ -6,24 +6,22 @@ import {
   Loader2,
   Users,
   Eye,
-  Target,
-  TrendingUp,
   Share2,
-  Settings2,
-  Lightbulb,
-  CheckCircle2,
-  Clock,
-  BarChart3,
   Sparkles,
   Save,
   FileText,
+  PenSquare,
+  Film,
+  BarChart2,
+  Target,
+  CheckCircle2,
+  Lightbulb,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
-import { Separator } from "@/components/ui/separator"
 import {
   DialogContent,
   DialogDescription,
@@ -45,86 +43,99 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 import type { Audience, PostType } from "@/store/posts-store"
 
 import type { CreatePostComposerState } from "./use-create-post-composer-state"
 import { ComposerAvatar } from "./avatar"
-import { 
-  ArticleComposerForm, 
-  PollComposerForm, 
-  QuickPostForm, 
+import {
+  ArticleComposerForm,
+  PollComposerForm,
+  QuickPostForm,
   ShortVideoForm,
-  ResearchUpdateForm 
+  ResearchUpdateForm
 } from "./composer-forms"
 
 interface ComposerDialogContentProps {
   state: CreatePostComposerState
 }
 
-// Writing Tips Component
-function WritingTips({ tips }: { tips: any[] }) {
-  if (tips.length === 0) return null
-  
+function WritingAssistant({
+  progress,
+  analytics,
+  tips
+}: {
+  progress: number
+  analytics: any
+  tips: any[]
+}) {
   return (
-    <Card className="border-0 bg-gradient-to-br from-amber-50 to-yellow-50 dark:from-amber-950/20 dark:to-yellow-950/20">
-      <CardContent className="p-4">
-        <h4 className="text-sm font-medium flex items-center gap-2 mb-3">
-          <Lightbulb className="h-4 w-4 text-amber-600" />
-          Writing Tips
-        </h4>
-        <div className="space-y-2">
-          {tips.map((tip, index) => (
-            <div key={index} className="flex items-start gap-2 text-sm">
-              <div className={cn(
-                "w-2 h-2 rounded-full mt-1.5 flex-shrink-0",
-                tip.type === "success" ? "bg-green-500" :
-                tip.type === "warning" ? "bg-yellow-500" :
-                tip.type === "suggestion" ? "bg-blue-500" : "bg-gray-500"
-              )} />
-              <span className="text-muted-foreground leading-relaxed">{tip.text}</span>
-            </div>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
-  )
-}
+    <div className="space-y-3">
+      <Card className="border-0 bg-primary/5">
+        <CardContent className="p-3">
+          <div className="flex items-center justify-between mb-2">
+            <h4 className="text-xs font-medium flex items-center gap-1">
+              <Target className="h-3 w-3 text-primary" />
+              Progress
+            </h4>
+            <Badge variant="secondary" className="text-xs h-5">
+              {Math.round(progress)}%
+            </Badge>
+          </div>
 
-// Progress Card Component
-function PostProgress({ progress, analytics }: { progress: number; analytics: any }) {
-  return (
-    <Card className="border-0 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-950/20 dark:to-emerald-950/20">
-      <CardContent className="p-4">
-        <div className="flex items-center justify-between mb-3">
-          <h4 className="text-sm font-medium flex items-center gap-2">
-            <Target className="h-4 w-4 text-green-600" />
-            Progress
+          <Progress value={progress} className="h-1.5 mb-2" />
+
+          <div className="grid grid-cols-2 gap-1 text-xs">
+            <div className="text-center p-1.5 rounded bg-background/60">
+              <div className="font-semibold text-primary text-sm">{analytics.wordCount}</div>
+              <div className="text-muted-foreground text-xs">Words</div>
+            </div>
+            <div className="text-center p-1.5 rounded bg-background/60">
+              <div className="font-semibold text-green-600 text-sm">{Math.round(analytics.engagementPotential)}%</div>
+              <div className="text-muted-foreground text-xs">Engagement</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {tips.length > 0 && (
+        <Card className="border-0 bg-amber-50/50">
+          <CardContent className="p-3">
+            <h4 className="text-xs font-medium flex items-center gap-1 mb-2">
+              <Lightbulb className="h-3 w-3 text-amber-600" />
+              Tips
+            </h4>
+            <div className="space-y-1">
+              {tips.slice(0, 2).map((tip, index) => (
+                <div key={index} className="flex items-start gap-1 text-xs">
+                  <div className="w-1 h-1 rounded-full bg-amber-500 mt-1.5 flex-shrink-0" />
+                  <span className="text-muted-foreground leading-tight">{tip.text}</span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      <Card className="border-0 bg-muted/30">
+        <CardContent className="p-3">
+          <h4 className="text-xs font-medium mb-2 flex items-center gap-1">
+            <CheckCircle2 className="h-3 w-3 text-green-600" />
+            Guidelines
           </h4>
-          <Badge variant={progress > 80 ? "default" : "secondary"} className="text-xs">
-            {Math.round(progress)}%
-          </Badge>
-        </div>
-        
-        <Progress value={progress} className="h-2 mb-3" />
-        
-        <div className="grid grid-cols-2 gap-3 text-xs">
-          <div className="text-center p-2 rounded bg-background/50">
-            <div className="font-semibold text-green-600">{analytics.wordCount}</div>
-            <div className="text-muted-foreground">Words</div>
-          </div>
-          <div className="text-center p-2 rounded bg-background/50">
-            <div className="font-semibold text-green-600">{Math.round(analytics.engagementPotential)}%</div>
-            <div className="text-muted-foreground">Engagement</div>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+          <ul className="space-y-1 text-xs text-muted-foreground">
+            <li className="flex items-start gap-1">
+              <div className="w-1 h-1 rounded-full bg-green-500 mt-1.5 flex-shrink-0" />
+              Share original insights
+            </li>
+            <li className="flex items-start gap-1">
+              <div className="w-1 h-1 rounded-full bg-green-500 mt-1.5 flex-shrink-0" />
+              Cite sources properly
+            </li>
+          </ul>
+        </CardContent>
+      </Card>
+    </div>
   )
 }
 
@@ -157,97 +168,83 @@ export const ComposerDialogContent = memo(function ComposerDialogContent({
 
   const [activeTab, setActiveTab] = useState("compose")
 
+  const formatTypes = [
+    { type: "QuickPost", label: "Quick Update", icon: PenSquare },
+    { type: "Article", label: "Research Article", icon: FileText },
+    { type: "ResearchUpdate", label: "Research Update", icon: Target },
+    { type: "Poll", label: "Community Poll", icon: BarChart2 },
+    { type: "ShortVideo", label: "Video Update", icon: Film },
+  ]
+
   return (
-    <DialogContent className="sm:max-w-6xl overflow-hidden p-0 max-h-[95vh]">
-      <div className="flex max-h-[95vh]">
+    <DialogContent className="w-full max-w-5xl sm:max-w-5xl max-h-[85vh] p-0 overflow-hidden">
+      <div className="flex h-[85vh]">
         {/* Main Content */}
         <div className="flex-1 flex flex-col overflow-hidden">
-          {/* Enhanced Header */}
-          <DialogHeader className="px-6 pt-6 pb-4 border-b bg-gradient-to-r from-background to-muted/20">
+          {/* Header */}
+          <DialogHeader className="px-4 py-3 border-b bg-muted/20 flex-shrink-0">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <ComposerAvatar 
-                  user={user} 
-                  className="h-12 w-12 ring-2 ring-primary/10" 
+              <div className="flex items-center gap-2">
+                <ComposerAvatar
+                  user={user}
+                  className="h-8 w-8"
                   fallbackClassName="bg-gradient-to-br from-primary to-primary/80 text-primary-foreground"
                 />
                 <div>
-                  <DialogTitle className="text-xl">Create Post</DialogTitle>
-                  <DialogDescription className="flex items-center gap-2">
-                    Share your research insights with the community
-                    <Badge variant="outline" className="text-xs">
-                      {user?.institution || "Academic"}
-                    </Badge>
+                  <DialogTitle className="text-base">Create Post</DialogTitle>
+                  <DialogDescription className="text-xs text-muted-foreground">
+                    Share your research insights
                   </DialogDescription>
                 </div>
               </div>
-              
-              <div className="flex items-center gap-2">
-                <EnhancedAudienceSelector
-                  audience={audience}
-                  onChange={(next) => {
-                    setAudience(next)
-                    article.setAudience(next)
-                  }}
-                />
-                {isDraft && (
-                  <Badge variant="secondary" className="gap-1">
-                    <Save className="h-3 w-3" />
-                    Draft
-                  </Badge>
-                )}
+
+              <AudienceSelector audience={audience} onChange={setAudience} />
+            </div>
+
+            {/* Compact Format Selector */}
+            <div className="mt-3">
+              <div className="inline-flex items-center gap-1 p-1 bg-muted/50 rounded-lg">
+                {formatTypes.map(({ type, label, icon: Icon }) => (
+                  <button
+                    key={type}
+                    onClick={() => setComposerType(type as PostType)}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all whitespace-nowrap",
+                      activeType === type
+                        ? "bg-background text-foreground shadow-sm border"
+                        : "text-muted-foreground hover:text-foreground hover:bg-background/50"
+                    )}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">{label}</span>
+                  </button>
+                ))}
               </div>
             </div>
           </DialogHeader>
 
-          <div className="flex-1 overflow-y-auto">
-            <div className="p-6 space-y-6">
-              {/* Post Type Selector */}
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-                    Choose Format
-                  </h3>
-                  <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="text-xs">
-                      {currentAnalytics.sentiment} tone
-                    </Badge>
-                    {currentAnalytics.wordCount > 0 && (
-                      <Badge variant="outline" className="text-xs">
-                        {currentAnalytics.wordCount} words
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-                
-                <EnhancedComposerTypeSelector
-                  activeType={activeType}
-                  composerTypes={composerTypes}
-                  onSelect={setComposerType}
-                />
-              </div>
-
-              <Separator />
-
-              {/* Tabbed Interface */}
-              <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger value="compose" className="gap-2">
-                    <FileText className="h-4 w-4" />
+          {/* Content */}
+          <div className="flex-1 overflow-hidden">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="h-full flex flex-col">
+              <div className="px-4 pt-3 flex-shrink-0">
+                <TabsList className="inline-flex h-8">
+                  <TabsTrigger value="compose" className="gap-1.5 text-xs h-7 px-3">
+                    <FileText className="h-3 w-3" />
                     Compose
                   </TabsTrigger>
-                  <TabsTrigger 
-                    value="preview" 
+                  <TabsTrigger
+                    value="preview"
                     disabled={currentAnalytics.wordCount === 0}
-                    className="gap-2"
+                    className="gap-1.5 text-xs h-7 px-3"
                   >
-                    <Eye className="h-4 w-4" />
+                    <Eye className="h-3 w-3" />
                     Preview
                   </TabsTrigger>
                 </TabsList>
-                
-                <TabsContent value="compose" className="mt-6 space-y-6">
-                  {/* Form Content */}
+              </div>
+
+              <div className="flex-1 overflow-y-auto px-4 py-3">
+                <TabsContent value="compose" className="mt-0 space-y-4">
                   {activeType === "QuickPost" && <QuickPostForm state={quickPost} />}
                   {activeType === "ShortVideo" && <ShortVideoForm state={shortVideo} />}
                   {activeType === "Article" && (
@@ -256,9 +253,9 @@ export const ComposerDialogContent = memo(function ComposerDialogContent({
                   {activeType === "Poll" && <PollComposerForm state={poll} />}
                   {activeType === "ResearchUpdate" && <ResearchUpdateForm state={researchUpdate} />}
                 </TabsContent>
-                
-                <TabsContent value="preview" className="mt-6">
-                  <PostPreview 
+
+                <TabsContent value="preview" className="mt-0">
+                  <PostPreview
                     user={user}
                     activeType={activeType}
                     analytics={currentAnalytics}
@@ -266,51 +263,55 @@ export const ComposerDialogContent = memo(function ComposerDialogContent({
                     state={state}
                   />
                 </TabsContent>
-              </Tabs>
-            </div>
+              </div>
+            </Tabs>
           </div>
 
-          {/* Enhanced Footer */}
-          <DialogFooter className="flex shrink-0 items-center justify-between gap-3 border-t bg-gradient-to-r from-background to-muted/20 px-6 py-4">
-            <div className="flex items-center gap-4 text-xs text-muted-foreground">
+          {/* Footer */}
+          <DialogFooter className="flex-shrink-0 justify-between border-t bg-muted/20 px-4 py-3">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
               {currentAnalytics.wordCount > 0 && (
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1">
                   <CheckCircle2 className="h-3 w-3 text-green-500" />
-                  <span>Ready to publish</span>
+                  <span>Ready</span>
                 </div>
               )}
-              <span>{helperText}</span>
             </div>
-            
-            <div className="flex items-center gap-3">
-              <Button 
-                type="button" 
-                variant="ghost" 
+
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="ghost"
                 onClick={saveDraft}
-                className="gap-2"
+                className="gap-1.5 h-8 px-3 text-xs"
               >
-                <Save className="h-4 w-4" />
+                <Save className="h-3 w-3" />
                 Save Draft
               </Button>
-              
-              <Button type="button" variant="ghost" onClick={close}>
+
+              <Button
+                type="button"
+                variant="outline"
+                onClick={close}
+                className="h-8 px-3 text-xs"
+              >
                 Cancel
               </Button>
-              
-              <Button 
-                type="button" 
-                onClick={onPost} 
+
+              <Button
+                type="button"
+                onClick={onPost}
                 disabled={!canPost || isSubmitting}
-                className="gap-2 min-w-[120px]"
+                className="gap-1.5 min-w-[80px] h-8 px-3 text-xs"
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-3 w-3 animate-spin" />
                     Publishing...
                   </>
                 ) : (
                   <>
-                    <Share2 className="h-4 w-4" />
+                    <Share2 className="h-3 w-3" />
                     Publish
                   </>
                 )}
@@ -319,37 +320,19 @@ export const ComposerDialogContent = memo(function ComposerDialogContent({
           </DialogFooter>
         </div>
 
-        {/* Enhanced Sidebar */}
-        <div className="w-80 border-l bg-muted/20 overflow-y-auto">
-          <div className="p-4 space-y-4">
-            <h3 className="font-medium text-sm flex items-center gap-2">
-              <BarChart3 className="h-4 w-4" />
+        {/* Right Sidebar - Compact Writing Assistant */}
+        <div className="w-60 border-l bg-muted/10 overflow-y-auto">
+          <div className="p-3">
+            <h3 className="font-medium text-xs flex items-center gap-1 mb-3 text-muted-foreground uppercase tracking-wide">
+              <Sparkles className="h-3 w-3 text-primary" />
               Writing Assistant
             </h3>
-            
-            <PostProgress progress={postProgress} analytics={currentAnalytics} />
-            <WritingTips tips={writingTips} />
-            
-            {/* Community Guidelines */}
-            <Card className="border-0 bg-muted/50">
-              <CardContent className="p-4">
-                <h4 className="text-sm font-medium mb-2">Community Guidelines</h4>
-                <ul className="space-y-1 text-xs text-muted-foreground">
-                  <li className="flex items-start gap-1">
-                    <CheckCircle2 className="h-3 w-3 text-green-500 mt-0.5 flex-shrink-0" />
-                    Share original research insights
-                  </li>
-                  <li className="flex items-start gap-1">
-                    <CheckCircle2 className="h-3 w-3 text-green-500 mt-0.5 flex-shrink-0" />
-                    Respect intellectual property
-                  </li>
-                  <li className="flex items-start gap-1">
-                    <CheckCircle2 className="h-3 w-3 text-green-500 mt-0.5 flex-shrink-0" />
-                    Cite sources appropriately
-                  </li>
-                </ul>
-              </CardContent>
-            </Card>
+
+            <WritingAssistant
+              progress={postProgress}
+              analytics={currentAnalytics}
+              tips={writingTips}
+            />
           </div>
         </div>
       </div>
@@ -357,101 +340,48 @@ export const ComposerDialogContent = memo(function ComposerDialogContent({
   )
 })
 
-// Enhanced Components
-function EnhancedAudienceSelector({ 
-  audience, 
-  onChange 
-}: { 
+function AudienceSelector({
+  audience,
+  onChange
+}: {
   audience: Audience
-  onChange: (audience: Audience) => void 
+  onChange: (audience: Audience) => void
 }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" className="gap-2 min-w-[120px]">
+        <Button variant="outline" size="sm" className="gap-1.5 h-7 px-2 text-xs">
           {audience === "Anyone" ? (
-            <Globe className="h-4 w-4" />
+            <Globe className="h-3 w-3" />
           ) : (
-            <Users className="h-4 w-4" />
+            <Users className="h-3 w-3" />
           )}
           {audience === "Anyone" ? "Public" : "Network"}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel>Who can see this?</DropdownMenuLabel>
+      <DropdownMenuContent align="end" className="w-40">
+        <DropdownMenuLabel className="text-xs">Visibility</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => onChange("Anyone")}>
-          <Globe className="h-4 w-4 mr-3" />
-          <div className="flex flex-col">
-            <span className="font-medium">Public</span>
-            <span className="text-xs text-muted-foreground">Anyone on the platform</span>
-          </div>
+        <DropdownMenuItem onClick={() => onChange("Anyone")} className="text-xs">
+          <Globe className="h-3 w-3 mr-2" />
+          Public
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => onChange("Connections")}>
-          <Users className="h-4 w-4 mr-3" />
-          <div className="flex flex-col">
-            <span className="font-medium">Your Network</span>
-            <span className="text-xs text-muted-foreground">Your connections only</span>
-          </div>
+        <DropdownMenuItem onClick={() => onChange("Connections")} className="text-xs">
+          <Users className="h-3 w-3 mr-2" />
+          Network Only
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )
 }
 
-function EnhancedComposerTypeSelector({
+function PostPreview({
+  user,
   activeType,
-  composerTypes,
-  onSelect,
-}: {
-  activeType: PostType
-  composerTypes: any[]
-  onSelect: (type: PostType) => void
-}) {
-  return (
-    <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
-      {composerTypes.map(({ type, label, helper, icon: Icon, category, color, gradient }) => (
-        <button
-          key={type}
-          type="button"
-          onClick={() => onSelect(type)}
-          className={cn(
-            "relative group p-4 rounded-xl border-2 text-left transition-all duration-200 hover:shadow-md hover:scale-[1.02]",
-            activeType === type 
-              ? "border-primary bg-primary/5 shadow-sm" 
-              : "border-border bg-background hover:border-primary/30"
-          )}
-        >
-          <div className="space-y-2">
-            <div className={cn(
-              "w-8 h-8 rounded-lg flex items-center justify-center transition-colors",
-              activeType === type ? "bg-primary text-primary-foreground" : "bg-muted"
-            )}>
-              <Icon className="h-4 w-4" />
-            </div>
-            <div>
-              <div className="font-medium text-sm">{label}</div>
-              <div className="text-xs text-muted-foreground">{helper}</div>
-            </div>
-          </div>
-          {activeType === type && (
-            <div className="absolute top-2 right-2">
-              <CheckCircle2 className="h-4 w-4 text-primary" />
-            </div>
-          )}
-        </button>
-      ))}
-    </div>
-  )
-}
-
-function PostPreview({ 
-  user, 
-  activeType, 
   analytics,
   audience,
-  state 
-}: { 
+  state
+}: {
   user: any
   activeType: PostType
   analytics: any
@@ -472,37 +402,34 @@ function PostPreview({
   const content = getPreviewContent()
 
   return (
-    <Card className="border-2">
-      <CardContent className="p-6">
+    <Card>
+      <CardContent className="p-4">
         <div className="flex items-start gap-3">
-          <ComposerAvatar user={user} className="h-10 w-10" />
-          <div className="flex-1 space-y-3">
+          <ComposerAvatar user={user} className="h-8 w-8" />
+          <div className="flex-1 space-y-2">
             <div className="flex items-center gap-2">
-              <span className="font-medium">{user?.name || "Your Name"}</span>
-              <Badge variant="outline" className="text-xs">
+              <span className="font-medium text-sm">{user?.name || "Your Name"}</span>
+              <Badge variant="outline" className="text-xs h-4">
                 {activeType}
               </Badge>
-              <span className="text-xs text-muted-foreground">• {audience}</span>
             </div>
-            
-            <div className="prose prose-sm max-w-none">
+
+            <div className="text-sm">
               {content ? (
                 <div className="whitespace-pre-wrap leading-relaxed">
                   {content}
                 </div>
               ) : (
                 <div className="text-muted-foreground italic">
-                  Your {activeType.toLowerCase()} content will appear here...
+                  Your content will appear here...
                 </div>
               )}
             </div>
-            
-            <div className="flex items-center gap-4 pt-2 text-sm text-muted-foreground">
+
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <span>Just now</span>
               <span>•</span>
               <span>{Math.ceil(analytics.readingTime)} min read</span>
-              <span>•</span>
-              <span>{audience === "Anyone" ? "Public" : "Network"}</span>
             </div>
           </div>
         </div>

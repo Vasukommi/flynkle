@@ -69,7 +69,6 @@ import { useAuthStore } from "@/store/auth-store"
 import { useRolesStore } from "@/store/roles-store"
 import type { AuthUser } from "@/lib/api/auth"
 
-// Enhanced schema with better validation
 const profileVisibilities = ["public", "private", "members"] as const
 
 const profileFormSchema = z.object({
@@ -117,7 +116,6 @@ const profileFormSchema = z.object({
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>
 
-// Helper functions
 function buildInitialValues(user: AuthUser | null): ProfileFormValues {
   if (!user) {
     return {
@@ -177,7 +175,6 @@ function getInitials(name: string, email: string): string {
   return email ? email[0].toUpperCase() : "U"
 }
 
-// Calculate profile completion percentage
 function calculateProfileCompletion(values: ProfileFormValues): number {
   const fields = [
     values.firstName,
@@ -195,7 +192,6 @@ function calculateProfileCompletion(values: ProfileFormValues): number {
   return Math.round((filledFields / fields.length) * 100)
 }
 
-// Enhanced skeleton loader
 function ProfilePageSkeleton() {
   return (
     <div className="flex flex-1 flex-col gap-6 p-4 md:p-8 max-w-4xl mx-auto pb-24">
@@ -231,7 +227,6 @@ function ProfilePageSkeleton() {
   )
 }
 
-// Profile completion indicator
 function ProfileCompletionIndicator({ completion }: { completion: number }) {
   return (
     <div className="space-y-2">
@@ -244,7 +239,6 @@ function ProfileCompletionIndicator({ completion }: { completion: number }) {
   )
 }
 
-// Avatar upload component
 function AvatarUpload({
   avatarPreview,
   resolvedName,
@@ -315,7 +309,6 @@ function AvatarUpload({
   )
 }
 
-// FIXED: Sticky Footer Component for better UX
 function StickyFormFooter({
   hasChanges,
   isSubmitting,
@@ -400,7 +393,6 @@ export default function ProfilePage() {
     return parts.length > 0 ? parts : user?.email ?? ""
   }, [user])
 
-  // FIXED: Properly typed form with no control type issues
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
     defaultValues: buildInitialValues(user),
@@ -519,493 +511,541 @@ export default function ProfilePage() {
 
   return (
     <TooltipProvider>
-      {/* Main content with bottom padding to account for sticky footer */}
-      <div className="flex flex-1 flex-col gap-8 p-4 md:p-8 max-w-4xl mx-auto pb-24">
-        {/* Header */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight">Profile Settings</h1>
-              <p className="text-muted-foreground">
-                Manage your account information and preferences
-              </p>
+      <div className="flex flex-1 flex-col">
+        <div className="flex-1 overflow-y-auto">
+          <div className="max-w-4xl mx-auto p-4 md:p-8 space-y-8">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h1 className="text-3xl font-bold tracking-tight">Profile Settings</h1>
+                  <p className="text-muted-foreground">
+                    Manage your account information and preferences
+                  </p>
+                </div>
+                <Badge variant={profileCompletion === 100 ? "default" : "secondary"} className="gap-1">
+                  {profileCompletion === 100 ? (
+                    <Check className="h-3 w-3" />
+                  ) : (
+                    <User className="h-3 w-3" />
+                  )}
+                  {profileCompletion}% Complete
+                </Badge>
+              </div>
+              <ProfileCompletionIndicator completion={profileCompletion} />
             </div>
-            <Badge variant={profileCompletion === 100 ? "default" : "secondary"} className="gap-1">
-              {profileCompletion === 100 ? (
-                <Check className="h-3 w-3" />
-              ) : (
-                <User className="h-3 w-3" />
-              )}
-              {profileCompletion}% Complete
-            </Badge>
-          </div>
-          <ProfileCompletionIndicator completion={profileCompletion} />
-        </div>
-
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            {/* Public Profile Section */}
-            <Card className="border-2">
-              <CardHeader className="pb-4">
-                <div className="flex items-center gap-2">
-                  <User className="h-5 w-5 text-primary" />
-                  <CardTitle>Public Profile</CardTitle>
-                </div>
-                <CardDescription>
-                  This information will be visible to other members of the platform
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-8">
-                <AvatarUpload
-                  avatarPreview={avatarPreview}
-                  resolvedName={resolvedName}
-                  initials={initials}
-                  onSelectFile={handleSelectFile}
-                  onRemoveFile={handleRemoveFile}
-                  fileInputRef={fileInputRef}
-                  hasFile={avatarFile !== null || avatarPreview !== null}
-                />
-
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={handleFileChange}
-                />
-
-                <Separator />
-
-                <div className="grid gap-6 md:grid-cols-2">
-                  <FormField
-                    control={form.control}
-                    name="firstName"
-                    render={({ field }) => (
-                      <FormItem className="space-y-3">
-                        <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                          <User className="h-4 w-4 text-muted-foreground" />
-                          First name
-                        </FormLabel>
-                        <FormControl>
-                          <Input
-                            placeholder="Enter your first name"
-                            {...field}
-                            className="h-11"
-                          />
-                        </FormControl>
-                        <FormDescription className="text-xs">Your given name</FormDescription>
-                        <FormMessage className="text-xs" />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="lastName"
-                    render={({ field }) => (
-                      <FormItem className="space-y-3">
-                        <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                          <User className="h-4 w-4 text-muted-foreground" />
-                          Last name
-                        </FormLabel>
-                        <FormControl>
-                          <Input
-                            placeholder="Enter your last name"
-                            {...field}
-                            className="h-11"
-                          />
-                        </FormControl>
-                        <FormDescription className="text-xs">Your family name</FormDescription>
-                        <FormMessage className="text-xs" />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <FormField
-                  control={form.control}
-                  name="headline"
-                  render={({ field }) => (
-                    <FormItem className="space-y-3">
-                      <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                        Professional headline
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="e.g., Senior Research Scientist at MIT"
-                          {...field}
-                          className="h-11"
-                          maxLength={120}
-                        />
-                      </FormControl>
-                      <FormDescription className="text-xs">
-                        A brief title that describes your professional identity (120 characters max)
-                      </FormDescription>
-                      <FormMessage className="text-xs" />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="bio"
-                  render={({ field }) => (
-                    <FormItem className="space-y-3">
-                      <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                        Bio
-                      </FormLabel>
-                      <FormControl>
-                        <Textarea
-                          placeholder="Share your research interests, expertise, and what drives your work..."
-                          className="min-h-[120px] resize-none"
-                          maxLength={500}
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormDescription className="text-xs">
-                        Tell others about yourself, your research interests, and background (500 characters max)
-                      </FormDescription>
-                      <FormMessage className="text-xs" />
-                    </FormItem>
-                  )}
-                />
-              </CardContent>
-            </Card>
-
-            {/* Professional Details Section */}
-            <Card>
-              <CardHeader>
-                <div className="flex items-center gap-2">
-                  <Building className="h-5 w-5 text-primary" />
-                  <CardTitle>Professional Details</CardTitle>
-                </div>
-                <CardDescription>
-                  Information about your professional background and research interests
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="grid gap-6 md:grid-cols-2">
-                <FormField
-                  control={form.control}
-                  name="institution"
-                  render={({ field }) => (
-                    <FormItem className="space-y-3">
-                      <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                        <Building className="h-4 w-4 text-muted-foreground" />
-                        Institution
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="e.g., Massachusetts Institute of Technology"
-                          {...field}
-                          className="h-11"
-                        />
-                      </FormControl>
-                      <FormDescription className="text-xs">
-                        Your affiliated university or organization
-                      </FormDescription>
-                      <FormMessage className="text-xs" />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="department"
-                  render={({ field }) => (
-                    <FormItem className="space-y-3">
-                      <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                        Department/Faculty
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="e.g., Computer Science"
-                          {...field}
-                          className="h-11"
-                        />
-                      </FormControl>
-                      <FormDescription className="text-xs">
-                        Your department or faculty
-                      </FormDescription>
-                      <FormMessage className="text-xs" />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="position"
-                  render={({ field }) => (
-                    <FormItem className="space-y-3">
-                      <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                        Position
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="e.g., Associate Professor"
-                          {...field}
-                          className="h-11"
-                        />
-                      </FormControl>
-                      <FormDescription className="text-xs">
-                        Your current role or title
-                      </FormDescription>
-                      <FormMessage className="text-xs" />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="primaryCollaborationInterest"
-                  render={({ field }) => (
-                    <FormItem className="space-y-3">
-                      <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                        Collaboration Interest
-                      </FormLabel>
-                      <Select onValueChange={field.onChange} value={field.value}>
-                        <FormControl>
-                          <SelectTrigger className="h-11">
-                            <SelectValue placeholder="Select your primary interest" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="mentorship">Mentorship</SelectItem>
-                          <SelectItem value="co-authoring">Co-authoring</SelectItem>
-                          <SelectItem value="industry-projects">Industry Projects</SelectItem>
-                          <SelectItem value="research-collaboration">Research Collaboration</SelectItem>
-                          <SelectItem value="funding-opportunities">Funding Opportunities</SelectItem>
-                          <SelectItem value="peer-review">Peer Review</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormDescription className="text-xs">
-                        What type of collaborations are you most interested in?
-                      </FormDescription>
-                      <FormMessage className="text-xs" />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="orcidId"
-                  render={({ field }) => (
-                    <FormItem className="space-y-3">
-                      <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                        ORCID ID
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="0000-0000-0000-0000"
-                          {...field}
-                          className="h-11"
-                        />
-                      </FormControl>
-                      <FormDescription className="text-xs">
-                        Your Open Researcher and Contributor ID
-                      </FormDescription>
-                      <FormMessage className="text-xs" />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="orcidPublicationCount"
-                  render={({ field }) => (
-                    <FormItem className="space-y-3">
-                      <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                        Publication Count
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          placeholder="0"
-                          {...field}
-                          className="h-11"
-                          min="0"
-                        />
-                      </FormControl>
-                      <FormDescription className="text-xs">
-                        Number of publications linked to your ORCID
-                      </FormDescription>
-                      <FormMessage className="text-xs" />
-                    </FormItem>
-                  )}
-                />
-              </CardContent>
-            </Card>
-
-            {/* Account Settings Section */}
-            <Card>
-              <CardHeader>
-                <div className="flex items-center gap-2">
-                  <Eye className="h-5 w-5 text-primary" />
-                  <CardTitle>Privacy & Settings</CardTitle>
-                </div>
-                <CardDescription>
-                  Control your account preferences and visibility settings
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="grid gap-6 md:grid-cols-2">
-                  <div className="space-y-3">
-                    <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                      <Mail className="h-4 w-4 text-muted-foreground" />
-                      Email address
-                    </FormLabel>
-                    <Input
-                      value={user.email}
-                      disabled
-                      readOnly
-                      className="bg-muted h-11"
+  
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                <Card className="border-2">
+                  <CardHeader className="pb-4">
+                    <div className="flex items-center gap-2">
+                      <User className="h-5 w-5 text-primary" />
+                      <CardTitle>Public Profile</CardTitle>
+                    </div>
+                    <CardDescription>
+                      This information will be visible to other members of the platform
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-8">
+                    <AvatarUpload
+                      avatarPreview={avatarPreview}
+                      resolvedName={resolvedName}
+                      initials={initials}
+                      onSelectFile={handleSelectFile}
+                      onRemoveFile={handleRemoveFile}
+                      fileInputRef={fileInputRef}
+                      hasFile={avatarFile !== null || avatarPreview !== null}
                     />
-                    <FormDescription className="text-xs">
-                      Email cannot be changed from this form
-                    </FormDescription>
-                  </div>
-
-                  {roles && roles.length > 0 && (
+  
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handleFileChange}
+                    />
+  
+                    <Separator />
+  
+                    <div className="grid gap-6 md:grid-cols-2">
+                      <FormField
+                        control={form.control}
+                        name="firstName"
+                        render={({ field }) => (
+                          <FormItem className="space-y-3">
+                            <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                              <User className="h-4 w-4 text-muted-foreground" />
+                              First name
+                            </FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder="Enter your first name"
+                                {...field}
+                                className="h-11"
+                              />
+                            </FormControl>
+                            <FormDescription className="text-xs">Your given name</FormDescription>
+                            <FormMessage className="text-xs" />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="lastName"
+                        render={({ field }) => (
+                          <FormItem className="space-y-3">
+                            <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                              <User className="h-4 w-4 text-muted-foreground" />
+                              Last name
+                            </FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder="Enter your last name"
+                                {...field}
+                                className="h-11"
+                              />
+                            </FormControl>
+                            <FormDescription className="text-xs">Your family name</FormDescription>
+                            <FormMessage className="text-xs" />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+  
                     <FormField
                       control={form.control}
-                      name="roleId"
+                      name="headline"
                       render={({ field }) => (
                         <FormItem className="space-y-3">
                           <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                            Role
+                            Professional headline
                           </FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value || undefined}>
-                            <FormControl>
-                              <SelectTrigger className="h-11">
-                                <SelectValue placeholder="Select your role" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {roles.map((role) => (
-                                <SelectItem key={role.id} value={role.id.toString()}>
-                                  {role.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                          <FormControl>
+                            <Input
+                              placeholder="e.g., Senior Research Scientist at MIT"
+                              {...field}
+                              className="h-11"
+                              maxLength={120}
+                            />
+                          </FormControl>
                           <FormDescription className="text-xs">
-                            Your role on the platform
+                            A brief title that describes your professional identity (120 characters max)
                           </FormDescription>
                           <FormMessage className="text-xs" />
                         </FormItem>
                       )}
                     />
-                  )}
-
-                  <FormField
-                    control={form.control}
-                    name="timezone"
-                    render={({ field }) => (
-                      <FormItem className="space-y-3">
-                        <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                          <Clock className="h-4 w-4 text-muted-foreground" />
-                          Time zone
-                        </FormLabel>
-                        <FormControl>
-                          <Input
-                            placeholder="e.g., America/New_York"
-                            {...field}
-                            className="h-11"
-                          />
-                        </FormControl>
-                        <FormDescription className="text-xs">
-                          Your local time zone for scheduling
-                        </FormDescription>
-                        <FormMessage className="text-xs" />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="profileVisibility"
-                    render={({ field }) => (
-                      <FormItem className="space-y-3">
-                        <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                          <Eye className="h-4 w-4 text-muted-foreground" />
-                          Profile visibility
-                        </FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
-                          <FormControl>
-                            <SelectTrigger className="h-11">
-                              <SelectValue placeholder="Select visibility" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="public">
-                              <div className="flex items-center gap-2">
-                                <Eye className="h-4 w-4" />
-                                Public - Visible to everyone
-                              </div>
-                            </SelectItem>
-                            <SelectItem value="members">
-                              <div className="flex items-center gap-2">
-                                <User className="h-4 w-4" />
-                                Members - Visible to platform members only
-                              </div>
-                            </SelectItem>
-                            <SelectItem value="private">
-                              <div className="flex items-center gap-2">
-                                <EyeOff className="h-4 w-4" />
-                                Private - Only visible to you
-                              </div>
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormDescription className="text-xs">
-                          Control who can view your profile
-                        </FormDescription>
-                        <FormMessage className="text-xs" />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <Separator />
-
-                <FormField
-                  control={form.control}
-                  name="openToContact"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-6 shadow-sm">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <Mail className="h-4 w-4 text-muted-foreground" />
-                          <FormLabel className="text-base font-medium">
-                            Open to contact
+  
+                    <FormField
+                      control={form.control}
+                      name="bio"
+                      render={({ field }) => (
+                        <FormItem className="space-y-3">
+                          <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                            Bio
                           </FormLabel>
-                        </div>
-                        <FormDescription className="text-sm">
-                          Allow other members to send you collaboration requests and messages
+                          <FormControl>
+                            <Textarea
+                              placeholder="Share your research interests, expertise, and what drives your work..."
+                              className="min-h-[120px] resize-none"
+                              maxLength={500}
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormDescription className="text-xs">
+                            Tell others about yourself, your research interests, and background (500 characters max)
+                          </FormDescription>
+                          <FormMessage className="text-xs" />
+                        </FormItem>
+                      )}
+                    />
+                  </CardContent>
+                </Card>
+  
+                <Card>
+                  <CardHeader>
+                    <div className="flex items-center gap-2">
+                      <Building className="h-5 w-5 text-primary" />
+                      <CardTitle>Professional Details</CardTitle>
+                    </div>
+                    <CardDescription>
+                      Information about your professional background and research interests
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="grid gap-6 md:grid-cols-2">
+                    <FormField
+                      control={form.control}
+                      name="institution"
+                      render={({ field }) => (
+                        <FormItem className="space-y-3">
+                          <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                            <Building className="h-4 w-4 text-muted-foreground" />
+                            Institution
+                          </FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="e.g., Massachusetts Institute of Technology"
+                              {...field}
+                              className="h-11"
+                            />
+                          </FormControl>
+                          <FormDescription className="text-xs">
+                            Your affiliated university or organization
+                          </FormDescription>
+                          <FormMessage className="text-xs" />
+                        </FormItem>
+                      )}
+                    />
+  
+                    <FormField
+                      control={form.control}
+                      name="department"
+                      render={({ field }) => (
+                        <FormItem className="space-y-3">
+                          <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                            Department/Faculty
+                          </FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="e.g., Computer Science"
+                              {...field}
+                              className="h-11"
+                            />
+                          </FormControl>
+                          <FormDescription className="text-xs">
+                            Your department or faculty
+                          </FormDescription>
+                          <FormMessage className="text-xs" />
+                        </FormItem>
+                      )}
+                    />
+  
+                    <FormField
+                      control={form.control}
+                      name="position"
+                      render={({ field }) => (
+                        <FormItem className="space-y-3">
+                          <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                            Position
+                          </FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="e.g., Associate Professor"
+                              {...field}
+                              className="h-11"
+                            />
+                          </FormControl>
+                          <FormDescription className="text-xs">
+                            Your current role or title
+                          </FormDescription>
+                          <FormMessage className="text-xs" />
+                        </FormItem>
+                      )}
+                    />
+  
+                    <FormField
+                      control={form.control}
+                      name="primaryCollaborationInterest"
+                      render={({ field }) => (
+                        <FormItem className="space-y-3">
+                          <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                            Collaboration Interest
+                          </FormLabel>
+                          <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                              <SelectTrigger className="h-11">
+                                <SelectValue placeholder="Select your primary interest" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="mentorship">Mentorship</SelectItem>
+                              <SelectItem value="co-authoring">Co-authoring</SelectItem>
+                              <SelectItem value="industry-projects">Industry Projects</SelectItem>
+                              <SelectItem value="research-collaboration">Research Collaboration</SelectItem>
+                              <SelectItem value="funding-opportunities">Funding Opportunities</SelectItem>
+                              <SelectItem value="peer-review">Peer Review</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormDescription className="text-xs">
+                            What type of collaborations are you most interested in?
+                          </FormDescription>
+                          <FormMessage className="text-xs" />
+                        </FormItem>
+                      )}
+                    />
+  
+                    <FormField
+                      control={form.control}
+                      name="orcidId"
+                      render={({ field }) => (
+                        <FormItem className="space-y-3">
+                          <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                            ORCID ID
+                          </FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="0000-0000-0000-0000"
+                              {...field}
+                              className="h-11"
+                            />
+                          </FormControl>
+                          <FormDescription className="text-xs">
+                            Your Open Researcher and Contributor ID
+                          </FormDescription>
+                          <FormMessage className="text-xs" />
+                        </FormItem>
+                      )}
+                    />
+  
+                    <FormField
+                      control={form.control}
+                      name="orcidPublicationCount"
+                      render={({ field }) => (
+                        <FormItem className="space-y-3">
+                          <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                            Publication Count
+                          </FormLabel>
+                          <FormControl>
+                            <Input
+                              type="number"
+                              placeholder="0"
+                              {...field}
+                              className="h-11"
+                              min="0"
+                            />
+                          </FormControl>
+                          <FormDescription className="text-xs">
+                            Number of publications linked to your ORCID
+                          </FormDescription>
+                          <FormMessage className="text-xs" />
+                        </FormItem>
+                      )}
+                    />
+                  </CardContent>
+                </Card>
+  
+                <Card>
+                  <CardHeader>
+                    <div className="flex items-center gap-2">
+                      <Eye className="h-5 w-5 text-primary" />
+                      <CardTitle>Privacy & Settings</CardTitle>
+                    </div>
+                    <CardDescription>
+                      Control your account preferences and visibility settings
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    <div className="grid gap-6 md:grid-cols-2">
+                      <div className="space-y-3">
+                        <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                          <Mail className="h-4 w-4 text-muted-foreground" />
+                          Email address
+                        </FormLabel>
+                        <Input
+                          value={user.email}
+                          disabled
+                          readOnly
+                          className="bg-muted h-11"
+                        />
+                        <FormDescription className="text-xs">
+                          Email cannot be changed from this form
                         </FormDescription>
                       </div>
-                      <FormControl>
-                        <Switch
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                          aria-label="Toggle contact availability"
+  
+                      {roles && roles.length > 0 && (
+                        <FormField
+                          control={form.control}
+                          name="roleId"
+                          render={({ field }) => (
+                            <FormItem className="space-y-3">
+                              <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                                Role
+                              </FormLabel>
+                              <Select onValueChange={field.onChange} value={field.value || undefined}>
+                                <FormControl>
+                                  <SelectTrigger className="h-11">
+                                    <SelectValue placeholder="Select your role" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  {roles.map((role) => (
+                                    <SelectItem key={role.id} value={role.id.toString()}>
+                                      {role.name}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <FormDescription className="text-xs">
+                                Your role on the platform
+                              </FormDescription>
+                              <FormMessage className="text-xs" />
+                            </FormItem>
+                          )}
                         />
-                      </FormControl>
-                    </FormItem>
+                      )}
+  
+                      <FormField
+                        control={form.control}
+                        name="timezone"
+                        render={({ field }) => (
+                          <FormItem className="space-y-3">
+                            <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                              <Clock className="h-4 w-4 text-muted-foreground" />
+                              Time zone
+                            </FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder="e.g., America/New_York"
+                                {...field}
+                                className="h-11"
+                              />
+                            </FormControl>
+                            <FormDescription className="text-xs">
+                              Your local time zone for scheduling
+                            </FormDescription>
+                            <FormMessage className="text-xs" />
+                          </FormItem>
+                        )}
+                      />
+  
+                      <FormField
+                        control={form.control}
+                        name="profileVisibility"
+                        render={({ field }) => (
+                          <FormItem className="space-y-3">
+                            <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                              <Eye className="h-4 w-4 text-muted-foreground" />
+                              Profile visibility
+                            </FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value}>
+                              <FormControl>
+                                <SelectTrigger className="h-11">
+                                  <SelectValue placeholder="Select visibility" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                <SelectItem value="public">
+                                  <div className="flex items-center gap-2">
+                                    <Eye className="h-4 w-4" />
+                                    Public - Visible to everyone
+                                  </div>
+                                </SelectItem>
+                                <SelectItem value="members">
+                                  <div className="flex items-center gap-2">
+                                    <User className="h-4 w-4" />
+                                    Members - Visible to platform members only
+                                  </div>
+                                </SelectItem>
+                                <SelectItem value="private">
+                                  <div className="flex items-center gap-2">
+                                    <EyeOff className="h-4 w-4" />
+                                    Private - Only visible to you
+                                  </div>
+                                </SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <FormDescription className="text-xs">
+                              Control who can view your profile
+                            </FormDescription>
+                            <FormMessage className="text-xs" />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+  
+                    <Separator />
+  
+                    <FormField
+                      control={form.control}
+                      name="openToContact"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-6 shadow-sm">
+                          <div className="space-y-1">
+                            <div className="flex items-center gap-2">
+                              <Mail className="h-4 w-4 text-muted-foreground" />
+                              <FormLabel className="text-base font-medium">
+                                Open to contact
+                              </FormLabel>
+                            </div>
+                            <FormDescription className="text-sm">
+                              Allow other members to send you collaboration requests and messages
+                            </FormDescription>
+                          </div>
+                          <FormControl>
+                            <Switch
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                              aria-label="Toggle contact availability"
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                  </CardContent>
+                </Card>
+              </form>
+            </Form>
+          </div>
+        </div>
+  
+        {(hasChanges || formErrors) && (
+          <div className="border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky bottom-0">
+            <div className="max-w-4xl mx-auto px-4 py-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  {formErrors ? (
+                    <>
+                      <X className="h-4 w-4 text-destructive" />
+                      Please fix the errors above
+                    </>
+                  ) : hasChanges ? (
+                    <>
+                      <Clock className="h-4 w-4 text-amber-500" />
+                      You have unsaved changes
+                    </>
+                  ) : (
+                    <>
+                      <Check className="h-4 w-4 text-green-500" />
+                      All changes saved
+                    </>
                   )}
-                />
-              </CardContent>
-            </Card>
-          </form>
-        </Form>
+                </div>
+  
+                <div className="flex gap-3">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleReset}
+                    disabled={!hasChanges || isSubmitting}
+                    size="sm"
+                  >
+                    Reset
+                  </Button>
+                  <Button
+                    onClick={form.handleSubmit(onSubmit)}
+                    disabled={!hasChanges || isSubmitting || formErrors}
+                    size="sm"
+                    className="gap-2"
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Saving...
+                      </>
+                    ) : (
+                      <>
+                        <Check className="h-4 w-4" />
+                        Save changes
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
-
-      {/* FIXED: Sticky Footer with proper z-index and backdrop blur */}
-      <StickyFormFooter
-        hasChanges={hasChanges}
-        isSubmitting={isSubmitting}
-        formErrors={formErrors}
-        onReset={handleReset}
-        onSubmit={handleSubmitWrapper}
-      />
     </TooltipProvider>
   )
+  
 }

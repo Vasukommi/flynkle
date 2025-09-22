@@ -60,7 +60,6 @@ import type {
 } from "./use-create-post-composer-state"
 import { Switch } from "@radix-ui/react-switch"
 
-// Enhanced Analytics Display Component
 function AnalyticsDisplay({ analytics }: { analytics: any }) {
   const { wordCount, characterCount, readingTime, engagementPotential, sentiment } = analytics
   
@@ -112,8 +111,7 @@ function AnalyticsDisplay({ analytics }: { analytics: any }) {
   )
 }
 
-// Tag Management Component
-function TagInput({ 
+function TagInput({
   tags, 
   onAddTag, 
   onRemoveTag, 
@@ -203,7 +201,6 @@ export const QuickPostForm = memo(function QuickPostForm({ state }: QuickPostFor
 
   return (
     <div className="space-y-4">
-      {/* Main Content Input */}
       <div className="relative">
         <textarea
           value={text}
@@ -217,7 +214,6 @@ export const QuickPostForm = memo(function QuickPostForm({ state }: QuickPostFor
         </div>
       </div>
 
-      {/* Media Attachments */}
       {attachments.length > 0 && (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {attachments.map((attachment) => (
@@ -228,7 +224,6 @@ export const QuickPostForm = memo(function QuickPostForm({ state }: QuickPostFor
                 className="h-32 w-full object-cover transition-transform group-hover:scale-105" 
               />
               
-              {/* Upload Status Overlay */}
               {attachment.status === "uploading" && (
                 <div className="absolute inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center">
                   <div className="text-center text-white">
@@ -247,7 +242,6 @@ export const QuickPostForm = memo(function QuickPostForm({ state }: QuickPostFor
                 </div>
               )}
 
-              {/* Remove Button */}
               <Button
                 type="button"
                 size="icon"
@@ -262,7 +256,6 @@ export const QuickPostForm = memo(function QuickPostForm({ state }: QuickPostFor
         </div>
       )}
 
-      {/* Action Buttons */}
       <div className="flex flex-wrap items-center gap-2">
         <Tooltip>
           <TooltipTrigger asChild>
@@ -286,11 +279,9 @@ export const QuickPostForm = memo(function QuickPostForm({ state }: QuickPostFor
         </Button>
       </div>
 
-      {/* Enhanced Metadata Section */}
       <div className="space-y-3">
         <Separator />
         
-        {/* Tags */}
         <TagInput
           tags={tags}
           onAddTag={addTag}
@@ -298,11 +289,9 @@ export const QuickPostForm = memo(function QuickPostForm({ state }: QuickPostFor
           placeholder="Add tags to improve discoverability..."
         />
 
-        {/* Analytics */}
         <AnalyticsDisplay analytics={analytics} />
       </div>
 
-      {/* Hidden File Input */}
       <input
         ref={fileInputRef}
         type="file"
@@ -336,7 +325,6 @@ export const ShortVideoForm = memo(function ShortVideoForm({ state }: ShortVideo
 
   return (
     <div className="space-y-4">
-      {/* Caption Input */}
       <div className="relative">
         <textarea
           value={caption}
@@ -350,7 +338,6 @@ export const ShortVideoForm = memo(function ShortVideoForm({ state }: ShortVideo
         </div>
       </div>
 
-      {/* Video Upload Area */}
       <div className="rounded-xl border-2 border-dashed border-border/50 p-6 text-center bg-muted/20">
         {attachment ? (
           <div className="relative max-w-md mx-auto">
@@ -360,7 +347,6 @@ export const ShortVideoForm = memo(function ShortVideoForm({ state }: ShortVideo
               className="w-full h-48 rounded-lg object-cover bg-black" 
             />
             
-            {/* Upload Status */}
             {uploadStatus === "uploading" && (
               <div className="absolute inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center rounded-lg">
                 <div className="text-center text-white">
@@ -380,7 +366,6 @@ export const ShortVideoForm = memo(function ShortVideoForm({ state }: ShortVideo
               </div>
             )}
 
-            {/* Remove Button */}
             <Button
               type="button"
               size="icon"
@@ -414,7 +399,6 @@ export const ShortVideoForm = memo(function ShortVideoForm({ state }: ShortVideo
         )}
       </div>
 
-      {/* Video Metadata */}
       <div className="space-y-3">
         <Separator />
         
@@ -433,7 +417,6 @@ export const ShortVideoForm = memo(function ShortVideoForm({ state }: ShortVideo
   )
 })
 
-// Research Update Form Component
 interface ResearchUpdateFormProps {
   state: ResearchUpdateComposerState
 }
@@ -463,7 +446,6 @@ export const ResearchUpdateForm = memo(function ResearchUpdateForm({ state }: Re
 
   return (
     <div className="space-y-6">
-      {/* Update Type Selector */}
       <div className="space-y-3">
         <label className="text-sm font-medium">Update Type</label>
         <Select value={updateType} onValueChange={setUpdateType}>
@@ -480,7 +462,6 @@ export const ResearchUpdateForm = memo(function ResearchUpdateForm({ state }: Re
         </Select>
       </div>
 
-      {/* Research Area */}
       <div className="space-y-2">
         <label className="text-sm font-medium">Research Area</label>
         <Input
@@ -490,7 +471,6 @@ export const ResearchUpdateForm = memo(function ResearchUpdateForm({ state }: Re
         />
       </div>
 
-      {/* Main Content */}
       <div className="space-y-2">
         <label className="text-sm font-medium">Research Update</label>
         <textarea
@@ -502,7 +482,6 @@ export const ResearchUpdateForm = memo(function ResearchUpdateForm({ state }: Re
         />
       </div>
 
-      {/* File Attachments */}
       {attachments.length > 0 && (
         <div className="space-y-2">
           <label className="text-sm font-medium">Attached Files</label>
@@ -512,7 +491,7 @@ export const ResearchUpdateForm = memo(function ResearchUpdateForm({ state }: Re
                 <FileText className="h-5 w-5 text-muted-foreground" />
                 <div className="flex-1">
                   <div className="font-medium text-sm">{attachment.name}</div>
-                  <div className="text-xs text-muted-foreground">
+                  <div className="text-xs text-primary-muted">
                     {attachment.status === "uploading" ? "Uploading..." : 
                      attachment.status === "error" ? "Upload failed" : 
                      "Ready"}
@@ -532,7 +511,6 @@ export const ResearchUpdateForm = memo(function ResearchUpdateForm({ state }: Re
         </div>
       )}
 
-      {/* Action Buttons */}
       <div className="flex flex-wrap gap-2">
         <Button 
           type="button" 
@@ -546,14 +524,12 @@ export const ResearchUpdateForm = memo(function ResearchUpdateForm({ state }: Re
         </Button>
       </div>
 
-      {/* Research Metadata */}
       <div className="space-y-4 p-4 rounded-lg bg-muted/20 border">
         <h4 className="font-medium text-sm flex items-center gap-2">
           <Target className="h-4 w-4" />
           Research Metadata
         </h4>
 
-        {/* Collaborators */}
         <div className="space-y-2">
           <label className="text-xs font-medium text-muted-foreground">Collaborators</label>
           <TagInput
@@ -564,7 +540,6 @@ export const ResearchUpdateForm = memo(function ResearchUpdateForm({ state }: Re
           />
         </div>
 
-        {/* Linked Publications */}
         <div className="space-y-2">
           <label className="text-xs font-medium text-muted-foreground">Related Publications</label>
           <TagInput
@@ -575,7 +550,6 @@ export const ResearchUpdateForm = memo(function ResearchUpdateForm({ state }: Re
           />
         </div>
 
-        {/* Funding Source */}
         <div className="space-y-2">
           <label className="text-xs font-medium text-muted-foreground">Funding Source (Optional)</label>
           <Input
@@ -587,7 +561,6 @@ export const ResearchUpdateForm = memo(function ResearchUpdateForm({ state }: Re
         </div>
       </div>
 
-      {/* Analytics */}
       <AnalyticsDisplay analytics={analytics} />
 
       <input
@@ -602,8 +575,6 @@ export const ResearchUpdateForm = memo(function ResearchUpdateForm({ state }: Re
   )
 })
 
-// Keep existing ArticleComposerForm and PollComposerForm with minor enhancements...
-// [Previous ArticleComposerForm and PollComposerForm code remains the same but with added analytics]
 
 interface ArticleComposerFormProps {
   state: ArticleComposerState
@@ -642,7 +613,6 @@ export const ArticleComposerForm = memo(function ArticleComposerForm({
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <div className="text-sm font-medium uppercase tracking-wide text-muted-foreground flex items-center gap-2">
@@ -749,7 +719,6 @@ export const ArticleComposerForm = memo(function ArticleComposerForm({
         </div>
       </div>
 
-      {/* Article Fields */}
       <div className="space-y-4">
         <Input 
           value={title} 
@@ -775,7 +744,6 @@ export const ArticleComposerForm = memo(function ArticleComposerForm({
         />
       </div>
 
-      {/* Cover Image Section */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <label className="text-sm font-medium">Cover Image</label>
@@ -839,7 +807,6 @@ export const ArticleComposerForm = memo(function ArticleComposerForm({
         )}
       </div>
 
-      {/* Article Metadata */}
       <div className="space-y-4 p-4 rounded-lg bg-muted/20 border">
         <h4 className="font-medium text-sm">Article Settings</h4>
         
@@ -858,7 +825,6 @@ export const ArticleComposerForm = memo(function ArticleComposerForm({
         />
       </div>
 
-      {/* Analytics */}
       <AnalyticsDisplay analytics={analytics} />
 
       <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={onCoverChange} />
@@ -889,7 +855,6 @@ export const PollComposerForm = memo(function PollComposerForm({ state }: PollCo
 
   return (
     <div className="space-y-6">
-      {/* Poll Question */}
       <div className="space-y-2">
         <label className="text-sm font-medium">Poll Question</label>
         <Input 
@@ -900,7 +865,6 @@ export const PollComposerForm = memo(function PollComposerForm({ state }: PollCo
         />
       </div>
 
-      {/* Poll Options */}
       <div className="space-y-3">
         <label className="text-sm font-medium">Answer Options</label>
         <div className="space-y-2">
@@ -938,7 +902,6 @@ export const PollComposerForm = memo(function PollComposerForm({ state }: PollCo
         )}
       </div>
 
-      {/* Poll Settings */}
       <div className="space-y-4 p-4 rounded-lg bg-muted/20 border">
         <h4 className="font-medium text-sm">Poll Settings</h4>
         
@@ -971,7 +934,6 @@ export const PollComposerForm = memo(function PollComposerForm({ state }: PollCo
         </div>
       </div>
 
-      {/* Analytics */}
       <AnalyticsDisplay analytics={analytics} />
     </div>
   )

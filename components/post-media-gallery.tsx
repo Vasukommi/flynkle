@@ -240,11 +240,7 @@ function MediaViewer({ open, onOpenChange, attachments, index, onNext, onPrev }:
   const exitFullscreen = useCallback(async () => {
     if (typeof document === "undefined") return
     if (document.fullscreenElement) {
-      try {
-        await document.exitFullscreen()
-      } catch {
-        // ignore
-      }
+      await document.exitFullscreen().catch(() => undefined)
     }
   }, [])
 
@@ -256,11 +252,7 @@ function MediaViewer({ open, onOpenChange, attachments, index, onNext, onPrev }:
     if (document.fullscreenElement === node) {
       await exitFullscreen()
     } else {
-      try {
-        await node.requestFullscreen()
-      } catch {
-        // ignore
-      }
+      await node.requestFullscreen().catch(() => undefined)
     }
   }, [exitFullscreen])
 
