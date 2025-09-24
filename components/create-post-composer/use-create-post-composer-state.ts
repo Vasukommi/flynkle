@@ -848,7 +848,7 @@ export function useCreatePostComposerState(): CreatePostComposerState {
         const localPreview = URL.createObjectURL(file)
         const attachment: MediaAttachmentState = {
           id,
-          kind: file.type.startsWith("image/") ? "image" : "document",
+          kind: file.type.startsWith("image/") ? "image" : "file",
           name: file.name,
           mime: file.type || "application/octet-stream",
           size: file.size,
@@ -859,7 +859,7 @@ export function useCreatePostComposerState(): CreatePostComposerState {
 
         setResearchAttachments((previous) => [...previous, attachment])
 
-        uploadFileToMedia(file, file.type.startsWith("image/") ? "image" : "document")
+        uploadFileToMedia(file, file.type.startsWith("image/") ? "image" : "file")
           .then((result) => {
             if (result.status === "failed") {
               setResearchAttachments((previous) =>
@@ -1285,7 +1285,7 @@ export function useCreatePostComposerState(): CreatePostComposerState {
                 tags: articleTags,
                 collaborators: articleCollaborators,
                 linkedPublications: articleLinkedPublications,
-                scheduledDate: articleScheduledDate,
+                scheduledDate: articleScheduledDate ? articleScheduledDate.toISOString() : null,
               },
             },
           })

@@ -5,6 +5,7 @@ export const typeLabelMap: Record<Post["type"], string> = {
   ShortVideo: "Short video",
   Article: "Article",
   Poll: "Poll",
+  ResearchUpdate: "Research update",
 }
 
 export function formatWhen(ts: string | number) {

@@ -2,7 +2,7 @@ export type UploadStatus = "uploading" | "uploaded" | "error";
 
 export interface MediaAttachmentState {
   id: string;
-  kind: "image" | "video";
+  kind: "image" | "video" | "file";
   name: string;
   mime: string;
   size: number;

@@ -35,6 +35,8 @@ export interface Attachment {
   width?: number | null;
   height?: number | null;
   durationMs?: number | null;
+  size?: number | null;
+  uploadedAt?: string | null;
 }
 
 export interface CommentAuthor {
@@ -42,6 +44,7 @@ export interface CommentAuthor {
   firstName: string;
   lastName: string;
   profileImageUrl?: string | null;
+  isVerified?: boolean;
 }
 
 export interface CommentPreview {
@@ -63,6 +66,14 @@ export interface Comment {
   childrenCount?: number;
   totalChildren?: number;
   childrenPreview?: CommentPreview[];
+  metrics?: {
+    likes?: number | null;
+    replies?: number | null;
+  } | null;
+  viewerState?: {
+    liked?: boolean;
+    canDelete?: boolean;
+  } | null;
 }
 
 export interface PostCounters {
@@ -71,6 +82,7 @@ export interface PostCounters {
   shares: number;
   views: number;
   pollVotes: number;
+  bookmarks: number;
 }
 
 export interface PostViewerState {
@@ -78,6 +90,15 @@ export interface PostViewerState {
   pollVoteOptionId: string | null;
   canComment: boolean;
   canViewFull: boolean;
+}
+
+export interface PostMetrics {
+  likes?: number | null;
+  comments?: number | null;
+  shares?: number | null;
+  views?: number | null;
+  reach?: number | null;
+  readTime?: number | null;
 }
 
 export interface ArticleContent {
@@ -123,6 +144,14 @@ export interface Post {
     profileImageUrl?: string | null;
     headline?: string | null;
     isConnection?: boolean;
+    isFollowing?: boolean;
+    isVerified?: boolean;
+    isOnline?: boolean;
+    title?: string | null;
+    institution?: string | null;
+    bio?: string | null;
+    followersCount?: number | null;
+    publicationsCount?: number | null;
   };
   attachments: Attachment[];
   article?: ArticleSection | null;
@@ -139,6 +168,9 @@ export interface Post {
   commentsNextCursor?: string | null;
   commentsHasMore?: boolean;
   commentsLoading?: boolean;
+  location?: string | null;
+  metadata?: Record<string, unknown> | null;
+  metrics?: PostMetrics | null;
 }
 
 interface PostsState {
@@ -181,6 +213,8 @@ function mapAttachment(attachment: FeedAttachment): Attachment {
     width: attachment.width ?? null,
     height: attachment.height ?? null,
     durationMs: attachment.duration_ms ?? null,
+    size: attachment.size_bytes ?? null,
+    uploadedAt: attachment.uploaded_at ?? null,
   };
 }
 
@@ -190,6 +224,7 @@ function mapCommentAuthor(author: FeedCommentPreview["author"]): CommentAuthor {
     firstName: author.first_name,
     lastName: author.last_name,
     profileImageUrl: author.profile_image_url ?? null,
+    isVerified: author.is_verified ?? false,
   };
 }
 
@@ -215,6 +250,18 @@ function mapComment(comment: ApiComment): Comment {
     childrenCount: comment.children_count,
     totalChildren: comment.total_children,
     childrenPreview: comment.children_preview?.map(mapCommentPreview),
+    metrics: comment.metrics
+      ? {
+          likes: comment.metrics.likes ?? null,
+          replies: comment.metrics.replies ?? null,
+        }
+      : null,
+    viewerState: comment.viewer_state
+      ? {
+          liked: comment.viewer_state.liked ?? false,
+          canDelete: comment.viewer_state.can_delete ?? false,
+        }
+      : null,
   };
 }
 
@@ -225,6 +272,7 @@ function mapCounters(counters: FeedItem["counters"]): PostCounters {
     shares: counters.shares,
     views: counters.views,
     pollVotes: counters.poll_votes,
+    bookmarks: counters.bookmarks ?? 0,
   };
 }
 
@@ -279,6 +327,14 @@ function mapFeedItem(item: FeedItem): Post {
       profileImageUrl: item.author.profile_image_url ?? null,
       headline: item.author.headline ?? null,
       isConnection: item.author.is_connection,
+      isFollowing: item.author.is_following,
+      isVerified: item.author.is_verified,
+      isOnline: item.author.is_online,
+      title: item.author.title ?? null,
+      institution: item.author.institution ?? null,
+      bio: item.author.bio ?? null,
+      followersCount: item.author.followers_count ?? null,
+      publicationsCount: item.author.publications_count ?? null,
     },
     attachments: item.attachments.map(mapAttachment),
     article: mapArticle(item.article ?? null),
@@ -291,6 +347,18 @@ function mapFeedItem(item: FeedItem): Post {
       ? {
           impressionId: item.tracking.impression_id ?? null,
           position: item.tracking.position ?? null,
+        }
+      : null,
+    location: item.location ?? null,
+    metadata: item.metadata ?? null,
+    metrics: item.metrics
+      ? {
+          likes: item.metrics.likes ?? null,
+          comments: item.metrics.comments ?? null,
+          shares: item.metrics.shares ?? null,
+          views: item.metrics.views ?? null,
+          reach: item.metrics.reach ?? null,
+          readTime: item.metrics.read_time ?? null,
         }
       : null,
     comments: undefined,
