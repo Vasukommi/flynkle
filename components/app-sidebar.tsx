@@ -54,9 +54,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         isActive: pathname.startsWith("/feed"),
         badge: "",
         subItems: [
-          { title: "Trending Research", url: "/feed/trending", icon: TrendingUp },
-          { title: "For You", url: "/feed/recommended", icon: Target },
-          { title: "All Research", url: "/feed/all", icon: Telescope },
+          { title: "Home", url: "/feed", icon: Telescope },
+          { title: "Trending", url: "/feed/trending", icon: TrendingUp },
+          { title: "Research", url: "/feed/research", icon: Target },
+          { title: "Articles", url: "/feed/articles", icon: BookOpen },
+          { title: "Following", url: "/feed/following", icon: Users },
         ]
       }
     ],

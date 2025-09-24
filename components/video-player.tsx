@@ -49,6 +49,7 @@ export function VideoPlayer({ url, poster, className }: VideoPlayerProps) {
     tooltips: { controls: true, seek: true },
     fullscreen: { enabled: true, fallback: true },
     youtube: { noCookie: true },
+    hideControls: false,
   }), [])
 
   useEffect(() => {

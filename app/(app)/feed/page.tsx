@@ -170,11 +170,11 @@ function FeedFilters({
   onFilterChange: (filter: string) => void
 }) {
   const filters = [
-    { id: "all", label: "All Posts", icon: Globe },
+    { id: "all", label: "Home", icon: Globe },
     { id: "trending", label: "Trending", icon: TrendingUp },
-    { id: "following", label: "Following", icon: Users },
     { id: "research", label: "Research", icon: Target },
     { id: "articles", label: "Articles", icon: BookOpen },
+    { id: "following", label: "Following", icon: Users },
   ]
 
   return (

@@ -557,7 +557,7 @@ export async function createPost(payload: PostCreateRequest): Promise<PostOut> {
 export async function updatePost(postId: string, payload: PostUpdateRequest): Promise<PostOut> {
   const body = postUpdateRequestSchema.parse(payload);
   const response = await fetch(`${API_BASE_URL}/posts/${postId}`, {
-    method: "PATCH",
+    method: "PUT",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),

@@ -314,8 +314,6 @@ function EditPostDialog({ post, open, onOpenChange }: PostManagementDialogProps)
     setIsSubmitting(true)
     try {
       await updatePost(post.id, {
-        type: post.type,
-        audience: post.audience,
         content: trimmedContent || null,
       })
       toast.success("Post updated", {
