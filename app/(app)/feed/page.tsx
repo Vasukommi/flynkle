@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, useMemo } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import {
   RefreshCw,
   Loader2,
@@ -8,20 +8,20 @@ import {
   Users,
   BookOpen,
   Target,
-  Search,
   Settings2,
   Sparkles,
   Globe,
   AlertTriangle,
   DollarSign,
-  ExternalLink
+  ExternalLink,
+  type LucideIcon
 } from "lucide-react"
+import { usePathname, useRouter } from "next/navigation"
 
 import { CreatePostComposer } from "@/components/create-post-composer"
 import { PostCard } from "@/components/post-card"
 import { usePostsStore } from "@/store/posts-store"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
@@ -65,6 +65,23 @@ const trendingResearch = [
   { domain: "Space Mining", growth: "+12%", posts: 67, hotness: "🚀" },
   { domain: "Green Energy", growth: "+8%", posts: 145, hotness: "🌱" }
 ]
+
+const FEED_FILTER_ROUTES = {
+  all: "/feed",
+  trending: "/feed/trending",
+  research: "/feed/research",
+  articles: "/feed/articles",
+  following: "/feed/following"
+} as const
+
+type FeedFilter = keyof typeof FEED_FILTER_ROUTES
+
+const FEED_SEGMENT_TO_FILTER: Partial<Record<string, FeedFilter>> = {
+  trending: "trending",
+  research: "research",
+  articles: "articles",
+  following: "following"
+}
 
 function ForYouRecommendations() {
   return (
@@ -111,7 +128,7 @@ function TrendingResearch() {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-2">
-        {trendingResearch.map((trend, index) => (
+        {trendingResearch.map((trend) => (
           <div key={trend.domain} className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer">
             <div className="flex items-center gap-2">
               <div className="flex items-center justify-center w-6 h-6 rounded bg-primary/10">
@@ -166,10 +183,10 @@ function FeedFilters({
   activeFilter,
   onFilterChange
 }: {
-  activeFilter: string
-  onFilterChange: (filter: string) => void
+  activeFilter: FeedFilter
+  onFilterChange: (filter: FeedFilter) => void
 }) {
-  const filters = [
+  const filters: { id: FeedFilter; label: string; icon: LucideIcon }[] = [
     { id: "all", label: "Home", icon: Globe },
     { id: "trending", label: "Trending", icon: TrendingUp },
     { id: "research", label: "Research", icon: Target },
@@ -276,10 +293,38 @@ export default function FeedPage() {
   const error = usePostsStore((s) => s.error)
   const fetchInitialFeed = usePostsStore((s) => s.fetchInitialFeed)
   const refreshFeed = usePostsStore((s) => s.refreshFeed)
+  const pathname = usePathname()
+  const router = useRouter()
 
-  const [activeFilter, setActiveFilter] = useState("all")
+  const routeFilter = useMemo<FeedFilter>(() => {
+    const segments = pathname.split("/").filter(Boolean)
+    if (segments[0] !== "feed") {
+      return "all"
+    }
+
+    const segmentFilter = segments[1] ? FEED_SEGMENT_TO_FILTER[segments[1]] : undefined
+    return segmentFilter ?? "all"
+  }, [pathname])
+
+  const [activeFilter, setActiveFilter] = useState<FeedFilter>(routeFilter)
   const [searchQuery, setSearchQuery] = useState("")
   const [sidebarOpen, setSidebarOpen] = useState(false)
+
+  useEffect(() => {
+    setActiveFilter(routeFilter)
+  }, [routeFilter])
+
+  const handleFilterChange = useCallback(
+    (filter: FeedFilter) => {
+      setActiveFilter(filter)
+
+      const targetPath = FEED_FILTER_ROUTES[filter]
+      if (pathname !== targetPath) {
+        router.push(targetPath)
+      }
+    },
+    [pathname, router]
+  )
 
   const filteredPosts = useMemo(() => {
     let filtered = posts
@@ -369,7 +414,7 @@ export default function FeedPage() {
                 <div className="space-y-3">
                   <FeedFilters
                     activeFilter={activeFilter}
-                    onFilterChange={setActiveFilter}
+                    onFilterChange={handleFilterChange}
                   />
 
                   {(searchQuery || activeFilter !== "all") && (
@@ -385,7 +430,7 @@ export default function FeedPage() {
                           size="sm"
                           onClick={() => {
                             setSearchQuery("")
-                            setActiveFilter("all")
+                            handleFilterChange("all")
                           }}
                         >
                           Clear filters
