@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { API_BASE_URL } from "@/lib/config";
 
-const postTypeSchema = z.enum(["QuickPost", "ShortVideo", "Article", "Poll"]);
+const postTypeSchema = z.enum(["QuickPost", "ShortVideo", "Article", "Poll", "ResearchUpdate"]);
 const postAudienceSchema = z.enum(["Anyone", "Connections"]);
 const attachmentKindSchema = z.enum(["image", "video", "file"]);
 
@@ -12,6 +12,14 @@ const feedAuthorSchema = z.object({
   profile_image_url: z.string().nullable().optional(),
   headline: z.string().nullable().optional(),
   is_connection: z.boolean().optional(),
+  is_following: z.boolean().optional(),
+  is_verified: z.boolean().optional(),
+  is_online: z.boolean().optional(),
+  title: z.string().nullable().optional(),
+  institution: z.string().nullable().optional(),
+  bio: z.string().nullable().optional(),
+  followers_count: z.number().optional(),
+  publications_count: z.number().optional(),
 });
 
 const feedAttachmentSchema = z.object({
@@ -24,6 +32,8 @@ const feedAttachmentSchema = z.object({
   width: z.number().nullable().optional(),
   height: z.number().nullable().optional(),
   duration_ms: z.number().nullable().optional(),
+  size_bytes: z.number().nullable().optional(),
+  uploaded_at: z.string().nullable().optional(),
 });
 
 const feedCountersSchema = z.object({
@@ -32,6 +42,7 @@ const feedCountersSchema = z.object({
   shares: z.number(),
   views: z.number(),
   poll_votes: z.number(),
+  bookmarks: z.number().optional(),
 });
 
 const feedViewerStateSchema = z.object({
@@ -41,11 +52,23 @@ const feedViewerStateSchema = z.object({
   can_view_full: z.boolean().optional(),
 });
 
+const feedMetricsSchema = z
+  .object({
+    likes: z.number().optional(),
+    comments: z.number().optional(),
+    shares: z.number().optional(),
+    views: z.number().optional(),
+    reach: z.number().optional(),
+    read_time: z.number().optional(),
+  })
+  .optional();
+
 const feedCommentAuthorSchema = z.object({
   id: z.string(),
   first_name: z.string(),
   last_name: z.string(),
   profile_image_url: z.string().nullable().optional(),
+  is_verified: z.boolean().optional(),
 });
 
 const feedCommentPreviewSchema = z.object({
@@ -104,6 +127,9 @@ const feedItemSchema = z.object({
   comment_preview: z.array(feedCommentPreviewSchema).default([]),
   rank_token: z.string().nullable().optional(),
   tracking: feedTrackingSchema.nullable().optional(),
+  location: z.string().nullable().optional(),
+  metadata: z.record(z.string(), z.unknown()).nullable().optional(),
+  metrics: feedMetricsSchema,
 });
 
 const postDetailSchema = feedItemSchema.extend({
@@ -139,6 +165,12 @@ const commentSchema = z.object({
     .object({
       liked: z.boolean().optional(),
       can_delete: z.boolean().optional(),
+    })
+    .optional(),
+  metrics: z
+    .object({
+      likes: z.number().optional(),
+      replies: z.number().optional(),
     })
     .optional(),
 });
@@ -204,25 +236,47 @@ const attachmentInputSchema = z.object({
 
 const quickPostMetadataSchema = z.object({
   caption: z.string().nullable().optional(),
+  tags: z.array(z.string()).default([]).optional(),
+  mentions: z.array(z.string()).default([]).optional(),
+});
+
+const shortVideoMetadataSchema = z.object({
+  caption: z.string().nullable().optional(),
+  tags: z.array(z.string()).default([]).optional(),
 });
 
 const articleMetadataSchema = z.object({
   title: z.string(),
   summary: z.string().nullable().optional(),
   body: z.union([z.string(), z.array(z.any()), z.record(z.string(), z.any())]),
+  tags: z.array(z.string()).default([]).optional(),
+  collaborators: z.array(z.string()).default([]).optional(),
+  linkedPublications: z.array(z.string()).default([]).optional(),
+  scheduledDate: z.string().nullable().optional(),
 });
 
 const pollMetadataSchema = z.object({
   question: z.string(),
   options: z.array(z.string()),
   closes_at: z.string().nullable().optional(),
+  allowMultipleChoice: z.boolean().optional(),
+  anonymousVoting: z.boolean().optional(),
+});
+
+const researchUpdateMetadataSchema = z.object({
+  updateType: z.string(),
+  researchArea: z.string().nullable().optional(),
+  collaborators: z.array(z.string()).default([]).optional(),
+  linkedPublications: z.array(z.string()).default([]).optional(),
+  fundingSource: z.string().nullable().optional(),
 });
 
 const postMetadataSchema = z.object({
   quickPost: quickPostMetadataSchema.nullable().optional(),
-  shortVideo: z.any().nullable().optional(),
+  shortVideo: shortVideoMetadataSchema.nullable().optional(),
   article: articleMetadataSchema.nullable().optional(),
   poll: pollMetadataSchema.nullable().optional(),
+  researchUpdate: researchUpdateMetadataSchema.nullable().optional(),
 });
 
 const postCreateRequestSchema = z.object({

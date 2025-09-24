@@ -142,7 +142,6 @@ function TagInput({
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
           className="flex-1"
-          size="sm"
         />
         <Button 
           type="button" 
@@ -556,7 +555,6 @@ export const ResearchUpdateForm = memo(function ResearchUpdateForm({ state }: Re
             value={fundingSource}
             onChange={(e) => setFundingSource(e.target.value)}
             placeholder="e.g., NSF Grant #123456, NIH R01..."
-            size="sm"
           />
         </div>
       </div>
@@ -680,7 +678,7 @@ export const ArticleComposerForm = memo(function ArticleComposerForm({
                     )}
                     
                     <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                      <div>Published by {state.user?.name || "Author"}</div>
+                      <div>Published by You</div>
                       <div>•</div>
                       <div>{Math.ceil(analytics.readingTime)} min read</div>
                       <div>•</div>

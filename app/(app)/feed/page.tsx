@@ -285,12 +285,12 @@ export default function FeedPage() {
     let filtered = posts
 
     if (activeFilter !== "all") {
-      filtered = filtered.filter(post => {
+      filtered = filtered.filter((post) => {
         switch (activeFilter) {
           case "trending":
-            return post.metrics?.likes > 10
+            return (post.metrics?.likes ?? 0) > 10
           case "following":
-            return post.author.isFollowing
+            return Boolean(post.author.isFollowing)
           case "research":
             return post.type === "ResearchUpdate" || post.type === "Article"
           case "articles":
@@ -302,10 +302,14 @@ export default function FeedPage() {
     }
 
     if (searchQuery) {
-      filtered = filtered.filter(post =>
-        post.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        post.author.name.toLowerCase().includes(searchQuery.toLowerCase())
-      )
+      const loweredQuery = searchQuery.toLowerCase()
+      filtered = filtered.filter((post) => {
+        const authorName = `${post.author.firstName} ${post.author.lastName}`.trim().toLowerCase()
+        return (
+          post.content.toLowerCase().includes(loweredQuery) ||
+          authorName.includes(loweredQuery)
+        )
+      })
     }
 
     return filtered

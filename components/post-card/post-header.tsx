@@ -56,15 +56,7 @@ interface LoadedArticleDetail {
   fullBody?: ArticleContent | null
 }
 
-type ExtendedAuthor = Post["author"] & {
-  isVerified?: boolean
-  isOnline?: boolean
-  title?: string | null
-  institution?: string | null
-  bio?: string | null
-  followersCount?: number
-  publicationsCount?: number
-}
+type ExtendedAuthor = Post["author"]
 
 export const PostHeader = memo(function PostHeader({ post, variant = "default" }: PostHeaderProps) {
   const authorName = useMemo(
@@ -73,6 +65,8 @@ export const PostHeader = memo(function PostHeader({ post, variant = "default" }
   )
 
   const articleSection = post.article
+  const articleTags = articleSection?.tags ?? []
+  const topArticleTags = articleTags.slice(0, 2)
   const [articleDetail, setArticleDetail] = useState<LoadedArticleDetail | null>(null)
   const [isArticleLoading, setIsArticleLoading] = useState(false)
   const [articleError, setArticleError] = useState<string | null>(null)
@@ -189,7 +183,7 @@ export const PostHeader = memo(function PostHeader({ post, variant = "default" }
                 variant === "compact" ? "h-9 w-9" : "h-10 w-10",
                 "group-hover:ring-primary/20 group-hover:scale-105"
               )}>
-                <AvatarImage src={post.author.profileImageUrl || undefined} alt={authorName} />
+                <AvatarImage src={post.author.profileImageUrl ?? undefined} alt={authorName} />
                 <AvatarFallback className="bg-gradient-to-br from-primary to-primary/80 text-primary-foreground font-semibold text-sm">
                   {getInitials(post.author.firstName, post.author.lastName)}
                 </AvatarFallback>
@@ -305,7 +299,7 @@ export const PostHeader = memo(function PostHeader({ post, variant = "default" }
               <div className="w-20 h-20 rounded-lg overflow-hidden bg-muted flex-shrink-0">
                 <img
                   src={articleCoverAttachment.url}
-                  alt={articleSection.title}
+                  alt={articleSection.title ?? "Article cover image"}
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -322,10 +316,10 @@ export const PostHeader = memo(function PostHeader({ post, variant = "default" }
               <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
                 <Clock className="h-3 w-3" />
                 <span>{articleSection.readTime || 5} min read</span>
-                {articleSection.tags?.length > 0 && (
+                {topArticleTags.length > 0 && (
                   <>
                     <span>•</span>
-                    <span>{articleSection.tags.slice(0, 2).map((tag: string) => `#${tag}`).join(", ")}</span>
+                    <span>{topArticleTags.map((tag) => `#${tag}`).join(", ")}</span>
                   </>
                 )}
               </div>
@@ -350,7 +344,7 @@ function AuthorHoverCard({ author }: { author: ExtendedAuthor }) {
     <div className="space-y-4">
       <div className="flex items-start gap-3">
         <Avatar className="h-12 w-12">
-          <AvatarImage src={author.profileImageUrl} alt={getFullName(author.firstName, author.lastName)} />
+          <AvatarImage src={author.profileImageUrl ?? undefined} alt={getFullName(author.firstName, author.lastName)} />
           <AvatarFallback className="bg-gradient-to-br from-primary to-primary/80 text-primary-foreground">
             {getInitials(author.firstName, author.lastName)}
           </AvatarFallback>

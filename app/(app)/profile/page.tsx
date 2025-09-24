@@ -1,6 +1,6 @@
 "use client"
 
-import type { ChangeEvent } from "react"
+import type { ChangeEvent, RefObject } from "react"
 import { useEffect, useMemo, useRef, useState } from "react"
 import {
   Loader2,
@@ -99,7 +99,7 @@ const profileFormSchema = z.object({
     .optional(),
   timezone: z.string().max(50).optional(),
   profileVisibility: z.enum(profileVisibilities).optional(),
-  openToContact: z.boolean().default(false),
+  openToContact: z.boolean(),
   orcidId: z.string()
     .max(50, { message: "ORCID ID must be less than 50 characters" })
     .optional(),
@@ -253,7 +253,7 @@ function AvatarUpload({
   initials: string
   onSelectFile: () => void
   onRemoveFile: () => void
-  fileInputRef: React.RefObject<HTMLInputElement>
+  fileInputRef: RefObject<HTMLInputElement | null>
   hasFile: boolean
 }) {
   return (

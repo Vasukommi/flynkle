@@ -77,13 +77,14 @@ export function AppHeader() {
   const navUser = useMemo(() => {
     const parts = [user?.first_name, user?.last_name].filter(Boolean) as string[]
     const name = parts.join(" ").trim()
+    const verificationStatus = user?.is_verified ? "institution_verified" : "unverified"
     return {
       name: name || (user?.email ?? ""),
       email: user?.email ?? "",
       avatar: user?.profile_image_url ?? "",
       institution: user?.institution ?? "",
       position: user?.position ?? "",
-      verification_status: user?.verification_status ?? "unverified"
+      verification_status: verificationStatus
     }
   }, [user])
 

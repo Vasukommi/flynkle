@@ -381,7 +381,7 @@ export const PostActions = memo(function PostActions({
         <div className="space-y-4 pt-3 border-t">
           <div className="flex items-start gap-3">
             <Avatar className="h-8 w-8 flex-shrink-0">
-              <AvatarImage src={post.author.profileImageUrl} alt="You" />
+              <AvatarImage src={post.author.profileImageUrl ?? undefined} alt="You" />
               <AvatarFallback className="bg-primary/10 text-xs">
                 You
               </AvatarFallback>
