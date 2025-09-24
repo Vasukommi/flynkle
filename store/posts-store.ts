@@ -7,6 +7,8 @@ import {
   unsetInteraction as unsetInteractionRequest,
   voteOnPoll as voteOnPollRequest,
   createPost as createPostRequest,
+  updatePost as updatePostRequest,
+  deletePost as deletePostRequest,
   FeedItem,
   FeedAttachment,
   FeedCommentPreview,
@@ -18,6 +20,7 @@ import {
   InteractionResponse,
   PollVoteResponse,
   PostCreateRequest,
+  PostUpdateRequest,
   PostOut,
 } from "@/lib/api/feed";
 
@@ -200,6 +203,8 @@ interface PostsState {
   addComment: (postId: string, payload: { content: string; parentId?: string | null }) => Promise<Comment>;
   replacePostFromEnvelope: (envelope: FeedEnvelope) => void;
   createPost: (payload: PostCreateRequest) => Promise<PostOut>;
+  updatePost: (postId: string, payload: PostUpdateRequest) => Promise<PostOut>;
+  deletePost: (postId: string) => Promise<void>;
 }
 
 function mapAttachment(attachment: FeedAttachment): Attachment {
@@ -678,6 +683,29 @@ export const usePostsStore = create<PostsState>((set, get) => ({
       const post = await createPostRequest(payload);
       await get().refreshFeed();
       return post;
+    } catch (error) {
+      set({ error: error instanceof Error ? error.message : String(error) });
+      throw error;
+    }
+  },
+
+  async updatePost(postId, payload) {
+    set({ error: null });
+    try {
+      const post = await updatePostRequest(postId, payload);
+      await get().refreshFeed();
+      return post;
+    } catch (error) {
+      set({ error: error instanceof Error ? error.message : String(error) });
+      throw error;
+    }
+  },
+
+  async deletePost(postId) {
+    set({ error: null });
+    try {
+      await deletePostRequest(postId);
+      set({ posts: get().posts.filter((post) => post.id !== postId) });
     } catch (error) {
       set({ error: error instanceof Error ? error.message : String(error) });
       throw error;

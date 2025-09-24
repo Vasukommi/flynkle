@@ -288,6 +288,8 @@ const postCreateRequestSchema = z.object({
   client_request_id: z.string().nullable().optional(),
 });
 
+const postUpdateRequestSchema = postCreateRequestSchema.partial();
+
 const postAuthorOutSchema = z.object({
   id: z.string(),
   first_name: z.string(),
@@ -344,6 +346,7 @@ export type InteractionResponse = z.infer<typeof interactionResponseSchema>;
 export type PollVoteResponse = z.infer<typeof pollVoteResponseSchema>;
 export type PostCreateRequest = z.infer<typeof postCreateRequestSchema>;
 export type PostOut = z.infer<typeof postOutSchema>;
+export type PostUpdateRequest = z.infer<typeof postUpdateRequestSchema>;
 
 function buildQuery(params: Record<string, string | number | null | undefined>): string {
   const searchParams = new URLSearchParams();
@@ -549,4 +552,31 @@ export async function createPost(payload: PostCreateRequest): Promise<PostOut> {
   }
   const parsed = postEnvelopeOutputSchema.parse(result);
   return parsed.post;
+}
+
+export async function updatePost(postId: string, payload: PostUpdateRequest): Promise<PostOut> {
+  const body = postUpdateRequestSchema.parse(payload);
+  const response = await fetch(`${API_BASE_URL}/posts/${postId}`, {
+    method: "PATCH",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const result = await parseJsonSafe(response);
+  if (!response.ok || !result) {
+    throw buildError(response, result);
+  }
+  const parsed = postEnvelopeOutputSchema.parse(result);
+  return parsed.post;
+}
+
+export async function deletePost(postId: string): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/posts/${postId}`, {
+    method: "DELETE",
+    credentials: "include",
+  });
+  const result = await parseJsonSafe(response);
+  if (!response.ok) {
+    throw buildError(response, result);
+  }
 }
