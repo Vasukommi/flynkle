@@ -374,7 +374,7 @@ export default function FeedPage() {
 
             <div className="hidden lg:block lg:col-span-3">
               <div className="sticky top-20 space-y-6 max-h-[calc(100vh-6rem)] overflow-y-auto">
-                <ForYouRecommendations />
+                {/* <ForYouRecommendations /> */}
               </div>
             </div>
 
@@ -475,7 +475,7 @@ export default function FeedPage() {
 
             <div className="hidden lg:block lg:col-span-3">
               <div className="sticky top-20 space-y-6 max-h-[calc(100vh-6rem)] overflow-y-auto">
-                <TrendingResearch />
+                {/* <TrendingResearch /> */}
               </div>
             </div>
           </div>
