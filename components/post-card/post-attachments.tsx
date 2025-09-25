@@ -60,7 +60,6 @@ export const PostAttachments = memo(function PostAttachments({
 
     for (const attachment of attachments) {
       if (attachment.kind === "file") {
-        // Categorize research-specific files
         if (isResearchFile(attachment.mime || '', attachment.name || '')) {
           researchAttachments.push(attachment)
         } else {
@@ -91,7 +90,6 @@ export const PostAttachments = memo(function PostAttachments({
   }
 
   const getFileIcon = (mimeType: string, filename: string = '') => {
-    // Research-specific icons
     if (filename.endsWith('.csv') || mimeType.includes('csv')) return Database
     if (filename.endsWith('.xlsx') || mimeType.includes('excel')) return Calculator
     if (filename.endsWith('.ipynb')) return Code
@@ -100,7 +98,6 @@ export const PostAttachments = memo(function PostAttachments({
     if (filename.endsWith('.mat')) return Microscope
     if (mimeType.includes('json')) return Database
 
-    // Standard file types
     if (mimeType.startsWith('image/')) return ImageIcon
     if (mimeType.startsWith('video/')) return Video
     if (mimeType.startsWith('audio/')) return Music
@@ -118,7 +115,6 @@ export const PostAttachments = memo(function PostAttachments({
   }
 
   const getFileTypeConfig = (mimeType: string, filename: string = '') => {
-    // Research file types
     if (filename.endsWith('.csv') || mimeType.includes('csv'))
       return { color: 'bg-green-50 text-green-700 border-green-200', label: 'Dataset' }
     if (filename.endsWith('.xlsx') || mimeType.includes('excel'))
@@ -132,7 +128,6 @@ export const PostAttachments = memo(function PostAttachments({
     if (mimeType.includes('json'))
       return { color: 'bg-cyan-50 text-cyan-700 border-cyan-200', label: 'Data' }
 
-    // Standard file types  
     if (mimeType.startsWith('image/'))
       return { color: 'bg-emerald-50 text-emerald-700 border-emerald-200', label: 'Image' }
     if (mimeType.startsWith('video/'))
@@ -165,12 +160,10 @@ export const PostAttachments = memo(function PostAttachments({
       "space-y-4",
       variant === "minimal" && "space-y-2"
     )}>
-      {/* Media Gallery */}
       {media.length > 0 && (
         <PostMediaGallery attachments={media} />
       )}
 
-      {/* Files Section */}
       {allFiles.length > 0 && (
         <div className="space-y-3">
           {variant !== "minimal" && (

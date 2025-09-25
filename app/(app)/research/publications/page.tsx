@@ -1,12 +1,26 @@
 "use client"
 
+import type { ReactNode } from "react"
 import { Card, CardHeader, CardContent, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
 import { PlusCircle, MessageSquare, ExternalLink, BookUser } from "lucide-react"
 
-const PUBLICATIONS = [
+type Publication = {
+    id: number
+    title: string
+    date: string
+    authors: string[]
+    journal: string
+    abstract: string
+    tags: string[]
+    orcid?: string
+    link: string
+    doi?: string
+}
+
+const PUBLICATIONS: Publication[] = [
     {
         id: 1,
         title: "The Role of Astroglia in Synaptic Transmission",
@@ -45,14 +59,20 @@ const PUBLICATIONS = [
     }
 ]
 
-const formatDate = (dateString) => {
+const formatDate = (dateString: string): string => {
     return new Date(dateString).toLocaleDateString('en-US', {
         year: 'numeric',
         month: 'long',
     })
 }
 
-const ExternalLinkIcon = ({ href, title, children }) => (
+type ExternalLinkIconProps = {
+    href: string
+    title: string
+    children: ReactNode
+}
+
+const ExternalLinkIcon = ({ href, title, children }: ExternalLinkIconProps) => (
     <a
         href={href}
         target="_blank"
@@ -64,7 +84,11 @@ const ExternalLinkIcon = ({ href, title, children }) => (
     </a>
 )
 
-const PublicationLinks = ({ publication }) => (
+type PublicationLinksProps = {
+    publication: Publication
+}
+
+const PublicationLinks = ({ publication }: PublicationLinksProps) => (
     <div className="flex items-center gap-3">
         <ExternalLinkIcon href={publication.link} title="Read paper">
             <ExternalLink className="h-5 w-5" />
@@ -88,22 +112,36 @@ const PublicationLinks = ({ publication }) => (
     </div>
 )
 
-const PublicationMeta = ({ authors, journal, date }) => (
+type PublicationMetaProps = {
+    authors: string[]
+    journal: string
+    date: string
+}
+
+const PublicationMeta = ({ authors, journal, date }: PublicationMetaProps) => (
     <div className="text-xs text-muted-foreground mt-2 space-y-1">
         <p className="font-medium">{authors.join(", ")}</p>
         <p>{journal} &middot; {formatDate(date)}</p>
     </div>
 )
 
-const PublicationTags = ({ tags }) => (
+type PublicationTagsProps = {
+    tags: string[]
+}
+
+const PublicationTags = ({ tags }: PublicationTagsProps) => (
     <div className="flex gap-2 flex-wrap">
-        {tags.map(tag => (
+        {tags.map((tag) => (
             <Badge key={tag} variant="secondary">{tag}</Badge>
         ))}
     </div>
 )
 
-const PublicationCard = ({ publication }) => (
+type PublicationCardProps = {
+    publication: Publication
+}
+
+const PublicationCard = ({ publication }: PublicationCardProps) => (
     <Card className="flex flex-col h-full transition-all duration-300 hover:border-primary/60 hover:shadow-lg">
         <CardHeader>
             <a href={publication.link} target="_blank" rel="noopener noreferrer">
