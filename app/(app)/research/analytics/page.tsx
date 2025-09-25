@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type Dispatch, type SetStateAction } from "react"
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Button } from "@/components/ui/button"
@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar } from "@/components/ui/calendar"
 import { cn } from "@/lib/utils"
 import { format } from "date-fns"
-import { DateRange } from "react-day-picker"
+import type { DateRange } from "react-day-picker"
 import {
     BookCopy,
     Users,
@@ -18,6 +18,7 @@ import {
     FileDown,
     Calendar as CalendarIcon,
 } from "lucide-react"
+import type { LucideIcon } from "lucide-react"
 import {
     Line,
     LineChart,
@@ -33,7 +34,31 @@ import {
     BarChart,
 } from "recharts"
 
-const ANALYTICS_DATA = {
+type StatCardProps = {
+    title: string
+    value: number
+    change: string
+    icon: LucideIcon
+}
+
+type GeographicReachEntry = {
+    name: string
+    flag: string
+    percentage: number
+}
+
+type AnalyticsData = {
+    totalPublications: { value: number; change: string }
+    totalCollaborations: { value: number; change: string }
+    totalProjects: { value: number; change: string }
+    citations: { value: number; change: string }
+    altmetricsScore: number
+    geographicReach: GeographicReachEntry[]
+    citationsOverTime: Array<{ month: string; citations: number }>
+    publicationsByType: Array<{ type: string; count: number; fill: string }>
+}
+
+const ANALYTICS_DATA: AnalyticsData = {
     totalPublications: { value: 45, change: "+3 this month" },
     totalCollaborations: { value: 12, change: "+1 this month" },
     totalProjects: { value: 8, change: "-1 this month" },
@@ -63,7 +88,7 @@ const ANALYTICS_DATA = {
     ],
 }
 
-const StatCard = ({ title, value, change, icon: Icon }) => (
+const StatCard = ({ title, value, change, icon: Icon }: StatCardProps) => (
     <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">{title}</CardTitle>
@@ -233,7 +258,12 @@ const GeographicReach = () => (
     </Card>
 )
 
-const DateRangePicker = ({ date, setDate }) => (
+type DateRangePickerProps = {
+    date: DateRange | undefined
+    setDate: Dispatch<SetStateAction<DateRange | undefined>>
+}
+
+const DateRangePicker = ({ date, setDate }: DateRangePickerProps) => (
     <Popover>
         <PopoverTrigger asChild>
             <Button
@@ -269,7 +299,7 @@ export default function ImpactAnalyticsPage() {
         to: new Date(),
     })
 
-    const keyStats = [
+    const keyStats: StatCardProps[] = [
         {
             title: "Total Publications",
             value: ANALYTICS_DATA.totalPublications.value,

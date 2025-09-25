@@ -7,9 +7,29 @@ import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { PlusCircle, MessageSquare, Bookmark, Building } from "lucide-react"
+import type { LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 
-const COLLABORATIONS = [
+type Partner = {
+    name: string
+    type: "person" | "institution"
+    avatar?: string
+}
+
+type CollaborationStatus = "Active" | "Concluded"
+
+type Collaboration = {
+    id: number
+    title: string
+    status: CollaborationStatus
+    started: string
+    partners: Partner[]
+    description: string
+    tags: string[]
+    link: string
+}
+
+const COLLABORATIONS: Collaboration[] = [
     {
         id: 1,
         title: "Neuro-Cognitive Lab Partnership",
@@ -57,20 +77,34 @@ const STATUS_STYLES = {
     Active: "bg-green-100 text-green-800 border-green-200 dark:bg-green-900/50 dark:text-green-200 dark:border-green-800",
     Concluded: "bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700",
     default: "bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/50 dark:text-yellow-200 dark:border-yellow-700"
+} as const
+
+const isStatusKey = (status: string): status is CollaborationStatus =>
+    status === "Active" || status === "Concluded"
+
+const getStatusStyle = (status: string): string =>
+    isStatusKey(status) ? STATUS_STYLES[status] : STATUS_STYLES.default
+
+type PartnerBadgeProps = {
+    partner: Partner
 }
 
-const getStatusStyle = (status) => STATUS_STYLES[status] || STATUS_STYLES.default
-
-const PartnerBadge = ({ partner }) => (
+const PartnerBadge = ({ partner }: PartnerBadgeProps) => (
     <Tooltip>
         <TooltipTrigger>
             <div className="flex items-center gap-2 rounded-full border bg-background p-1 pr-3 hover:bg-accent">
                 <Avatar className="h-6 w-6">
                     {partner.type === 'person' && <AvatarImage src={partner.avatar} />}
                     <AvatarFallback className="text-xs bg-muted">
-                        {partner.type === 'institution' ?
-                            <Building className="h-3 w-3" /> :
-                            partner.name.split(' ').map(n => n[0]).join('')}
+                        {partner.type === 'institution' ? (
+                            <Building className="h-3 w-3" />
+                        ) : (
+                            partner
+                                .name
+                                .split(' ')
+                                .map((segment) => segment[0] ?? '')
+                                .join('')
+                        )}
                     </AvatarFallback>
                 </Avatar>
                 <span className="text-xs font-medium">{partner.name}</span>
@@ -82,7 +116,12 @@ const PartnerBadge = ({ partner }) => (
     </Tooltip>
 )
 
-const ActionButton = ({ icon: Icon, tooltip }) => (
+type ActionButtonProps = {
+    icon: LucideIcon
+    tooltip: string
+}
+
+const ActionButton = ({ icon: Icon, tooltip }: ActionButtonProps) => (
     <Tooltip>
         <TooltipTrigger asChild>
             <Button variant="ghost" size="icon">
@@ -93,7 +132,11 @@ const ActionButton = ({ icon: Icon, tooltip }) => (
     </Tooltip>
 )
 
-const CollaborationCard = ({ collaboration }) => (
+type CollaborationCardProps = {
+    collaboration: Collaboration
+}
+
+const CollaborationCard = ({ collaboration }: CollaborationCardProps) => (
     <Card className="flex flex-col h-full transition-all hover:shadow-lg dark:hover:bg-slate-800/40">
         <CardHeader>
             <div className="flex items-start justify-between gap-4">

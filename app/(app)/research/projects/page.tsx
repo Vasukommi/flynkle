@@ -7,9 +7,28 @@ import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { PlusCircle, MessageSquare, Bookmark, BarChart3, Users } from "lucide-react"
+import type { LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 
-const PROJECTS = [
+type Collaborator = {
+    name: string
+    avatar: string
+}
+
+type ProjectStatus = "In Progress" | "Completed" | "Paused"
+
+type Project = {
+    id: number
+    title: string
+    status: ProjectStatus
+    start: string
+    collaborators: Collaborator[]
+    summary: string
+    domains: string[]
+    link: string
+}
+
+const PROJECTS: Project[] = [
     {
         id: 1,
         title: "AI-Driven Climate Modeling",
@@ -56,13 +75,21 @@ const STATUS_STYLES = {
     "Completed": "bg-green-100 text-green-800 border-green-200 hover:bg-green-200",
     "Paused": "bg-yellow-100 text-yellow-800 border-yellow-200 hover:bg-yellow-200",
     default: "bg-gray-100 text-gray-800 border-gray-200 hover:bg-gray-200"
+} as const
+
+const isProjectStatus = (status: string): status is ProjectStatus =>
+    status === "In Progress" || status === "Completed" || status === "Paused"
+
+const getStatusStyle = (status: string): string =>
+    isProjectStatus(status) ? STATUS_STYLES[status] : STATUS_STYLES.default
+
+type CollaboratorAvatarsProps = {
+    collaborators: Collaborator[]
 }
 
-const getStatusStyle = (status) => STATUS_STYLES[status] || STATUS_STYLES.default
-
-const CollaboratorAvatars = ({ collaborators }) => (
+const CollaboratorAvatars = ({ collaborators }: CollaboratorAvatarsProps) => (
     <div className="flex -space-x-2 overflow-hidden">
-        {collaborators.map(collaborator => (
+        {collaborators.map((collaborator) => (
             <Avatar key={collaborator.name} className="h-7 w-7 border-2 border-background">
                 <AvatarImage src={collaborator.avatar} />
                 <AvatarFallback>{collaborator.name.charAt(0)}</AvatarFallback>
@@ -71,7 +98,12 @@ const CollaboratorAvatars = ({ collaborators }) => (
     </div>
 )
 
-const ActionButton = ({ icon: Icon, tooltip }) => (
+type ActionButtonProps = {
+    icon: LucideIcon
+    tooltip: string
+}
+
+const ActionButton = ({ icon: Icon, tooltip }: ActionButtonProps) => (
     <Tooltip>
         <TooltipTrigger asChild>
             <Button variant="ghost" size="icon">
@@ -92,7 +124,11 @@ const ProjectActions = () => (
     </div>
 )
 
-const ProjectCard = ({ project }) => (
+type ProjectCardProps = {
+    project: Project
+}
+
+const ProjectCard = ({ project }: ProjectCardProps) => (
     <Card className="transition-all hover:shadow-md">
         <CardContent className="p-4 flex flex-col sm:flex-row items-start gap-4">
             <div className="flex-grow">
@@ -114,7 +150,7 @@ const ProjectCard = ({ project }) => (
                     {project.summary}
                 </p>
                 <div className="flex gap-2 flex-wrap">
-                    {project.domains.map(domain => (
+                    {project.domains.map((domain) => (
                         <Badge key={domain} variant="secondary">
                             {domain}
                         </Badge>
@@ -155,7 +191,7 @@ export default function ProjectsPage() {
                 <PageHeader />
                 <Separator className="mb-8" />
                 <div className="space-y-4">
-                    {PROJECTS.map(project => (
+                    {PROJECTS.map((project) => (
                         <ProjectCard key={project.id} project={project} />
                     ))}
                 </div>
